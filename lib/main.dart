@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 
 const kInk = Color(0xFF0B0E13);
 const kPanel = Color(0xFF141922);
@@ -53,18 +54,64 @@ class MusicChannel {
 }
 
 const kMusicChannels = [
-  MusicChannel('Drone Zone', 'deep ambient - mystery',
-      'https://ice1.somafm.com/dronezone-128-mp3'),
-  MusicChannel('Deep Space One', 'space ambient - discovery',
-      'https://ice1.somafm.com/deepspaceone-128-mp3'),
-  MusicChannel('Mission Control', 'NASA voices + ambient - discovery',
-      'https://ice1.somafm.com/missioncontrol-128-mp3'),
-  MusicChannel('Secret Agent', 'spy lounge - mystery',
-      'https://ice1.somafm.com/secretagent-128-mp3'),
-  MusicChannel('Groove Salad', 'chill beats - focus',
-      'https://ice1.somafm.com/groovesalad-128-mp3'),
-  MusicChannel('Fluid', 'instrumental chill - focus',
-      'https://ice1.somafm.com/fluid-128-mp3'),
+  MusicChannel('Night Cave', 'mystery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20Cave.mp3'),
+  MusicChannel('Crypto', 'mystery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crypto.mp3'),
+  MusicChannel('Ice Demon', 'mystery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ice%20Demon.mp3'),
+  MusicChannel('Mystery Bazaar', 'mystery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mystery%20Bazaar.mp3'),
+  MusicChannel('Covert Affair', 'mystery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Covert%20Affair.mp3'),
+  MusicChannel('Mesmerize', 'mystery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mesmerize.mp3'),
+  MusicChannel('Darkest Child', 'mystery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Darkest%20Child.mp3'),
+  MusicChannel('The Descent', 'mystery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Descent.mp3'),
+  MusicChannel('Lightless Dawn', 'mystery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3'),
+  MusicChannel('Floating Cities', 'discovery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Floating%20Cities.mp3'),
+  MusicChannel('Expeditionary', 'discovery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Expeditionary.mp3'),
+  MusicChannel('Enchanted Journey', 'discovery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Enchanted%20Journey.mp3'),
+  MusicChannel('Perspectives', 'discovery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Perspectives.mp3'),
+  MusicChannel('Wisps of Whorls', 'discovery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wisps%20of%20Whorls.mp3'),
+  MusicChannel('Water Prelude', 'discovery - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Water%20Prelude.mp3'),
+  MusicChannel('Ambiment', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ambiment.mp3'),
+  MusicChannel('Long Note One', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20One.mp3'),
+  MusicChannel('Long Note Two', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Two.mp3'),
+  MusicChannel('Long Note Three', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Three.mp3'),
+  MusicChannel('Long Note Four', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Four.mp3'),
+  MusicChannel('Healing', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Healing.mp3'),
+  MusicChannel('Music for Manatees', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Music%20for%20Manatees.mp3'),
+  MusicChannel('Peace of Mind', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Peace%20of%20Mind.mp3'),
+  MusicChannel('Meditation Impromptu 01', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3'),
+  MusicChannel('Satiate', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Satiate.mp3'),
+  MusicChannel('Deep Haze', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deep%20Haze.mp3'),
+  MusicChannel('Blue Feather', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Blue%20Feather.mp3'),
+  MusicChannel('Immersed', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Immersed.mp3'),
+  MusicChannel('Quasi Motion', 'focus - Kevin MacLeod',
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Quasi%20Motion.mp3'),
 ];
 
 // ---------- Living light: animated emblem, dust, glow, entrances ----------
@@ -451,6 +498,13 @@ class _HomeShellState extends State<HomeShell> {
     _loadRequests();
     _initSharing();
     _initMusic();
+    _restoreOverlay();
+    FlutterOverlayWindow.overlayListener.listen((event) async {
+      if (event == 'overlay_off') {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('overlay_on', false);
+      }
+    });
   }
 
   Future<void> _loadChecks() async {
@@ -485,6 +539,9 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Future<void> _initMusic() async {
+    _player.onPlayerComplete.listen((_) {
+      if (_musicOn) _playRandom(announce: false);
+    });
     final prefs = await SharedPreferences.getInstance();
     final on = prefs.getBool('music_on') ?? true;
     if (mounted) setState(() => _musicOn = on);
@@ -533,6 +590,14 @@ class _HomeShellState extends State<HomeShell> {
       await prefs.setBool('music_on', true);
       _playRandom();
     }
+  }
+
+  Future<void> _restoreOverlay() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool('overlay_on') ?? false)) return;
+    if (!await FlutterOverlayWindow.isPermissionGranted()) return;
+    if (await FlutterOverlayWindow.isActive()) return;
+    if (mounted) await showShieldOverlay(context);
   }
 
   void _initSharing() {
@@ -1329,6 +1394,288 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
   }
 }
 
+// ---------- Hovering icons: shield + magnifier over other apps ----------
+
+Future<void> showShieldOverlay(BuildContext context) async {
+  final dpr = MediaQuery.of(context).devicePixelRatio;
+  await FlutterOverlayWindow.showOverlay(
+    width: (64 * dpr).round(),
+    height: (158 * dpr).round(),
+    alignment: OverlayAlignment.centerRight,
+    flag: OverlayFlag.defaultFlag,
+    overlayTitle: 'Shield of Light',
+    overlayContent: 'Hovering icons are on',
+    enableDrag: true,
+    positionGravity: PositionGravity.auto,
+  );
+}
+
+@pragma('vm:entry-point')
+void overlayMain() {
+  runApp(MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData.dark()
+        .copyWith(scaffoldBackgroundColor: Colors.transparent),
+    home: const OverlayWidget(),
+  ));
+}
+
+class OverlayWidget extends StatefulWidget {
+  const OverlayWidget({super.key});
+  @override
+  State<OverlayWidget> createState() => _OverlayWidgetState();
+}
+
+class _OverlayWidgetState extends State<OverlayWidget> {
+  String _mode = 'bubbles'; // bubbles | claim | bait | done
+  final _controller = TextEditingController();
+  bool _sending = false;
+  String _note = '';
+
+  double get _dpr => MediaQuery.of(context).devicePixelRatio;
+
+  Future<void> _expand(String mode) async {
+    setState(() => _mode = mode);
+    await FlutterOverlayWindow.updateFlag(OverlayFlag.focusPointer);
+    await FlutterOverlayWindow.resizeOverlay(
+        (330 * _dpr).round(), (300 * _dpr).round(), true);
+  }
+
+  Future<void> _collapse() async {
+    _controller.clear();
+    setState(() {
+      _mode = 'bubbles';
+      _note = '';
+    });
+    await FlutterOverlayWindow.updateFlag(OverlayFlag.defaultFlag);
+    await FlutterOverlayWindow.resizeOverlay(
+        (64 * _dpr).round(), (158 * _dpr).round(), true);
+  }
+
+  Future<void> _close() async {
+    await FlutterOverlayWindow.shareData('overlay_off');
+    await FlutterOverlayWindow.closeOverlay();
+  }
+
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (data?.text != null && data!.text!.trim().isNotEmpty) {
+      _controller.text = data.text!.trim();
+    }
+  }
+
+  Future<void> _submit() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty) {
+      setState(() => _note = 'Type or paste something first.');
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _note = '';
+    });
+    final ok = await postToIntake(
+        _mode == 'claim' ? 'claim' : 'clickbait', text, '');
+    if (!mounted) return;
+    if (ok) {
+      setState(() {
+        _sending = false;
+        _mode = 'done';
+      });
+      await Future.delayed(const Duration(seconds: 2));
+      if (mounted) _collapse();
+    } else {
+      setState(() {
+        _sending = false;
+        _note = 'Could not reach the Shield. Open the app to file it.';
+      });
+    }
+  }
+
+  Widget _bubble(IconData icon, Color bg, Color fg, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          color: bg,
+          shape: BoxShape.circle,
+          border: Border.all(color: kGold, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+                color: kGold.withOpacity(0.45),
+                blurRadius: 12,
+                spreadRadius: 1),
+          ],
+        ),
+        child: Icon(icon, color: fg, size: 28),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_mode == 'bubbles') {
+      return Material(
+        type: MaterialType.transparency,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          _bubble(Icons.shield, kGold, kInk, () => _expand('claim')),
+          const SizedBox(height: 10),
+          _bubble(Icons.search, kPanel, kGold, () => _expand('bait')),
+          const SizedBox(height: 2),
+          IconButton(
+            icon: const Icon(Icons.close, color: kMuted, size: 18),
+            onPressed: _close,
+            tooltip: 'Hide the hovering icons',
+          ),
+        ]),
+      );
+    }
+    final isClaim = _mode == 'claim';
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        margin: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: kPanel,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: kGold.withOpacity(0.55)),
+        ),
+        child: _mode == 'done'
+            ? const Column(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.check_circle, color: kGold, size: 40),
+                SizedBox(height: 8),
+                Text('Held to the light. The Shield has it now.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: kCream)),
+              ])
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    Icon(isClaim ? Icons.shield : Icons.search,
+                        color: kGold, size: 18),
+                    const SizedBox(width: 6),
+                    Text(isClaim ? 'Hold it to the light' : 'Clickbait Summary',
+                        style: const TextStyle(
+                            color: kCream, fontWeight: FontWeight.bold)),
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: kMuted, size: 18),
+                      onPressed: _collapse,
+                    ),
+                  ]),
+                  TextField(
+                    controller: _controller,
+                    maxLines: isClaim ? 4 : 2,
+                    style: const TextStyle(color: kCream),
+                    decoration: InputDecoration(
+                      hintText: isClaim
+                          ? 'Paste the claim, the post, or the link...'
+                          : 'Paste the clickbait link...',
+                      hintStyle: const TextStyle(color: kMuted),
+                    ),
+                  ),
+                  if (!isClaim)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: _paste,
+                        icon: const Icon(Icons.content_paste,
+                            color: kGold, size: 16),
+                        label: const Text('Paste',
+                            style: TextStyle(color: kGold)),
+                      ),
+                    ),
+                  if (_note.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(_note,
+                          style:
+                              const TextStyle(color: kMuted, fontSize: 12)),
+                    ),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                        backgroundColor: kGold, foregroundColor: kInk),
+                    onPressed: _sending ? null : _submit,
+                    child: Text(_sending
+                        ? 'Sending...'
+                        : (isClaim
+                            ? 'Hold it to the light'
+                            : 'Summarise the bait')),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class OverlayToggle extends StatefulWidget {
+  const OverlayToggle({super.key});
+  @override
+  State<OverlayToggle> createState() => _OverlayToggleState();
+}
+
+class _OverlayToggleState extends State<OverlayToggle> {
+  bool _on = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  Future<void> _sync() async {
+    final active = await FlutterOverlayWindow.isActive();
+    if (mounted) setState(() => _on = active);
+  }
+
+  Future<void> _set(bool v) async {
+    setState(() => _busy = true);
+    final prefs = await SharedPreferences.getInstance();
+    if (v) {
+      var granted = await FlutterOverlayWindow.isPermissionGranted();
+      if (!granted) {
+        await FlutterOverlayWindow.requestPermission();
+        granted = await FlutterOverlayWindow.isPermissionGranted();
+      }
+      if (granted && mounted) {
+        await showShieldOverlay(context);
+        await prefs.setBool('overlay_on', true);
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Overlay permission was not granted.')));
+      }
+    } else {
+      await FlutterOverlayWindow.closeOverlay();
+      await prefs.setBool('overlay_on', false);
+    }
+    await _sync();
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      value: _on,
+      onChanged: _busy ? null : _set,
+      title: const Text('Hovering icons',
+          style: TextStyle(color: kCream)),
+      subtitle: const Text(
+          'A shield and a magnifier that float over other apps. Tap the shield to hold a claim to the light, the magnifier to summarise a link - without leaving the app you are in. Drag them anywhere; the small x hides them. Needs Android\u2019s \u201cdisplay over other apps\u201d permission.',
+          style: TextStyle(color: kMuted)),
+      activeColor: kGold,
+      contentPadding: EdgeInsets.zero,
+    );
+  }
+}
+
 // ---------- Support ----------
 
 class SupportPage extends StatelessWidget {
@@ -1352,6 +1699,20 @@ class SupportPage extends StatelessWidget {
                 fontSize: 16,
                 decoration: TextDecoration.underline)),
       ),
+      const SizedBox(height: 28),
+      const Text('Hovering icons',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const OverlayToggle(),
+      const SizedBox(height: 28),
+      const Text('Music credits',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'The background music is by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0). Twenty-nine tracks rotate at random; a new one is dealt on every request you file.',
+          style: TextStyle(color: kMuted)),
       const SizedBox(height: 28),
       const Text('Support the Shield',
           style: TextStyle(
