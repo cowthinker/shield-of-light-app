@@ -1,0 +1,716 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+const kInk = Color(0xFF0B0E13);
+const kPanel = Color(0xFF141922);
+const kGold = Color(0xFFD9A441);
+const kCream = Color(0xFFF3EAD3);
+const kMuted = Color(0xFF9AA3AF);
+const kNodeEmail = 'shieldoflight@muse.ai';
+const kBtcAddress = 'bc1qwjlee7q3w6rdpwggsx38a3tc4nr05h9w9qxkev';
+
+void main() => runApp(const ShieldApp());
+
+class ShieldApp extends StatelessWidget {
+  const ShieldApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Shield of Light',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: kInk,
+        colorScheme: const ColorScheme.dark(
+          primary: kGold,
+          surface: kPanel,
+          onSurface: kCream,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: kInk,
+          foregroundColor: kCream,
+          elevation: 0,
+        ),
+        useMaterial3: true,
+      ),
+      home: const HomeShell(),
+    );
+  }
+}
+
+// ---------- Data ----------
+
+class Check {
+  final int number;
+  final String claim, verdict, confidenceLabel, checkedDate, restatement,
+      counterEvidence, caveats;
+  final int confidencePct;
+  final List<Map<String, String>> evidence;
+  final List<Map<String, String>> sources;
+  Check.fromJson(Map<String, dynamic> j)
+      : number = j['number'],
+        claim = j['claim'],
+        verdict = j['verdict'],
+        confidenceLabel = j['confidenceLabel'],
+        confidencePct = j['confidencePct'],
+        checkedDate = j['checkedDate'],
+        restatement = j['restatement'],
+        counterEvidence = j['counterEvidence'],
+        caveats = j['caveats'],
+        evidence = (j['evidence'] as List)
+            .map((e) =>
+                {'angle': e['angle'] as String, 'text': e['text'] as String})
+            .toList(),
+        sources = (j['sources'] as List)
+            .map((e) =>
+                {'label': e['label'] as String, 'url': e['url'] as String})
+            .toList();
+  String get haystack => [
+        claim,
+        verdict,
+        restatement,
+        counterEvidence,
+        caveats,
+        ...evidence.map((e) => '${e['angle']} ${e['text']}'),
+        ...sources.map((e) => e['label']!),
+      ].join(' ').toLowerCase();
+}
+
+class FiledRequest {
+  final String claim;
+  final String filedAt;
+  FiledRequest(this.claim, this.filedAt);
+  Map<String, dynamic> toJson() => {'claim': claim, 'filedAt': filedAt};
+  static FiledRequest fromJson(Map<String, dynamic> j) =>
+      FiledRequest(j['claim'], j['filedAt']);
+}
+
+// ---------- Shell ----------
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _tab = 0;
+  List<Check> _checks = [];
+  List<FiledRequest> _requests = [];
+  String? _sharedText;
+  StreamSubscription? _shareSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadChecks();
+    _loadRequests();
+    _initSharing();
+  }
+
+  Future<void> _loadChecks() async {
+    final raw = await rootBundle.loadString('assets/checks.json');
+    final list = (jsonDecode(raw) as List)
+        .map((j) => Check.fromJson(j as Map<String, dynamic>))
+        .toList();
+    if (mounted) setState(() => _checks = list);
+  }
+
+  Future<void> _loadRequests() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getStringList('my_requests') ?? [];
+    if (mounted) {
+      setState(() => _requests =
+          raw.map((s) => FiledRequest.fromJson(jsonDecode(s))).toList());
+    }
+  }
+
+  Future<void> _saveRequests() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+        'my_requests', _requests.map((r) => jsonEncode(r.toJson())).toList());
+  }
+
+  void _initSharing() {
+    ReceiveSharingIntent.instance.getInitialMedia().then((files) async {
+      if (files.isEmpty) return;
+      final f = files.first;
+      if (f.type == SharedMediaType.image) {
+        final text = await _ocrFile(File(f.path));
+        _openClaim(prefill: text);
+      } else {
+        _openClaim(prefill: f.path);
+      }
+      ReceiveSharingIntent.instance.reset();
+    });
+    _shareSub =
+        ReceiveSharingIntent.instance.getMediaStream().listen((files) async {
+      if (files.isEmpty) return;
+      final f = files.first;
+      if (f.type == SharedMediaType.image) {
+        final text = await _ocrFile(File(f.path));
+        _openClaim(prefill: text);
+      } else {
+        _openClaim(prefill: f.path);
+      }
+    });
+  }
+
+  Future<String> _ocrFile(File image) async {
+    final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+    try {
+      final result = await recognizer.processImage(InputImage.fromFile(image));
+      return result.text.trim();
+    } catch (_) {
+      return '';
+    } finally {
+      recognizer.close();
+    }
+  }
+
+  void _openClaim({String prefill = ''}) {
+    setState(() {
+      _tab = 1;
+      if (prefill.isNotEmpty) _sharedText = prefill;
+    });
+  }
+
+  Future<void> _fileRequest(String claim) async {
+    setState(() => _requests.insert(0,
+        FiledRequest(claim, DateTime.now().toIso8601String().substring(0, 10))));
+    await _saveRequests();
+  }
+
+  @override
+  void dispose() {
+    _shareSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      LibraryPage(checks: _checks),
+      ClaimPage(
+        prefill: _sharedText,
+        onPrefillConsumed: () => _sharedText = null,
+        onFiled: _fileRequest,
+      ),
+      RequestsPage(requests: _requests),
+      const SupportPage(),
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        title: const Row(children: [
+          Icon(Icons.shield, color: kGold),
+          SizedBox(width: 8),
+          Text('Shield of Light',
+              style: TextStyle(color: kCream, fontWeight: FontWeight.w600)),
+        ]),
+      ),
+      body: pages[_tab],
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: kPanel,
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.menu_book), label: 'Library'),
+          NavigationDestination(
+              icon: Icon(Icons.fact_check), label: 'Check a claim'),
+          NavigationDestination(
+              icon: Icon(Icons.list_alt), label: 'My requests'),
+          NavigationDestination(
+              icon: Icon(Icons.volunteer_activism), label: 'Support'),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- Library ----------
+
+class LibraryPage extends StatefulWidget {
+  final List<Check> checks;
+  const LibraryPage({super.key, required this.checks});
+  @override
+  State<LibraryPage> createState() => _LibraryPageState();
+}
+
+class _LibraryPageState extends State<LibraryPage> {
+  String _q = '';
+  @override
+  Widget build(BuildContext context) {
+    final shown = widget.checks
+        .where((c) => _q.isEmpty || c.haystack.contains(_q.toLowerCase()))
+        .toList();
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.all(12),
+        child: TextField(
+          onChanged: (v) => setState(() => _q = v),
+          decoration: InputDecoration(
+            hintText: 'Search the record…',
+            prefixIcon: const Icon(Icons.search, color: kGold),
+            filled: true,
+            fillColor: kPanel,
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none),
+          ),
+        ),
+      ),
+      Expanded(
+        child: shown.isEmpty
+            ? const Center(
+                child: Text('No checks match your search.',
+                    style: TextStyle(color: kMuted)))
+            : ListView.builder(
+                itemCount: shown.length,
+                itemBuilder: (_, i) => _CheckCard(check: shown[i]),
+              ),
+      ),
+    ]);
+  }
+}
+
+Color verdictColor(String v) {
+  switch (v) {
+    case 'TRUE':
+    case 'MOSTLY TRUE':
+      return const Color(0xFF7FB069);
+    case 'MIXED':
+      return const Color(0xFFD9A441);
+    case 'FALSE':
+      return const Color(0xFFC1666B);
+    case 'MOSTLY FALSE':
+      return const Color(0xFFD08C60);
+    default:
+      return kMuted;
+  }
+}
+
+class _CheckCard extends StatelessWidget {
+  final Check check;
+  const _CheckCard({required this.check});
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: kPanel,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: InkWell(
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => CheckDetailPage(check: check))),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Text('Check #${check.number.toString().padLeft(3, '0')}',
+                  style: const TextStyle(color: kMuted, fontSize: 12)),
+              const Spacer(),
+              Text(check.checkedDate,
+                  style: const TextStyle(color: kMuted, fontSize: 12)),
+            ]),
+            const SizedBox(height: 6),
+            Text(check.claim,
+                style: const TextStyle(
+                    color: kCream, fontSize: 16, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Row(children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: verdictColor(check.verdict).withOpacity(0.18),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(check.verdict,
+                    style: TextStyle(
+                        color: verdictColor(check.verdict),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13)),
+              ),
+              const SizedBox(width: 10),
+              Text('${check.confidenceLabel} · ${check.confidencePct}%',
+                  style: const TextStyle(color: kMuted, fontSize: 13)),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class CheckDetailPage extends StatelessWidget {
+  final Check check;
+  const CheckDetailPage({super.key, required this.check});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar:
+          AppBar(title: Text('Check #${check.number.toString().padLeft(3, '0')}')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Text(check.claim,
+            style: const TextStyle(
+                color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 10),
+        Row(children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: verdictColor(check.verdict).withOpacity(0.18),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(check.verdict,
+                style: TextStyle(
+                    color: verdictColor(check.verdict),
+                    fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(width: 10),
+          Text('Confidence: ${check.confidenceLabel} (${check.confidencePct}%)',
+              style: const TextStyle(color: kMuted)),
+        ]),
+        const SizedBox(height: 16),
+        const _H('Precisely stated'),
+        Text(check.restatement, style: const TextStyle(color: kCream)),
+        const SizedBox(height: 16),
+        const _H('Evidence — five angles'),
+        ...check.evidence.map((e) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(e['angle']!,
+                        style: const TextStyle(
+                            color: kGold, fontWeight: FontWeight.w600)),
+                    Text(e['text']!, style: const TextStyle(color: kCream)),
+                  ]),
+            )),
+        const _H('Strongest evidence against this verdict'),
+        Text(check.counterEvidence, style: const TextStyle(color: kCream)),
+        const SizedBox(height: 16),
+        const _H('Caveats'),
+        Text(check.caveats, style: const TextStyle(color: kCream)),
+        const SizedBox(height: 16),
+        const _H('Sources'),
+        ...check.sources.map((s) => InkWell(
+              onTap: () => launchUrl(Uri.parse(s['url']!),
+                  mode: LaunchMode.externalApplication),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(s['label']!,
+                    style: const TextStyle(
+                        color: kGold, decoration: TextDecoration.underline)),
+              ),
+            )),
+      ]),
+    );
+  }
+}
+
+class _H extends StatelessWidget {
+  final String text;
+  const _H(this.text);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(text,
+            style: const TextStyle(
+                color: kGold, fontSize: 15, fontWeight: FontWeight.bold)),
+      );
+}
+
+// ---------- File a claim ----------
+
+class ClaimPage extends StatefulWidget {
+  final String? prefill;
+  final VoidCallback onPrefillConsumed;
+  final Future<void> Function(String) onFiled;
+  const ClaimPage(
+      {super.key,
+      required this.prefill,
+      required this.onPrefillConsumed,
+      required this.onFiled});
+  @override
+  State<ClaimPage> createState() => _ClaimPageState();
+}
+
+class _ClaimPageState extends State<ClaimPage> {
+  final _controller = TextEditingController();
+  bool _notify = true;
+  bool _ocrBusy = false;
+
+  @override
+  void didUpdateWidget(ClaimPage old) {
+    super.didUpdateWidget(old);
+    if (widget.prefill != null && widget.prefill!.isNotEmpty) {
+      _controller.text = widget.prefill!;
+      widget.onPrefillConsumed();
+    }
+  }
+
+  Future<void> _pickScreenshot() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery);
+    if (picked == null) return;
+    setState(() => _ocrBusy = true);
+    final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+    try {
+      final result =
+          await recognizer.processImage(InputImage.fromFile(File(picked.path)));
+      if (result.text.trim().isNotEmpty) {
+        _controller.text = result.text.trim();
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content:
+                Text('No text found in that image. Try typing the claim.')));
+      }
+    } finally {
+      recognizer.close();
+      if (mounted) setState(() => _ocrBusy = false);
+    }
+  }
+
+  Future<void> _submit() async {
+    final claim = _controller.text.trim();
+    if (claim.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Enter or share a claim first.')));
+      return;
+    }
+    final subject = Uri.encodeComponent('Shield of Light — claim for checking');
+    final body = Uri.encodeComponent(
+        'Claim:\n$claim\n\nNotify me when the verdict is ready: ${_notify ? 'yes' : 'no'}\n(Filing from the Shield of Light Android app)');
+    final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+      await widget.onFiled(claim);
+      _controller.clear();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'Opening your mail app — press send there and the claim is filed.')));
+      }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('No mail app found. Email the claim to $kNodeEmail')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      const Text('File a claim',
+          style: TextStyle(
+              color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'However it arrives — typed, pasted, shared from another app, or read from a screenshot. No account. The full five-angle check takes minutes to hours; early signals are not a verdict.',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 16),
+      TextField(
+        controller: _controller,
+        maxLines: 6,
+        decoration: InputDecoration(
+          hintText: 'Paste the claim, the post, or the link…',
+          filled: true,
+          fillColor: kPanel,
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none),
+        ),
+      ),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        onPressed: _ocrBusy ? null : _pickScreenshot,
+        icon: _ocrBusy
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.image_search, color: kGold),
+        label: const Text('Read a screenshot (text stays on your phone)',
+            style: TextStyle(color: kCream)),
+      ),
+      SwitchListTile(
+        value: _notify,
+        onChanged: (v) => setState(() => _notify = v),
+        title: const Text('Notify me when the verdict is ready',
+            style: TextStyle(color: kCream)),
+        subtitle: const Text(
+            'The verdict is emailed back to the address you send the claim from.',
+            style: TextStyle(color: kMuted)),
+        activeColor: kGold,
+        contentPadding: EdgeInsets.zero,
+      ),
+      const SizedBox(height: 8),
+      FilledButton(
+        style: FilledButton.styleFrom(
+            backgroundColor: kGold,
+            foregroundColor: kInk,
+            padding: const EdgeInsets.symmetric(vertical: 14)),
+        onPressed: _submit,
+        child: const Text('File this claim',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+      ),
+    ]);
+  }
+}
+
+// ---------- My requests ----------
+
+class RequestsPage extends StatefulWidget {
+  final List<FiledRequest> requests;
+  const RequestsPage({super.key, required this.requests});
+  @override
+  State<RequestsPage> createState() => _RequestsPageState();
+}
+
+class _RequestsPageState extends State<RequestsPage> {
+  String _q = '';
+  @override
+  Widget build(BuildContext context) {
+    final shown = widget.requests
+        .where(
+            (r) => _q.isEmpty || r.claim.toLowerCase().contains(_q.toLowerCase()))
+        .toList();
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.all(12),
+        child: TextField(
+          onChanged: (v) => setState(() => _q = v),
+          decoration: InputDecoration(
+            hintText: 'Search your requests…',
+            prefixIcon: const Icon(Icons.search, color: kGold),
+            filled: true,
+            fillColor: kPanel,
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none),
+          ),
+        ),
+      ),
+      Expanded(
+        child: shown.isEmpty
+            ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                      'Nothing here yet. Claims you file appear on this device; verdicts arrive by email and join the public library.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: kMuted)),
+                ),
+              )
+            : ListView.builder(
+                itemCount: shown.length,
+                itemBuilder: (_, i) => Card(
+                  color: kPanel,
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: ListTile(
+                    title:
+                        Text(shown[i].claim, style: const TextStyle(color: kCream)),
+                    subtitle: Text('Filed ${shown[i].filedAt} · in the queue',
+                        style: const TextStyle(color: kMuted)),
+                  ),
+                ),
+              ),
+      ),
+    ]);
+  }
+}
+
+// ---------- Support ----------
+
+class SupportPage extends StatelessWidget {
+  const SupportPage({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      const Text('Contact the Shield',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'Feedback, corrections, and questions. Corrections sent here feed the public corrections record.',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 8),
+      InkWell(
+        onTap: () => launchUrl(Uri.parse('mailto:$kNodeEmail')),
+        child: const Text(kNodeEmail,
+            style: TextStyle(
+                color: kGold,
+                fontSize: 16,
+                decoration: TextDecoration.underline)),
+      ),
+      const SizedBox(height: 28),
+      const Text('Support the Shield',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'Shield of Light is free, with no ads and no token. It runs on donations, applied transparently in this strict order:',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 10),
+      const _Priority('1',
+          'Keep the Shield running — one year of compute in advance for this task and other social initiatives, plus app store fees and app maintenance.'),
+      const _Priority('2', 'A college fund for the founder\u2019s daughter.'),
+      const _Priority('3', 'An emergency family fund.'),
+      const SizedBox(height: 14),
+      const Text('BTC donation address',
+          style: TextStyle(color: kGold, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 6),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+            color: kPanel, borderRadius: BorderRadius.circular(10)),
+        child: const SelectableText(kBtcAddress,
+            style: TextStyle(color: kCream, fontFamily: 'monospace')),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: () async {
+          await Clipboard.setData(const ClipboardData(text: kBtcAddress));
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Donation address copied.')));
+          }
+        },
+        icon: const Icon(Icons.copy, color: kGold),
+        label: const Text('Copy address', style: TextStyle(color: kCream)),
+      ),
+      const SizedBox(height: 16),
+      const Text(
+          'Donations go to a dedicated BlueWallet wallet held in self-custody by the founder and monitored view-only, with a public transparency ledger.',
+          style: TextStyle(color: kMuted, fontSize: 13)),
+    ]);
+  }
+}
+
+class _Priority extends StatelessWidget {
+  final String n, text;
+  const _Priority(this.n, this.text);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          CircleAvatar(
+              radius: 11,
+              backgroundColor: kGold,
+              child: Text(n,
+                  style: const TextStyle(
+                      color: kInk, fontSize: 12, fontWeight: FontWeight.bold))),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: const TextStyle(color: kCream))),
+        ]),
+      );
+}
