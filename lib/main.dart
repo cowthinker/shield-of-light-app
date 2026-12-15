@@ -1512,8 +1512,6 @@ class _OverlayWidgetState extends State<OverlayWidget>
   bool _sending = false;
   String _note = '';
 
-  double get _dpr => MediaQuery.of(context).devicePixelRatio;
-
   Future<void> _expand(String mode) async {
     setState(() => _mode = mode);
     // Pre-fill from the clipboard - text only; an image on the clipboard
@@ -1522,8 +1520,10 @@ class _OverlayWidgetState extends State<OverlayWidget>
     final clip = (data?.text ?? '').trim();
     if (clip.isNotEmpty) _controller.text = clip;
     await FlutterOverlayWindow.updateFlag(OverlayFlag.focusPointer);
-    await FlutterOverlayWindow.resizeOverlay(
-        (300 * _dpr).round(), (252 * _dpr).round(), true);
+    // NOTE: the plugin's resizeOverlay expects DP and converts internally,
+    // unlike showOverlay which takes raw pixels. Passing pixels here made
+    // the panel window several times too wide (only a sliver visible).
+    await FlutterOverlayWindow.resizeOverlay(300, 252, true);
   }
 
   Future<void> _collapse() async {
@@ -1533,8 +1533,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
       _note = '';
     });
     await FlutterOverlayWindow.updateFlag(OverlayFlag.defaultFlag);
-    await FlutterOverlayWindow.resizeOverlay(
-        (64 * _dpr).round(), (196 * _dpr).round(), true);
+    await FlutterOverlayWindow.resizeOverlay(64, 196, true);
   }
 
   Future<void> _close() async {
