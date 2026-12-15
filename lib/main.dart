@@ -228,7 +228,7 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
               icon: Icon(Icons.fact_check), label: 'Hold to light'),
           NavigationDestination(
-              icon: Icon(Icons.list_alt), label: 'Assayed'),
+              icon: Icon(Icons.list_alt), label: 'Illuminated'),
           NavigationDestination(
               icon: Icon(Icons.volunteer_activism), label: 'Support'),
         ],
@@ -567,7 +567,7 @@ class _ClaimPageState extends State<ClaimPage> {
   }
 }
 
-// ---------- Assayed ----------
+// ---------- Illuminated ----------
 
 class RequestsPage extends StatefulWidget {
   final List<FiledRequest> requests;
@@ -590,7 +590,7 @@ class _RequestsPageState extends State<RequestsPage> {
         child: TextField(
           onChanged: (v) => setState(() => _q = v),
           decoration: InputDecoration(
-            hintText: 'Search the assayed…',
+            hintText: 'Search the illuminated…',
             prefixIcon: const Icon(Icons.search, color: kGold),
             filled: true,
             fillColor: kPanel,
@@ -606,7 +606,7 @@ class _RequestsPageState extends State<RequestsPage> {
                 child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                      'Nothing here yet. What you hold to the light is assayed and kept on this device; verdicts arrive by email and join the public library.',
+                      'Nothing here yet. What you hold to the light is kept on this device; once illuminated, the verdict arrives by email and joins the public library.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: kMuted)),
                 ),
