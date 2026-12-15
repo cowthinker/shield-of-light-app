@@ -76,6 +76,276 @@ const kBtcAddress = 'bc1qwjlee7q3w6rdpwggsx38a3tc4nr05h9w9qxkev';
 
 void main() => runApp(const ShieldApp());
 
+// ---------- The filing panel as a real app screen ----------
+// PanelActivity (a translucent FlutterActivity) runs this entrypoint.
+// As a genuine foreground activity it may read the clipboard directly,
+// holds real input focus, and gets a normal keyboard - everything the
+// overlay window is denied on modern Android.
+
+@pragma('vm:entry-point')
+void panelMain() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  var mode = 'claim';
+  try {
+    mode = await ClipboardBridge.panelMode();
+  } catch (_) {}
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+        'panel_opened_ts', DateTime.now().millisecondsSinceEpoch);
+  } catch (_) {}
+  runApp(PanelApp(mode: mode));
+}
+
+class PanelApp extends StatelessWidget {
+  final String mode;
+  const PanelApp({super.key, required this.mode});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: Colors.transparent,
+        colorScheme: const ColorScheme.dark(
+            primary: kGold, surface: kPanel, onSurface: kCream),
+      ),
+      home: PanelCard(mode: mode),
+    );
+  }
+}
+
+class PanelCard extends StatefulWidget {
+  final String mode;
+  const PanelCard({super.key, required this.mode});
+  @override
+  State<PanelCard> createState() => _PanelCardState();
+}
+
+class _PanelCardState extends State<PanelCard> {
+  final _controller = TextEditingController();
+  String _note = '';
+  String _email = '';
+  bool _sending = false;
+  bool _done = false;
+
+  bool get isClaim => widget.mode == 'claim';
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    // A real activity in the foreground may read the clipboard - but
+    // only once its window actually holds focus, which lands a beat
+    // after the first frame (the bridge's onResume read was too early
+    // on Samsung). Wait for the frame, then read; retry once.
+    final email = await savedNotifyEmail();
+    if (mounted) setState(() => _email = email);
+    for (final wait in [250, 600]) {
+      await Future.delayed(Duration(milliseconds: wait));
+      if (!mounted || _controller.text.trim().isNotEmpty) return;
+      try {
+        final data = await Clipboard.getData(Clipboard.kTextPlain);
+        final clip = (data?.text ?? '').trim();
+        if (clip.isNotEmpty && mounted) {
+          setState(() => _controller.text = clip);
+          return;
+        }
+      } catch (_) {}
+    }
+  }
+
+  void _close() => SystemNavigator.pop();
+
+  Future<void> _submit() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty) {
+      setState(() => _note = 'Type or paste something first.');
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _note = '';
+    });
+    final kind = isClaim ? 'claim' : 'clickbait';
+    final ok = await postToIntake(kind, text, await savedNotifyEmail());
+    if (!mounted) return;
+    if (ok) {
+      await recordFiledRequest(
+          kind == 'claim' ? text : '\u{1F50D} Clickbait summary: $text');
+      setState(() {
+        _sending = false;
+        _done = true;
+      });
+      await Future.delayed(const Duration(milliseconds: 900));
+      if (mounted) _close();
+    } else {
+      setState(() {
+        _sending = false;
+        _note = 'Could not reach the Shield. Check your connection.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: GestureDetector(
+        onTap: _close,
+        child: Container(
+          color: kInk.withOpacity(0.55),
+          alignment: Alignment.center,
+          child: GestureDetector(
+            onTap: () {}, // taps on the card itself must not close it
+            child: Container(
+              width: 330,
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: kPanel,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: kGold.withOpacity(0.5)),
+                boxShadow: const [
+                  BoxShadow(
+                      color: Colors.black87,
+                      blurRadius: 24,
+                      offset: Offset(0, 10))
+                ],
+              ),
+              child: _done
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 26),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Image.asset(
+                            isClaim
+                                ? 'assets/icons/nav_shield.png'
+                                : 'assets/icons/nav_magnifier.png',
+                            width: 54,
+                            height: 54),
+                        const SizedBox(height: 10),
+                        Text(
+                            isClaim
+                                ? 'Held to the light \u2713'
+                                : 'Bait received \u2713',
+                            style: const TextStyle(
+                                color: kCream,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold)),
+                      ]),
+                    )
+                  : Column(mainAxisSize: MainAxisSize.min, children: [
+                      Row(children: [
+                        Image.asset(
+                            isClaim
+                                ? 'assets/icons/nav_shield.png'
+                                : 'assets/icons/nav_magnifier.png',
+                            width: 24,
+                            height: 24),
+                        const SizedBox(width: 7),
+                        Text(
+                            isClaim
+                                ? 'Hold it to the light'
+                                : 'Clickbait Summary',
+                            style: const TextStyle(
+                                color: kCream, fontWeight: FontWeight.bold)),
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: _close,
+                          child: const Padding(
+                            padding: EdgeInsets.all(4),
+                            child:
+                                Icon(Icons.close, color: kMuted, size: 18),
+                          ),
+                        ),
+                      ]),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _controller,
+                        autofocus: true,
+                        maxLines: isClaim ? 4 : 3,
+                        style:
+                            const TextStyle(color: kCream, fontSize: 14),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 6),
+                          hintText: isClaim
+                              ? 'Paste the claim, the post, or the link...'
+                              : 'Paste the clickbait link...',
+                          hintStyle: const TextStyle(color: kMuted),
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton.icon(
+                            onPressed: () => _controller.clear(),
+                            icon: const Icon(Icons.clear,
+                                color: kMuted, size: 15),
+                            label: const Text('Clear',
+                                style:
+                                    TextStyle(color: kMuted, fontSize: 12)),
+                          ),
+                        ],
+                      ),
+                      SizedBox(
+                        height: 16,
+                        child: _note.isEmpty
+                            ? null
+                            : Text(_note,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    color: kGold, fontSize: 11)),
+                      ),
+                      if (_email.isNotEmpty)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text('Verdict goes to $_email',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  color: kMuted, fontSize: 11)),
+                        ),
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _close,
+                            child: const Text('Cancel',
+                                style: TextStyle(color: kMuted)),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: _sending ? null : _submit,
+                            style: FilledButton.styleFrom(
+                                backgroundColor: kGold,
+                                foregroundColor: Colors.black),
+                            child: Text(
+                                _sending
+                                    ? 'Sending...'
+                                    : (isClaim
+                                        ? 'Hold it to the light'
+                                        : 'Summarise the bait'),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      ]),
+                    ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 
 // ---------- Ambient music: free endless streams, shuffled per request ----------
 
@@ -554,7 +824,10 @@ class _HomeShellState extends State<HomeShell>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _cacheClipboard();
+    if (state == AppLifecycleState.resumed) {
+      _cacheClipboard();
+      _loadRequests(); // pick up anything filed from the app panel
+    }
   }
 
   /// Android lets an app read the clipboard only while it is in the
@@ -1716,6 +1989,25 @@ class _OverlayWidgetState extends State<OverlayWidget>
   String _note = '';
 
   Future<void> _expand(String mode) async {
+    // Preferred path: the real app panel (PanelActivity). There the
+    // clipboard, focus and keyboard are all first-class citizens.
+    final tapMs = DateTime.now().millisecondsSinceEpoch;
+    var launched = false;
+    try {
+      launched = await ClipboardBridge.openPanel(mode);
+    } catch (_) {}
+    if (launched) {
+      await Future.delayed(const Duration(milliseconds: 700));
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.reload();
+        final opened = prefs.getInt('panel_opened_ts') ?? 0;
+        if (opened >= tapMs - 200) {
+          return; // the app panel is up; the bubbles stay as they are
+        }
+      } catch (_) {}
+    }
+    // Fallback: the overlay window panel.
     setState(() => _mode = mode);
     // Grab the clipboard FIRST, while the bubble tap is still fresh:
     // the bridge flashes Shield's transparent activity into the
@@ -2320,8 +2612,10 @@ class SupportPage extends StatelessWidget {
       const SizedBox(height: 10),
       const _Priority('1',
           'Keep the Shield running — one year of compute in advance for this task and other social initiatives, plus app store fees and app maintenance.'),
-      const _Priority('2', 'A college fund for the founder\u2019s daughter.'),
-      const _Priority('3', 'An emergency family fund.'),
+      const _Priority('2',
+          'Features expansion (nice to have) \u2014 more AI voices on the consensus panel, and licensed music for the app.'),
+      const _Priority('3', 'A college fund for the founder\u2019s daughter.'),
+      const _Priority('4', 'An emergency family fund.'),
       const SizedBox(height: 14),
       const Text('BTC donation address',
           style: TextStyle(color: kGold, fontWeight: FontWeight.w600)),
