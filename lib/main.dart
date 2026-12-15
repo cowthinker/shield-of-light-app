@@ -19,7 +19,7 @@ const kMuted = Color(0xFF9AA3AF);
 const kNodeEmail = 'shieldoflight@muse.ai';
 const kReferralCode = 'OJ5M18';
 const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
-const kAppKey = '$APPKEY';
+const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 Future<bool> postToIntake(String kind, String text, String email) async {
   try {
