@@ -1,5 +1,64 @@
 [
  {
+  "number": 6,
+  "claim": "Humans really walked on the moon",
+  "verdict": "TRUE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 99,
+  "checkedDate": "2026-12-15",
+  "restatement": "Between July 1969 and December 1972, twelve NASA astronauts — two on each of Apollo 11, 12, 14, 15, 16, and 17 — landed on and walked on the Moon; no human has walked on the Moon since Apollo 17.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "NASA's Apollo 11 mission page records the first crewed lunar landing on July 20, 1969, with Neil Armstrong and Buzz Aldrin walking on the surface; NASA's Moon Walkers page records 12 human beings walked on the Moon across six landing missions (Apollo 11, 12, 14, 15, 16, 17) between 1969 and 1972."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The six Apollo missions brought back 382 kg of lunar rocks and soil in 2,200 samples, still curated and loaned to researchers worldwide. Apollo 11, 14, and 15 left laser retroreflector arrays that observatories outside NASA still range to — the Paris Observatory compilation logs 787 measurements to the Apollo reflectors in 2024 alone."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Britannica's Apollo account independently records the July 20, 1969 landing and the 12 moonwalkers. No reputable scientific or news source disputes that the landings occurred."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "The faked-landings claim (Kaysing, 1976) was actively examined: the flag's ripples come from its support rod; stars don't register in exposures set for a sunlit surface. Decisively, the USSR — Apollo's rival, with every incentive to expose a fraud — tracked the missions and never disputed them. Non-NASA orbiters photographed the sites: Japan's SELENE (2008), India's Chandrayaan-2 (2021), South Korea's Danuri (2023), and NASA's LRO, which shows descent stages, rover tracks, and the astronauts' footpaths."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim as stated is exact and needs no narrowing."
+   }
+  ],
+  "counterEvidence": "Strictly, retroreflectors and hardware alone would also be consistent with uncrewed delivery, and the core mission record originates with NASA, an interested party. That framing still fails to explain the conjunction: 382 kg of samples with lunar geochemistry studied for five decades by laboratories worldwide (including in the USSR), independent and rival tracking of transmissions from lunar distance, and footpaths in orbital imagery taken decades later by three other nations' spacecraft.",
+  "caveats": "This check rests on the NASA curator and mission records, the Paris Observatory ranging compilation as reported, and the documented SELENE, Chandrayaan-2, Danuri, and LRO imagery. Sample counts are given as 2,200 by NASA's curator and 2,196 in one NASA technical summary — an immaterial cataloguing difference.",
+  "sources": [
+   {
+    "label": "NASA, Apollo 11 mission page",
+    "url": "https://www.nasa.gov/mission/apollo-11"
+   },
+   {
+    "label": "NASA Science, Moon Walkers",
+    "url": "https://science.nasa.gov/moon/moon-walkers"
+   },
+   {
+    "label": "NASA Johnson Space Center, Lunar Rocks and Soils from Apollo Missions",
+    "url": "https://curator.jsc.nasa.gov/lunar/"
+   },
+   {
+    "label": "Lunar Reconnaissance Orbiter Camera, Apollo site images",
+    "url": "https://lroc.im-ldi.com/images?query=Descent+stage"
+   },
+   {
+    "label": "Third-party evidence for Apollo Moon landings (Wikipedia synthesis)",
+    "url": "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings"
+   },
+   {
+    "label": "Britannica, Space exploration — the Apollo lunar landings",
+    "url": "https://www.britannica.com/science/space-exploration/The-Apollo-lunar-landings-and-Apollo-Soyuz"
+   }
+  ]
+ },
+ {
   "number": 5,
   "claim": "is Trump bad for the economy?",
   "verdict": "UNVERIFIABLE",
