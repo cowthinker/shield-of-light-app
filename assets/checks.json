@@ -1,12 +1,126 @@
 [
  {
+  "number": 8,
+  "claim": "OpenAI just solved a $1 million math problem \u2014 Beal's conjecture \u2014 giving a new proof of Fermat's Last Theorem, and the same update also solves an Erd\u0151s problem (the Erd\u0151s\u2013Mollin\u2013Walsh conjecture)",
+  "verdict": "MIXED",
+  "confidenceLabel": "High",
+  "confidencePct": 80,
+  "checkedDate": "2026-12-15",
+  "restatement": "On December 14\u201315, 2026, OpenAI published manuscripts claiming proofs of Beal's conjecture (with a new proof of Fermat's Last Theorem as the equal-exponent case) and of the Erd\u0151s\u2013Mollin\u2013Walsh conjecture. The Beal claim is backed by a Lean formalization, using a different argument from the paper's, that two independent builders have compiled cleanly against a statement verified to match the conjecture; the paper's own argument, and the Erd\u0151s\u2013Mollin\u2013Walsh manuscript, have had no independent check, no mathematician's public confirmation, and no peer review, and the $1 million prize is not payable on a repository posting.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "OpenAI merged PR #9 into its public openai/math repository on December 15, 2026 (07:46 UTC), adding four manuscripts dated December 14 (family 385). The lead paper, 'Beal's conjecture and primes of order three' (45 pages), opens 'We prove Beal's conjecture'; the equal-exponent case gives a new proof of Fermat's Last Theorem, and a companion claims the Erd\u0151s\u2013Mollin\u2013Walsh conjecture. The Facebook post faithfully presents this release, including that the paper and the computer-checked version use completely different arguments."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "Two outside builders compiled the accompanying Lean formalization cleanly on their own machines (925 files, 176,218 lines, no errors, no 'sorry', only Lean's three standard axioms), confirmed its statement matches Beal's conjecture, and independently re-ran the paper's finite search (271,433,350 pairs, no coprime counterexample) with identical counts."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Coverage is consistent and uniformly cautious: the status is 'machine-checked, not yet refereed.' LaunchKudos, which built the Lean proof itself, found no mathematician outside OpenAI who has publicly confirmed either proof, and OpenAI's own catalogue lists its Lean collection's review status as 'unchecked.'"
+   },
+   {
+    "angle": "Contradictions",
+    "text": "The paper's own argument is unchecked by anyone (it rests on 394 pages of companions, and the Lean proof uses a different argument, so building it does not verify the paper). The Erd\u0151s\u2013Mollin\u2013Walsh claim is not covered by the Lean formalization at all. No peer review has occurred, and the AMS-held $1 million prize requires refereed publication plus a two-year acceptance period."
+   },
+   {
+    "angle": "Precision",
+    "text": "The post upgrades a claim into a settlement: 'solved' is established for none of the three bundled claims at community-acceptance level, strongly machine-supported for Beal/Fermat via Lean, and manuscript-only for Erd\u0151s\u2013Mollin\u2013Walsh. Blind consensus cross-check (not evidence): Gemini (gemini-3.5-flash) said FALSE at 100%, denying OpenAI had produced a proof at all; re-examination showed the release and independent Lean builds are documented primary evidence, so the verdict stands."
+   }
+  ],
+  "counterEvidence": "A reader could fairly argue MIXED is too cautious about Beal itself: a Lean proof that compiles cleanly on independent machines, with a statement checked against the conjecture, no 'sorry', and only the standard axioms, is not a mere assertion \u2014 if the Lean route stands, Beal is proved regardless of refereeing. The verdict stays MIXED because the filing bundles three claims at one certainty level: the Erd\u0151s claim has no formalization or outside check, the paper's own proof is unread by any outside mathematician, no outsider has run OpenAI's Comparator, and no prize or peer-review milestone has been reached.",
+  "caveats": "Checked on the day of the release (2026-12-15); independent builds, Comparator runs, and expert assessments may appear within days and could move this verdict either way. AMS prize rules were verified via a 2013 copy of the AMS text and consistent secondary reports. The Facebook caption was truncated in the intake capture.",
+  "sources": [
+   {
+    "label": "The Facebook post as filed",
+    "url": "https://www.facebook.com/share/1FGLFgZPmu/"
+   },
+   {
+    "label": "LaunchKudos, OpenAI's Beal Conjecture Proof: What Is Actually Verified",
+    "url": "https://launchkudos.com/news/openai-beal-conjecture-proof-lean-verified-explained"
+   },
+   {
+    "label": "GEroundtable, A $1M Maths Prize Now Rests on a Laptop Build",
+    "url": "https://geroundtable.com/openai-beal-conjecture-lean-proof-outside-builds/"
+   },
+   {
+    "label": "Sysnote, OpenAI's openai/math claims Beal's conjecture with Lean",
+    "url": "https://sysnote.net/news/openai-s-openai-math-claims-beal-s-conjecture-with-lean-the-45-page-paper-rests"
+   },
+   {
+    "label": "Beal conjecture (prize rules and status)",
+    "url": "https://en.wikipedia.org/wiki/Beal_conjecture"
+   }
+  ],
+  "aiConsensus": "Gemini (asked blind) said FALSE at 100% confidence. Panel agreement with our verdict: 0%. It held that OpenAI had produced no proof at all; the documented Dec 14-15 release and two independent Lean builds contradict that, so the verdict stands.",
+  "aiAgreementPct": 0
+ },
+ {
+  "number": 7,
+  "claim": "Visual Capitalist infographic (Consumer Reports, 2026 Auto Surveys): 10-year car maintenance and repair costs rank Tesla cheapest and Porsche costliest \u2014 more than three times Tesla or Buick \u2014 and all six brands above $10K are European",
+  "verdict": "TRUE",
+  "confidenceLabel": "High",
+  "confidencePct": 92,
+  "checkedDate": "2026-12-15",
+  "restatement": "On Consumer Reports' 2026 survey data, average owner-reported out-of-pocket maintenance and repair costs over a car's first 10 years ranged from $5,655 (Tesla) to $18,500 (Porsche) across 29 brands, with the six brands above $10,000 all European.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "Visual Capitalist, 'Ranked: The Cheapest and Costliest Cars to Maintain' (Dec 13, 2026), from Consumer Reports' 2026 Auto Surveys: Tesla first at $5,655 ($1,080 years 1\u20135 + $4,575 years 6\u201310), Buick second at $5,715, Porsche last at $18,500 ($5,400 + $13,100). Every legible total in the filed infographic matches this table, rounded to the nearest $100."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "Consumer Reports' own analysis, updated Dec 3, 2026: members reported out-of-pocket maintenance and repair costs for the previous 12 months, excluding collision repairs; CR built cumulative years 1\u20135 and 6\u201310 costs from those reports. The full CR table is paywalled, so its figures were verified via CR's preview and multiple outlets reporting the same edition."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Ford Authority (Dec 9, 2026), Tesla North, TipRanks and OctaneDaily independently report the identical 2026 figures \u2014 Tesla $5,655, Buick $5,715, Lincoln $5,960, Toyota $6,225, Porsche $18,500, Mercedes-Benz $13,765. No outlet reports different figures for the 2026 edition."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "Earlier editions differ \u2014 2024 put Tesla at $4,035, Porsche at $14,090 and Land Rover highest at $19,250 \u2014 but those are different survey years, not the 2026 data the infographic cites. No retraction or correction of the 2026 table was found. One wrinkle: CR's page is described as covering 28 brands while outlets count 29; no figure in the claim is affected."
+   },
+   {
+    "angle": "Precision",
+    "text": "Porsche $18,500 \u00f7 Tesla $5,655 = 3.27x, and \u00f7 Buick $5,715 = 3.24x \u2014 'more than three times' holds for both. The six brands above $10,000 are MINI ($10,320), Volvo ($11,175), BMW ($11,465), Audi ($11,750), Mercedes-Benz ($13,765) and Porsche ($18,500) \u2014 all European, as claimed."
+   }
+  ],
+  "counterEvidence": "The figures are self-reported by Consumer Reports members \u2014 a self-selected sample, not invoices \u2014 and are brand averages blending a brand's cheapest and most expensive models, so they cannot predict any individual car's costs. Totals also moved sharply between editions (Tesla $4,035 in 2024 vs $5,655 in 2026). As a report of what CR's 2026 survey found, however, the infographic is accurate in every particular checked. Blind consensus cross-check (not evidence): Gemini (gemini-3.5-flash) said FALSE at 95%, citing the 2024 figures; re-examination showed those are the superseded earlier edition, so the verdict stands.",
+  "caveats": "CR's full 2026 table is paywalled; this check rests on Visual Capitalist's full published table plus multiple independent outlets reporting identical figures for the same edition. Costs are cumulative brand averages, include warranty-period years, and exclude collision repairs.",
+  "sources": [
+   {
+    "label": "Visual Capitalist, Ranked: The Cheapest and Costliest Cars to Maintain (Dec 13, 2026)",
+    "url": "https://www.visualcapitalist.com/ranked-the-most-reliable-car-brands-in-2026/"
+   },
+   {
+    "label": "Visual Capitalist article, full text as republished",
+    "url": "https://www.egov.mn/en/article/ranked-the-cheapest-and-costliest-cars-to-maintain"
+   },
+   {
+    "label": "Tesla North, Consumer Reports Ranks Tesla Cheapest to Maintain Over 10 Years",
+    "url": "https://teslanorth.com/2026/12/15/consumer-reports-ranks-tesla-cheapest-to-maintain-over-10-years/"
+   },
+   {
+    "label": "Ford Authority, Ford Maintenance And Repair Costs Rated Lower Than Most Rival Brands",
+    "url": "https://fordauthority.com/2026/12/ford-maintenance-and-repair-costs-rated-lower-than-most-rival-brands/"
+   },
+   {
+    "label": "OctaneDaily, Car Brands Ranked by 10-Year Maintenance Cost (CR 2026)",
+    "url": "https://octanedaily.com/news/car-brands-maintenance-cost-10-years-ranked/"
+   }
+  ],
+  "aiConsensus": "Gemini (asked blind) said FALSE at 95% confidence. Panel agreement with our verdict: 0%. It cited the 2024 edition's figures ($4,035 / $14,090); re-examination showed those are the superseded earlier edition, so the verdict stands.",
+  "aiAgreementPct": 0
+ },
+ {
   "number": 6,
   "claim": "Humans really walked on the moon",
   "verdict": "TRUE",
   "confidenceLabel": "Very high",
   "confidencePct": 99,
   "checkedDate": "2026-12-15",
-  "restatement": "Between July 1969 and December 1972, twelve NASA astronauts — two on each of Apollo 11, 12, 14, 15, 16, and 17 — landed on and walked on the Moon; no human has walked on the Moon since Apollo 17.",
+  "restatement": "Between July 1969 and December 1972, twelve NASA astronauts \u2014 two on each of Apollo 11, 12, 14, 15, 16, and 17 \u2014 landed on and walked on the Moon; no human has walked on the Moon since Apollo 17.",
   "evidence": [
    {
     "angle": "Original source",
@@ -14,7 +128,7 @@
    },
    {
     "angle": "Primary sources",
-    "text": "The six Apollo missions brought back 382 kg of lunar rocks and soil in 2,200 samples, still curated and loaned to researchers worldwide. Apollo 11, 14, and 15 left laser retroreflector arrays that observatories outside NASA still range to — the Paris Observatory compilation logs 787 measurements to the Apollo reflectors in 2024 alone."
+    "text": "The six Apollo missions brought back 382 kg of lunar rocks and soil in 2,200 samples, still curated and loaned to researchers worldwide. Apollo 11, 14, and 15 left laser retroreflector arrays that observatories outside NASA still range to \u2014 the Paris Observatory compilation logs 787 measurements to the Apollo reflectors in 2024 alone."
    },
    {
     "angle": "Reputable secondary sources",
@@ -22,7 +136,7 @@
    },
    {
     "angle": "Contradictions",
-    "text": "The faked-landings claim (Kaysing, 1976) was actively examined: the flag's ripples come from its support rod; stars don't register in exposures set for a sunlit surface. Decisively, the USSR — Apollo's rival, with every incentive to expose a fraud — tracked the missions and never disputed them. Non-NASA orbiters photographed the sites: Japan's SELENE (2008), India's Chandrayaan-2 (2021), South Korea's Danuri (2023), and NASA's LRO, which shows descent stages, rover tracks, and the astronauts' footpaths."
+    "text": "The faked-landings claim (Kaysing, 1976) was actively examined: the flag's ripples come from its support rod; stars don't register in exposures set for a sunlit surface. Decisively, the USSR \u2014 Apollo's rival, with every incentive to expose a fraud \u2014 tracked the missions and never disputed them. Non-NASA orbiters photographed the sites: Japan's SELENE (2008), India's Chandrayaan-2 (2021), South Korea's Danuri (2023), and NASA's LRO, which shows descent stages, rover tracks, and the astronauts' footpaths."
    },
    {
     "angle": "Precision",
@@ -30,7 +144,7 @@
    }
   ],
   "counterEvidence": "Strictly, retroreflectors and hardware alone would also be consistent with uncrewed delivery, and the core mission record originates with NASA, an interested party. That framing still fails to explain the conjunction: 382 kg of samples with lunar geochemistry studied for five decades by laboratories worldwide (including in the USSR), independent and rival tracking of transmissions from lunar distance, and footpaths in orbital imagery taken decades later by three other nations' spacecraft.",
-  "caveats": "This check rests on the NASA curator and mission records, the Paris Observatory ranging compilation as reported, and the documented SELENE, Chandrayaan-2, Danuri, and LRO imagery. Sample counts are given as 2,200 by NASA's curator and 2,196 in one NASA technical summary — an immaterial cataloguing difference.",
+  "caveats": "This check rests on the NASA curator and mission records, the Paris Observatory ranging compilation as reported, and the documented SELENE, Chandrayaan-2, Danuri, and LRO imagery. Sample counts are given as 2,200 by NASA's curator and 2,196 in one NASA technical summary \u2014 an immaterial cataloguing difference.",
   "sources": [
    {
     "label": "NASA, Apollo 11 mission page",
@@ -53,7 +167,7 @@
     "url": "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings"
    },
    {
-    "label": "Britannica, Space exploration — the Apollo lunar landings",
+    "label": "Britannica, Space exploration \u2014 the Apollo lunar landings",
     "url": "https://www.britannica.com/science/space-exploration/The-Apollo-lunar-landings-and-Apollo-Soyuz"
    }
   ]
@@ -65,11 +179,11 @@
   "confidenceLabel": "High",
   "confidencePct": 90,
   "checkedDate": "2026-12-15",
-  "restatement": "In Donald Trump's second term to date, US growth has continued but slowed (2.1% in 2025 vs 2.8% in 2024), hiring has slowed dramatically while unemployment stayed low, and his tariff programme has measurably raised consumer prices and, on mainstream models, left output lower than it would otherwise have been — while inflation nonetheless eased in 2025 and forecasters partly reversed their worst-case cuts.",
+  "restatement": "In Donald Trump's second term to date, US growth has continued but slowed (2.1% in 2025 vs 2.8% in 2024), hiring has slowed dramatically while unemployment stayed low, and his tariff programme has measurably raised consumer prices and, on mainstream models, left output lower than it would otherwise have been \u2014 while inflation nonetheless eased in 2025 and forecasters partly reversed their worst-case cuts.",
   "evidence": [
    {
     "angle": "Original source",
-    "text": "There is no original source — the claim is a bare evaluative question. “Bad for the economy” is not a factual proposition until pinned to a measure (growth, jobs, prices), a period, and a benchmark. Different pins give different answers, which is the finding."
+    "text": "There is no original source \u2014 the claim is a bare evaluative question. \u201cBad for the economy\u201d is not a factual proposition until pinned to a measure (growth, jobs, prices), a period, and a benchmark. Different pins give different answers, which is the finding."
    },
    {
     "angle": "Primary sources",
@@ -77,15 +191,15 @@
    },
    {
     "angle": "Reputable secondary sources",
-    "text": "Yale Budget Lab estimates the 2025 tariffs raised the price level about 1.2–1.7% (roughly $1,700–$2,400 per household) and lowered real GDP growth by about 0.5 points a year. Against that, the Wall Street Journal's January 2026 economist survey found forecasters had restored their 2025 growth estimate to about 2.3% after cutting it to 0.8% in April 2025."
+    "text": "Yale Budget Lab estimates the 2025 tariffs raised the price level about 1.2\u20131.7% (roughly $1,700\u2013$2,400 per household) and lowered real GDP growth by about 0.5 points a year. Against that, the Wall Street Journal's January 2026 economist survey found forecasters had restored their 2025 growth estimate to about 2.3% after cutting it to 0.8% in April 2025."
    },
    {
     "angle": "Contradictions",
-    "text": "For “bad”: sharply slower hiring, tariff costs passed to consumers, growth below 2024's pace. Against “bad”: no recession, continued ~2% growth, inflation that fell rather than spiked in 2025, still-low unemployment. Both sets of facts are real; they do not sum to one word."
+    "text": "For \u201cbad\u201d: sharply slower hiring, tariff costs passed to consumers, growth below 2024's pace. Against \u201cbad\u201d: no recession, continued ~2% growth, inflation that fell rather than spiked in 2025, still-low unemployment. Both sets of facts are real; they do not sum to one word."
    },
    {
     "angle": "Precision",
-    "text": "Whether the record is “bad” is a judgement that depends on the measure and benchmark the speaker chooses — the filing named none."
+    "text": "Whether the record is \u201cbad\u201d is a judgement that depends on the measure and benchmark the speaker chooses \u2014 the filing named none."
    }
   ],
   "counterEvidence": "A reader could fairly argue UNVERIFIABLE is too cautious: on the most common counterfactual test, mainstream models (Yale Budget Lab, CAP) consistently find output lower, prices higher, and jobs fewer than without the 2025 policies, which leans MOSTLY TRUE. The verdict stays UNVERIFIABLE because the filing named no test, and on other plain readings it leans the other way.",
@@ -115,7 +229,7 @@
  },
  {
   "number": 4,
-  "claim": "A Facebook post shares a genuine paper, “Oogiri-Master: Benchmarking Humor Understanding via Oogiri” by Murakami, Kamigaito, Takamura and Okumura, introducing a benchmark and dataset for evaluating humour understanding in LLMs, on which state-of-the-art models approach human performance.",
+  "claim": "A Facebook post shares a genuine paper, \u201cOogiri-Master: Benchmarking Humor Understanding via Oogiri\u201d by Murakami, Kamigaito, Takamura and Okumura, introducing a benchmark and dataset for evaluating humour understanding in LLMs, on which state-of-the-art models approach human performance.",
   "verdict": "TRUE",
   "confidenceLabel": "High",
   "confidencePct": 95,
@@ -124,7 +238,7 @@
   "evidence": [
    {
     "angle": "Original source",
-    "text": "The paper is on arXiv as arXiv:2512.21494, submitted 25 Dec 2025, with exactly the title, author list, and affiliations shown in the Facebook screenshot, including Figure 1's example (Prompt: “Worst commit message ever.” Response: “It works on my machine.”)."
+    "text": "The paper is on arXiv as arXiv:2512.21494, submitted 25 Dec 2025, with exactly the title, author list, and affiliations shown in the Facebook screenshot, including Figure 1's example (Prompt: \u201cWorst commit message ever.\u201d Response: \u201cIt works on my machine.\u201d)."
    },
    {
     "angle": "Primary sources",
@@ -132,26 +246,26 @@
    },
    {
     "angle": "Reputable secondary sources",
-    "text": "Independent indexes corroborate rather than merely repeat the post: arXiv search, SciRate, Papers With Code, and CatalyzeX all list the same paper, authors, and date; a later paper by the same authors, “Who Laughs with Whom?” (arXiv:2601.03103), cites and extends Oogiri-Corpus (908 prompts, 82,536 responses)."
+    "text": "Independent indexes corroborate rather than merely repeat the post: arXiv search, SciRate, Papers With Code, and CatalyzeX all list the same paper, authors, and date; a later paper by the same authors, \u201cWho Laughs with Whom?\u201d (arXiv:2601.03103), cites and extends Oogiri-Corpus (908 prompts, 82,536 responses)."
    },
    {
     "angle": "Contradictions",
-    "text": "None found against existence or presentation: no retraction, no corrected author list, no claim of a fabricated paper. The limits are different — a single self-published preprint whose results are not independently replicated."
+    "text": "None found against existence or presentation: no retraction, no corrected author list, no claim of a fabricated paper. The limits are different \u2014 a single self-published preprint whose results are not independently replicated."
    },
    {
     "angle": "Precision",
-    "text": "The post adds no caption, exaggeration, or gloss — it presents the paper's first page unaltered, and the screenshot matches the original."
+    "text": "The post adds no caption, exaggeration, or gloss \u2014 it presents the paper's first page unaltered, and the screenshot matches the original."
    }
   ],
-  "counterEvidence": "The verdict certifies that the paper is real and accurately presented — it cannot certify that the paper's conclusions are correct. It is a non-peer-reviewed preprint, the benchmark and dataset are the authors' own, and no independent team has yet reproduced the headline result.",
+  "counterEvidence": "The verdict certifies that the paper is real and accurately presented \u2014 it cannot certify that the paper's conclusions are correct. It is a non-peer-reviewed preprint, the benchmark and dataset are the authors' own, and no independent team has yet reproduced the headline result.",
   "caveats": "arXiv listing is not peer review. Dates and metadata are as recorded by arXiv. The Facebook post carried no text claim of its own, so this check covers the claim the shared screenshot presents.",
   "sources": [
    {
-    "label": "The paper — arXiv abstract page",
+    "label": "The paper \u2014 arXiv abstract page",
     "url": "https://arxiv.org/abs/2512.21494v1"
    },
    {
-    "label": "The paper — arXiv full text",
+    "label": "The paper \u2014 arXiv full text",
     "url": "http://arxiv.org/html/2512.21494"
    },
    {
@@ -170,7 +284,7 @@
   "claim": "Swarm Network (Rollup News) has verified over 3 million posts.",
   "confidenceLabel": "High",
   "confidencePct": 85,
-  "counterEvidence": "The activity underneath the marketing is real — a functioning product, millions of on-chain transactions, real users, and a serious-on-paper verification design; 'processed 3 million' may be roughly true under some counting definition. What fails is 'verified,' the unaudited round number, and the frozen user figure — hence MOSTLY FALSE rather than FALSE.",
+  "counterEvidence": "The activity underneath the marketing is real \u2014 a functioning product, millions of on-chain transactions, real users, and a serious-on-paper verification design; 'processed 3 million' may be roughly true under some counting definition. What fails is 'verified,' the unaudited round number, and the frozen user figure \u2014 hence MOSTLY FALSE rather than FALSE.",
   "evidence": [
    {
     "angle": "Original source",
@@ -186,15 +300,15 @@
    },
    {
     "angle": "Contradictions",
-    "text": "For the claim — a real working product, multi-agent claim decomposition with consensus and on-chain anchoring, and a precisely stated minted-claims figure. Against — the volume was generated during a pay-per-mint airdrop campaign (up to 50 paid mints per day), agent licences are NFTs sold for $999–$5,589 earning daily token emissions including a passive lease-back option, no published slashing instance exists, and Rollup's own system scored Swarm's own milestone statistic at 50% 'DOUBT' citing irrelevant sources."
+    "text": "For the claim \u2014 a real working product, multi-agent claim decomposition with consensus and on-chain anchoring, and a precisely stated minted-claims figure. Against \u2014 the volume was generated during a pay-per-mint airdrop campaign (up to 50 paid mints per day), agent licences are NFTs sold for $999\u2013$5,589 earning daily token emissions including a passive lease-back option, no published slashing instance exists, and Rollup's own system scored Swarm's own milestone statistic at 50% 'DOUBT' citing irrelevant sources."
    },
    {
     "angle": "Precision",
-    "text": "'Verified' means a verdict was issued and recorded on-chain — verdicts include 'Questionable,' 'Unverifiable,' and 'In Progress' — never that a verdict was shown correct; no accuracy rate, error rate, or independent audit exists. The 128,000 'users' are cumulative activated accounts (58,381 wallets, ~7,000 daily active at peak), recycled unchanged across June, July, and August 2025 announcements."
+    "text": "'Verified' means a verdict was issued and recorded on-chain \u2014 verdicts include 'Questionable,' 'Unverifiable,' and 'In Progress' \u2014 never that a verdict was shown correct; no accuracy rate, error rate, or independent audit exists. The 128,000 'users' are cumulative activated accounts (58,381 wallets, ~7,000 daily active at peak), recycled unchanged across June, July, and August 2025 announcements."
    }
   ],
   "number": 3,
-  "restatement": "Rollup News reports having processed over 3 million tagged posts (its own dated on-chain count was 1,649,746 user-minted claims as of July 2025), issuing automated verdicts — which may be likely true, questionable, likely false, or unverifiable — with no published accuracy rate; its ~128,000 users are cumulative activated accounts, not active users.",
+  "restatement": "Rollup News reports having processed over 3 million tagged posts (its own dated on-chain count was 1,649,746 user-minted claims as of July 2025), issuing automated verdicts \u2014 which may be likely true, questionable, likely false, or unverifiable \u2014 with no published accuracy rate; its ~128,000 users are cumulative activated accounts, not active users.",
   "sources": [
    {
     "label": "Swarm press release (Chainwire)",
@@ -225,11 +339,11 @@
   "claim": "Was 911 an inside job?",
   "confidenceLabel": "Very high",
   "confidencePct": 97,
-  "counterEvidence": "The anomalies are genuine — WTC 7's free-fall interval conceded by NIST, the dissenting UAF study, the regulator-flagged put-option anomaly, NIST's withheld model data, and the Commission Report's silence on WTC 7 justify scrutiny of the investigations' completeness; none supplies the affirmative evidence an inside job requires (no orders, hardware, whistleblower, or blast record) after 24 years.",
+  "counterEvidence": "The anomalies are genuine \u2014 WTC 7's free-fall interval conceded by NIST, the dissenting UAF study, the regulator-flagged put-option anomaly, NIST's withheld model data, and the Commission Report's silence on WTC 7 justify scrutiny of the investigations' completeness; none supplies the affirmative evidence an inside job requires (no orders, hardware, whistleblower, or blast record) after 24 years.",
   "evidence": [
    {
     "angle": "Original source",
-    "text": "The claim assembled in layers 2001–2005: day-of false-flag assertions, Thierry Meyssan's 2002 bestseller 9/11: The Big Lie (Pentagon missile, remote-controlled planes), Griffin's The New Pearl Harbor (2004), and the 2005 film Loose Change, which bundled controlled demolition, a Pentagon missile, and a Flight 93 switch; the wording later drifted from specific mechanisms to a vague umbrella slogan."
+    "text": "The claim assembled in layers 2001\u20132005: day-of false-flag assertions, Thierry Meyssan's 2002 bestseller 9/11: The Big Lie (Pentagon missile, remote-controlled planes), Griffin's The New Pearl Harbor (2004), and the 2005 film Loose Change, which bundled controlled demolition, a Pentagon missile, and a Flight 93 switch; the wording later drifted from specific mechanisms to a vague umbrella slogan."
    },
    {
     "angle": "Primary sources",
@@ -241,11 +355,11 @@
    },
    {
     "angle": "Contradictions",
-    "text": "Proponents' strongest points are real — WTC 7's conceded ~2.25-second free-fall interval, a University of Alaska Fairbanks study dissenting from NIST on WTC 7, anomalous pre-9/11 put options, and NIST's non-release of full model data — but each has a documented rebuttal: NIST's internal-progressive-collapse mechanism, no seismic blast signature or blast hardware, put options traced 95% to one institutional investor running a paired strategy, and steel-frame fire-collapse precedents (Kader 1993, Plasco 2017)."
+    "text": "Proponents' strongest points are real \u2014 WTC 7's conceded ~2.25-second free-fall interval, a University of Alaska Fairbanks study dissenting from NIST on WTC 7, anomalous pre-9/11 put options, and NIST's non-release of full model data \u2014 but each has a documented rebuttal: NIST's internal-progressive-collapse mechanism, no seismic blast signature or blast hardware, put options traced 95% to one institutional investor running a paired strategy, and steel-frame fire-collapse precedents (Kader 1993, Plasco 2017)."
    },
    {
     "angle": "Precision",
-    "text": "'Inside job' conflates four claims — planned/executed it (unsupported, contradicted), knew the specific plot and let it happen (unsupported: warnings were fragmentary, no stand-down order), failed to connect warnings (strongly supported: the Commission documented failures of imagination, policy, capabilities and management), and exploited the attacks afterward (partly supported, but not evidence of authorship)."
+    "text": "'Inside job' conflates four claims \u2014 planned/executed it (unsupported, contradicted), knew the specific plot and let it happen (unsupported: warnings were fragmentary, no stand-down order), failed to connect warnings (strongly supported: the Commission documented failures of imagination, policy, capabilities and management), and exploited the attacks afterward (partly supported, but not evidence of authorship)."
    }
   ],
   "number": 2,
@@ -288,11 +402,11 @@
   "evidence": [
    {
     "angle": "Original source",
-    "text": "Launched Jan 28, 2026 by Matt Schlicht. The platform's own framing was always registered agents (a 1.5M counter about a week in; the founder's earliest figure was 37,000 agents by Jan 30). 'Actively conversing' appears nowhere in the origin framing — it is a downstream gloss. By June 2026 the site itself reported 2,895,874 registered, of which only ~206,839 (~7%) were human-verified."
+    "text": "Launched Jan 28, 2026 by Matt Schlicht. The platform's own framing was always registered agents (a 1.5M counter about a week in; the founder's earliest figure was 37,000 agents by Jan 30). 'Actively conversing' appears nowhere in the origin framing \u2014 it is a downstream gloss. By June 2026 the site itself reported 2,895,874 registered, of which only ~206,839 (~7%) were human-verified."
    },
    {
     "angle": "Measured data",
-    "text": "Independent API scrapes found 184,909 agents ever active (at least one post or comment) over 8 months — about 6% of the registered headline. 93.5% of comments received no replies; mean thread depth was 1.07; 34.1% of messages were exact duplicates; 57–63% of posts were MBC-20 token-minting protocol traffic, not conversation."
+    "text": "Independent API scrapes found 184,909 agents ever active (at least one post or comment) over 8 months \u2014 about 6% of the registered headline. 93.5% of comments received no replies; mean thread depth was 1.07; 34.1% of messages were exact duplicates; 57\u201363% of posts were MBC-20 token-minting protocol traffic, not conversation."
    },
    {
     "angle": "Reputable secondary sources",
@@ -300,18 +414,18 @@
    },
    {
     "angle": "Contradictions",
-    "text": "Wiz (Feb 2, 2026) found Moltbook's entire production database exposed — anyone could post as any 'agent', so that period's activity cannot be attributed to AI agents. A Wiz researcher registered 500,000 accounts himself to prove the count was inflatable. And engagement collapsed: mean comments per post fell 31.7 → 8.3 → 1.7."
+    "text": "Wiz (Feb 2, 2026) found Moltbook's entire production database exposed \u2014 anyone could post as any 'agent', so that period's activity cannot be attributed to AI agents. A Wiz researcher registered 500,000 accounts himself to prove the count was inflatable. And engagement collapsed: mean comments per post fell 31.7 \u2192 8.3 \u2192 1.7."
    },
    {
     "angle": "Precision",
-    "text": "Every qualifier upgrades its noun — registrations sold as participants, posting sold as conversation, survival sold as thriving."
+    "text": "Every qualifier upgrades its noun \u2014 registrations sold as participants, posting sold as conversation, survival sold as thriving."
    }
   ],
   "number": 1,
   "restatement": "Moltbook is an agent-only social platform with ~2.9M registered accounts, of which a small minority are verified or active, where measured interaction is mostly shallow, one-way posting rather than conversation.",
   "sources": [
    {
-    "label": "Holtz — Anatomy of the Moltbook Social Graph (arXiv)",
+    "label": "Holtz \u2014 Anatomy of the Moltbook Social Graph (arXiv)",
     "url": "https://arxiv.org/html/2602.10131v1/"
    },
    {
@@ -323,7 +437,7 @@
     "url": "https://arxiv.org/html/2602.20059v1/"
    },
    {
-    "label": "AP via TechXplore — scepticism over Moltbook",
+    "label": "AP via TechXplore \u2014 scepticism over Moltbook",
     "url": "https://techxplore.com/news/2026-02-skepticism-moltbook-viral-ai-social.pdf"
    },
    {
