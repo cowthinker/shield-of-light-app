@@ -11,6 +11,7 @@ import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
+import 'package:audioplayers/audioplayers.dart';
 
 const kInk = Color(0xFF0B0E13);
 const kPanel = Color(0xFF141922);
@@ -43,6 +44,28 @@ const kBtcAddress = 'bc1qwjlee7q3w6rdpwggsx38a3tc4nr05h9w9qxkev';
 
 void main() => runApp(const ShieldApp());
 
+
+// ---------- Ambient music: free endless streams, shuffled per request ----------
+
+class MusicChannel {
+  final String name, mood, url;
+  const MusicChannel(this.name, this.mood, this.url);
+}
+
+const kMusicChannels = [
+  MusicChannel('Drone Zone', 'deep ambient - mystery',
+      'https://ice1.somafm.com/dronezone-128-mp3'),
+  MusicChannel('Deep Space One', 'space ambient - discovery',
+      'https://ice1.somafm.com/deepspaceone-128-mp3'),
+  MusicChannel('Mission Control', 'NASA voices + ambient - discovery',
+      'https://ice1.somafm.com/missioncontrol-128-mp3'),
+  MusicChannel('Secret Agent', 'spy lounge - mystery',
+      'https://ice1.somafm.com/secretagent-128-mp3'),
+  MusicChannel('Groove Salad', 'chill beats - focus',
+      'https://ice1.somafm.com/groovesalad-128-mp3'),
+  MusicChannel('Fluid', 'instrumental chill - focus',
+      'https://ice1.somafm.com/fluid-128-mp3'),
+];
 
 // ---------- Living light: animated emblem, dust, glow, entrances ----------
 
@@ -414,6 +437,11 @@ class _HomeShellState extends State<HomeShell> {
   String? _sharedText;
   String? _sharedLink;
   StreamSubscription? _shareSub;
+  final AudioPlayer _player = AudioPlayer();
+  bool _musicOn = true;
+  int _channelIdx = -1;
+  String _channelName = '';
+  String _channelMood = '';
 
   @override
   void initState() {
@@ -422,6 +450,7 @@ class _HomeShellState extends State<HomeShell> {
     _loadSummaries();
     _loadRequests();
     _initSharing();
+    _initMusic();
   }
 
   Future<void> _loadChecks() async {
@@ -453,6 +482,57 @@ class _HomeShellState extends State<HomeShell> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
         'my_requests', _requests.map((r) => jsonEncode(r.toJson())).toList());
+  }
+
+  Future<void> _initMusic() async {
+    final prefs = await SharedPreferences.getInstance();
+    final on = prefs.getBool('music_on') ?? true;
+    if (mounted) setState(() => _musicOn = on);
+    if (on) _playRandom(announce: false);
+  }
+
+  Future<void> _playRandom({bool announce = true}) async {
+    var i = math.Random().nextInt(kMusicChannels.length);
+    if (kMusicChannels.length > 1) {
+      while (i == _channelIdx) {
+        i = math.Random().nextInt(kMusicChannels.length);
+      }
+    }
+    _channelIdx = i;
+    try {
+      await _player.stop();
+      await _player.play(UrlSource(kMusicChannels[i].url));
+      await _player.setVolume(0.45);
+    } catch (_) {
+      _channelIdx = (i + 1) % kMusicChannels.length;
+      try {
+        await _player.play(UrlSource(kMusicChannels[_channelIdx].url));
+        await _player.setVolume(0.45);
+      } catch (_) {}
+    }
+    if (mounted) {
+      setState(() {
+        _channelName = kMusicChannels[_channelIdx].name;
+        _channelMood = kMusicChannels[_channelIdx].mood;
+      });
+      if (announce) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text('Now playing: $_channelName - $_channelMood')));
+      }
+    }
+  }
+
+  Future<void> _toggleMusic() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_musicOn) {
+      await _player.stop();
+      if (mounted) setState(() => _musicOn = false);
+      await prefs.setBool('music_on', false);
+    } else {
+      if (mounted) setState(() => _musicOn = true);
+      await prefs.setBool('music_on', true);
+      _playRandom();
+    }
   }
 
   void _initSharing() {
@@ -511,6 +591,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Future<void> _fileRequest(String claim) async {
+    if (_musicOn) _playRandom();
     setState(() => _requests.insert(0,
         FiledRequest(claim, DateTime.now().toIso8601String().substring(0, 10))));
     await _saveRequests();
@@ -519,6 +600,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void dispose() {
     _shareSub?.cancel();
+    _player.dispose();
     super.dispose();
   }
 
@@ -536,11 +618,34 @@ class _HomeShellState extends State<HomeShell> {
         summaries: _summaries,
         prefill: _sharedLink,
         onPrefillConsumed: () => _sharedLink = null,
+        onFiled: () {
+          if (_musicOn) _playRandom();
+        },
       ),
       const SupportPage(),
     ];
     return Scaffold(
       appBar: AppBar(
+        actions: [
+          IconButton(
+            icon: Icon(_musicOn ? Icons.music_note : Icons.music_off,
+                color: _musicOn ? kGold : kMuted),
+            tooltip: _musicOn
+                ? 'Music on - tap to stop'
+                : 'Music off - tap to play',
+            onPressed: _toggleMusic,
+          ),
+        ],
+        bottom: _musicOn && _channelName.isNotEmpty
+            ? PreferredSize(
+                preferredSize: const Size.fromHeight(20),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text('Now playing: $_channelName - $_channelMood',
+                      style: const TextStyle(color: kMuted, fontSize: 11)),
+                ),
+              )
+            : null,
         title: const Row(children: [
           ShieldEmblem(size: 30, rays: false),
           SizedBox(width: 8),
@@ -1017,11 +1122,13 @@ class ClickbaitPage extends StatefulWidget {
   final List<BaitSummary> summaries;
   final String? prefill;
   final VoidCallback onPrefillConsumed;
+  final VoidCallback? onFiled;
   const ClickbaitPage(
       {super.key,
       required this.summaries,
       required this.prefill,
-      required this.onPrefillConsumed});
+      required this.onPrefillConsumed,
+      this.onFiled});
   @override
   State<ClickbaitPage> createState() => _ClickbaitPageState();
 }
@@ -1058,6 +1165,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
     final ok =
         await postToIntake('clickbait', link, _emailController.text.trim());
     if (ok) {
+      widget.onFiled?.call();
       _controller.clear();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -1072,6 +1180,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
       final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri);
+        widget.onFiled?.call();
         _controller.clear();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
