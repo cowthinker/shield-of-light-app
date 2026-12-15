@@ -1516,9 +1516,14 @@ class _OverlayWidgetState extends State<OverlayWidget>
 
   Future<void> _expand(String mode) async {
     setState(() => _mode = mode);
+    // Pre-fill from the clipboard - text only; an image on the clipboard
+    // simply leaves the field empty.
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final clip = (data?.text ?? '').trim();
+    if (clip.isNotEmpty) _controller.text = clip;
     await FlutterOverlayWindow.updateFlag(OverlayFlag.focusPointer);
     await FlutterOverlayWindow.resizeOverlay(
-        (330 * _dpr).round(), (300 * _dpr).round(), true);
+        (300 * _dpr).round(), (252 * _dpr).round(), true);
   }
 
   Future<void> _collapse() async {
@@ -1610,8 +1615,10 @@ class _OverlayWidgetState extends State<OverlayWidget>
     return Material(
       type: MaterialType.transparency,
       child: Container(
+        width: 288,
+        height: 240,
         margin: const EdgeInsets.all(6),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: kPanel,
           borderRadius: BorderRadius.circular(16),
@@ -1644,7 +1651,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
                   ]),
                   TextField(
                     controller: _controller,
-                    maxLines: isClaim ? 4 : 2,
+                    maxLines: isClaim ? 3 : 2,
                     style: const TextStyle(color: kCream),
                     decoration: InputDecoration(
                       hintText: isClaim
@@ -1653,25 +1660,35 @@ class _OverlayWidgetState extends State<OverlayWidget>
                       hintStyle: const TextStyle(color: kMuted),
                     ),
                   ),
-                  if (!isClaim)
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton.icon(
                         onPressed: _paste,
                         icon: const Icon(Icons.content_paste,
-                            color: kGold, size: 16),
+                            color: kGold, size: 15),
                         label: const Text('Paste',
-                            style: TextStyle(color: kGold)),
+                            style: TextStyle(color: kGold, fontSize: 12)),
                       ),
-                    ),
-                  if (_note.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(_note,
-                          style:
-                              const TextStyle(color: kMuted, fontSize: 12)),
-                    ),
-                  const SizedBox(height: 8),
+                      TextButton.icon(
+                        onPressed: () => _controller.clear(),
+                        icon: const Icon(Icons.clear,
+                            color: kMuted, size: 15),
+                        label: const Text('Clear',
+                            style: TextStyle(color: kMuted, fontSize: 12)),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    height: 16,
+                    child: _note.isEmpty
+                        ? null
+                        : Text(_note,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: kMuted, fontSize: 11)),
+                  ),
+                  const SizedBox(height: 4),
                   FilledButton(
                     style: FilledButton.styleFrom(
                         backgroundColor: kGold, foregroundColor: kInk),
