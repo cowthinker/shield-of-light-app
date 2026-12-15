@@ -11,6 +11,7 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'package:image_picker/image_picker.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:clipboard_bridge/clipboard_bridge.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
 import 'package:audioplayers/audioplayers.dart';
@@ -512,7 +513,7 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   int _tab = 0;
   List<Check> _checks = [];
   List<FiledRequest> _requests = [];
@@ -533,6 +534,8 @@ class _HomeShellState extends State<HomeShell>
     _loadSummaries();
     _loadRequests();
     _lightTicker = createTicker(_tickLight)..start();
+    WidgetsBinding.instance.addObserver(this);
+    _cacheClipboard();
     _initSharing();
     _initMusic();
     _restoreOverlay();
@@ -548,6 +551,28 @@ class _HomeShellState extends State<HomeShell>
 
   Ticker? _lightTicker;
   int _lastLightMs = 0;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _cacheClipboard();
+  }
+
+  /// Android lets an app read the clipboard only while it is in the
+  /// foreground - the overlay can never do it reliably. So the app
+  /// remembers the latest copied text whenever it is foregrounded, and
+  /// the overlay pre-fills from that memory (same private storage).
+  Future<void> _cacheClipboard() async {
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      final text = (data?.text ?? '').trim();
+      if (text.isNotEmpty && text.length <= 2000) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('clip_cache', text);
+        await prefs.setInt(
+            'clip_cache_ts', DateTime.now().millisecondsSinceEpoch);
+      }
+    } catch (_) {}
+  }
 
   void _tickLight(Duration elapsed) {
     if (elapsed.inMilliseconds - _lastLightMs < 33) return;
@@ -726,6 +751,7 @@ class _HomeShellState extends State<HomeShell>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _lightTicker?.dispose();
     _shareSub?.cancel();
     _player.dispose();
@@ -1691,17 +1717,44 @@ class _OverlayWidgetState extends State<OverlayWidget>
 
   Future<void> _expand(String mode) async {
     setState(() => _mode = mode);
-    // Resize FIRST: the steps below can fail (Android restricts clipboard
-    // reads to the focused app) and must never leave the panel crushed
-    // into the bubble-sized window.
+    // Grab the clipboard FIRST, while the bubble tap is still fresh:
+    // the bridge flashes Shield's transparent activity into the
+    // foreground for a moment - the one state where Android allows the
+    // read - and hands the text back. If Samsung blocks the silent
+    // launch, this simply returns null and we fall back to the cache.
+    String grabbed = '';
+    try {
+      grabbed = await ClipboardBridge.grab() ?? '';
+    } catch (_) {}
+    // Resize after the grab: these steps must never leave the panel
+    // crushed into the bubble-sized window.
     try {
       await FlutterOverlayWindow.resizeOverlay(300, 296, true);
       await FlutterOverlayWindow.updateFlag(OverlayFlag.focusPointer);
     } catch (_) {}
-    // The clipboard itself is read on the field's first tap (see
-    // _fillFromClipboard): Android only grants clipboard access to the
-    // window that currently holds input focus, which is true once the
-    // user taps into the panel - not yet at expand time.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      if (grabbed.isEmpty) {
+        // Fallback: the main app's clipboard memory (refreshed whenever
+        // Shield itself was last in the foreground).
+        final ts = prefs.getInt('clip_cache_ts') ?? 0;
+        final fresh =
+            DateTime.now().millisecondsSinceEpoch - ts < 2 * 60 * 60 * 1000;
+        final cached = (prefs.getString('clip_cache') ?? '').trim();
+        if (fresh && cached.isNotEmpty) grabbed = cached;
+      }
+      if (grabbed.isNotEmpty && _controller.text.trim().isEmpty) {
+        _controller.text = grabbed;
+        // Refresh the memory with what we just grabbed.
+        await prefs.setString('clip_cache', grabbed);
+        await prefs.setInt(
+            'clip_cache_ts', DateTime.now().millisecondsSinceEpoch);
+      } else if (_controller.text.trim().isEmpty) {
+        setState(() => _note =
+            'Tip: to paste, tap the field, then your keyboard\'s Clipboard button.');
+      }
+    } catch (_) {}
   }
 
   Future<void> _collapse() async {
@@ -1756,14 +1809,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
     }
   }
 
-  Future<void> _paste() async {
-    _clipTried = false;
-    await _fillFromClipboard();
-    if (_controller.text.trim().isEmpty && mounted) {
-      setState(() => _note =
-          'Android guards the clipboard here. Tap the field, then use your keyboard\'s Clipboard button to paste.');
-    }
-  }
+
 
   Future<void> _submit() async {
     final text = _controller.text.trim();
@@ -1801,9 +1847,50 @@ class _OverlayWidgetState extends State<OverlayWidget>
       onTap: onTap,
       child: AnimatedBuilder(
         animation: _breath,
-        builder: (context, _) => CustomPaint(
-          size: const Size(64, 64),
-          painter: ArmoryPainter(isShield: isShield, glow: _breath.value),
+        builder: (context, _) => SizedBox(
+          width: 64,
+          height: 64,
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              // breathing halo behind the render
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [
+                    kGold.withOpacity(0.16 + 0.20 * _breath.value),
+                    kGold.withOpacity(0.0),
+                  ]),
+                ),
+              ),
+              // ground shadow
+              Positioned(
+                bottom: 2,
+                child: Container(
+                  width: 34,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.45),
+                    borderRadius: BorderRadius.circular(4),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black54, blurRadius: 4)
+                    ],
+                  ),
+                ),
+              ),
+              Image.asset(
+                isShield
+                    ? 'assets/icons/nav_shield.png'
+                    : 'assets/icons/nav_magnifier.png',
+                width: 54,
+                height: 54,
+                fit: BoxFit.contain,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1853,8 +1940,12 @@ class _OverlayWidgetState extends State<OverlayWidget>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(children: [
-                    Icon(isClaim ? Icons.shield : Icons.search,
-                        color: kGold, size: 18),
+                    Image.asset(
+                        isClaim
+                            ? 'assets/icons/nav_shield.png'
+                            : 'assets/icons/nav_magnifier.png',
+                        width: 22,
+                        height: 22),
                     const SizedBox(width: 6),
                     Text(isClaim ? 'Hold it to the light' : 'Clickbait Summary',
                         style: const TextStyle(
@@ -1885,13 +1976,6 @@ class _OverlayWidgetState extends State<OverlayWidget>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton.icon(
-                        onPressed: _paste,
-                        icon: const Icon(Icons.content_paste,
-                            color: kGold, size: 15),
-                        label: const Text('Paste',
-                            style: TextStyle(color: kGold, fontSize: 12)),
-                      ),
                       TextButton.icon(
                         onPressed: () => _controller.clear(),
                         icon: const Icon(Icons.clear,
@@ -2195,6 +2279,12 @@ class SupportPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.all(16), children: [
+      const Text('Hovering icons',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const OverlayToggle(),
+      const SizedBox(height: 28),
       const Text('Contact the Shield',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
@@ -2211,12 +2301,6 @@ class SupportPage extends StatelessWidget {
                 fontSize: 16,
                 decoration: TextDecoration.underline)),
       ),
-      const SizedBox(height: 28),
-      const Text('Hovering icons',
-          style: TextStyle(
-              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 6),
-      const OverlayToggle(),
       const SizedBox(height: 28),
       const Text('Music credits',
           style: TextStyle(
