@@ -17,22 +17,3 @@ tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
 
-// Align JVM targets across all plugin subprojects (some plugins default
-// Kotlin to 17 while Java stays at 1.8, which fails the build).
-subprojects {
-    afterEvaluate { project ->
-        if (project.extensions.findByName("android") != null) {
-            project.android {
-                compileOptions {
-                    sourceCompatibility JavaVersion.VERSION_17
-                    targetCompatibility JavaVersion.VERSION_17
-                }
-            }
-        }
-        project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-            kotlinOptions {
-                jvmTarget = "17"
-            }
-        }
-    }
-}
