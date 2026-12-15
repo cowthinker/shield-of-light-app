@@ -16,6 +16,7 @@ const kGold = Color(0xFFD9A441);
 const kCream = Color(0xFFF3EAD3);
 const kMuted = Color(0xFF9AA3AF);
 const kNodeEmail = 'shieldoflight@muse.ai';
+const kReferralCode = 'OJ5M18';
 const kBtcAddress = 'bc1qwjlee7q3w6rdpwggsx38a3tc4nr05h9w9qxkev';
 
 void main() => runApp(const ShieldApp());
@@ -692,6 +693,38 @@ class SupportPage extends StatelessWidget {
       const Text(
           'Donations go to a dedicated BlueWallet wallet held in self-custody by the founder and monitored view-only, with a public transparency ledger.',
           style: TextStyle(color: kMuted, fontSize: 13)),
+      const SizedBox(height: 28),
+      const Text('Support the compute',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'Shield of Light runs on Muse. If you are joining Muse, use the founder\u2019s referral code when you sign up \u2014 the credit it earns goes to the compute that keeps the Shield running (priority 1 above), at no extra cost to you.',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 10),
+      const Text('Muse referral code',
+          style: TextStyle(color: kGold, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 6),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+            color: kPanel, borderRadius: BorderRadius.circular(10)),
+        child: const SelectableText(kReferralCode,
+            style: TextStyle(
+                color: kCream, fontFamily: 'monospace', fontSize: 18)),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: () async {
+          await Clipboard.setData(const ClipboardData(text: kReferralCode));
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Referral code copied.')));
+          }
+        },
+        icon: const Icon(Icons.copy, color: kGold),
+        label: const Text('Copy code', style: TextStyle(color: kCream)),
+      ),
     ]);
   }
 }
