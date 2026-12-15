@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
@@ -142,6 +143,11 @@ const kMusicChannels = [
   MusicChannel('Quasi Motion', 'focus - Kevin MacLeod',
       'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Quasi%20Motion.mp3'),
 ];
+
+/// A slow light source that wanders the whole app on a pseudo-random
+/// orbit. The background glow follows it, and the bottom-row icons are
+/// lit by it - their specular highlights track its position.
+final orbitLight = ValueNotifier<Offset>(const Offset(0.5, 0.25));
 
 // ---------- Living light: animated emblem, dust, glow, entrances ----------
 
@@ -505,7 +511,8 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell>
+    with TickerProviderStateMixin {
   int _tab = 0;
   List<Check> _checks = [];
   List<FiledRequest> _requests = [];
@@ -525,6 +532,7 @@ class _HomeShellState extends State<HomeShell> {
     _loadChecks();
     _loadSummaries();
     _loadRequests();
+    _lightTicker = createTicker(_tickLight)..start();
     _initSharing();
     _initMusic();
     _restoreOverlay();
@@ -536,6 +544,19 @@ class _HomeShellState extends State<HomeShell> {
         _loadRequests();
       }
     });
+  }
+
+  Ticker? _lightTicker;
+  int _lastLightMs = 0;
+
+  void _tickLight(Duration elapsed) {
+    if (elapsed.inMilliseconds - _lastLightMs < 33) return;
+    _lastLightMs = elapsed.inMilliseconds;
+    final t = elapsed.inMilliseconds / 1000.0;
+    final x = 0.5 + 0.42 * math.sin(t * 0.10 + 1.3 * math.sin(t * 0.023));
+    final y = 0.38 + 0.30 * math.sin(t * 0.073 + 2.1 * math.sin(t * 0.019));
+    orbitLight.value =
+        Offset(x.clamp(0.03, 0.97).toDouble(), y.clamp(0.04, 0.96).toDouble());
   }
 
   Future<void> _loadChecks() async {
@@ -576,6 +597,13 @@ class _HomeShellState extends State<HomeShell> {
     });
     final prefs = await SharedPreferences.getInstance();
     final on = prefs.getBool('music_on') ?? true;
+    // A fresh random track on every app start: seed the exclusion with
+    // the track that was playing when the app was last closed, so the
+    // first pick of a new session is never that one again.
+    final last = prefs.getInt('last_track_idx');
+    if (last != null && last >= 0 && last < kMusicChannels.length) {
+      _channelIdx = last;
+    }
     if (mounted) setState(() => _musicOn = on);
     if (on) _playRandom(announce: false);
   }
@@ -604,6 +632,8 @@ class _HomeShellState extends State<HomeShell> {
         _channelName = kMusicChannels[_channelIdx].name;
         _channelMood = kMusicChannels[_channelIdx].mood;
       });
+      SharedPreferences.getInstance()
+          .then((p) => p.setInt('last_track_idx', _channelIdx));
       if (announce) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text('Now playing: $_channelName - $_channelMood')));
@@ -696,6 +726,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    _lightTicker?.dispose();
     _shareSub?.cancel();
     _player.dispose();
     super.dispose();
@@ -765,6 +796,29 @@ class _HomeShellState extends State<HomeShell> {
       ),
       body: Stack(children: [
         const Positioned.fill(child: DustField()),
+        ValueListenableBuilder<Offset>(
+          valueListenable: orbitLight,
+          builder: (context, light, _) {
+            final size = MediaQuery.of(context).size;
+            return Positioned(
+              left: light.dx * size.width - 150,
+              top: light.dy * size.height - 150,
+              child: IgnorePointer(
+                child: Container(
+                  width: 300,
+                  height: 300,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(colors: [
+                      kGold.withOpacity(0.09),
+                      kGold.withOpacity(0.0),
+                    ]),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 320),
           child: KeyedSubtree(key: ValueKey<int>(_tab), child: pages[_tab]),
@@ -778,18 +832,350 @@ class _HomeShellState extends State<HomeShell> {
           setState(() => _tab = i);
         },
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.menu_book), label: 'Library'),
           NavigationDestination(
-              icon: Icon(Icons.fact_check), label: 'Hold to light'),
+              icon: NavIcon3D(kind: 0, index: 0),
+              selectedIcon: NavIcon3D(kind: 0, index: 0, selected: true),
+              label: 'Library'),
           NavigationDestination(
-              icon: Icon(Icons.list_alt), label: 'Illuminated'),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Clickbait'),
+              icon: NavIcon3D(kind: 1, index: 1),
+              selectedIcon: NavIcon3D(kind: 1, index: 1, selected: true),
+              label: 'Hold to light'),
           NavigationDestination(
-              icon: Icon(Icons.volunteer_activism), label: 'Support'),
+              icon: NavIcon3D(kind: 2, index: 2),
+              selectedIcon: NavIcon3D(kind: 2, index: 2, selected: true),
+              label: 'Illuminated'),
+          NavigationDestination(
+              icon: NavIcon3D(kind: 3, index: 3),
+              selectedIcon: NavIcon3D(kind: 3, index: 3, selected: true),
+              label: 'Clickbait'),
+          NavigationDestination(
+              icon: NavIcon3D(kind: 4, index: 4),
+              selectedIcon: NavIcon3D(kind: 4, index: 4, selected: true),
+              label: 'Settings'),
         ],
       ),
     );
   }
+}
+
+// ---------- Bottom-row icons: forged 3D, lit by the orbiting light ----------
+
+class NavIcon3D extends StatelessWidget {
+  final int kind; // 0 book, 1 shield, 2 scroll, 3 magnifier, 4 gear
+  final int index;
+  final bool selected;
+  const NavIcon3D(
+      {super.key,
+      required this.kind,
+      required this.index,
+      this.selected = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<Offset>(
+      valueListenable: orbitLight,
+      builder: (context, light, _) {
+        final fx = (index + 0.5) / 5;
+        final vec = Offset(light.dx - fx, light.dy - 0.97);
+        return CustomPaint(
+          size: const Size(32, 32),
+          painter:
+              NavIconPainter(kind: kind, lightVec: vec, selected: selected),
+        );
+      },
+    );
+  }
+}
+
+class NavIconPainter extends CustomPainter {
+  final int kind;
+  final Offset lightVec;
+  final bool selected;
+  const NavIconPainter(
+      {required this.kind, required this.lightVec, required this.selected});
+
+  double get _la => math.atan2(lightVec.dy, lightVec.dx);
+
+  void _spec(Canvas c, Offset centre, double w, double h, double alpha) {
+    c.save();
+    c.translate(centre.dx + lightVec.dx * 3.2, centre.dy + lightVec.dy * 3.2);
+    c.rotate(-0.5);
+    c.drawOval(Rect.fromCenter(center: Offset.zero, width: w, height: h),
+        Paint()..color = Colors.white.withOpacity(alpha));
+    c.restore();
+  }
+
+  void _shadow(Canvas c) {
+    c.drawOval(
+        Rect.fromCenter(
+            center: const Offset(16, 28.5), width: 20, height: 4.5),
+        Paint()
+          ..color = Colors.black.withOpacity(0.4)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5));
+    if (selected) {
+      c.drawCircle(
+          const Offset(16, 16),
+          15,
+          Paint()
+            ..color = kGold.withOpacity(0.16)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _shadow(canvas);
+    switch (kind) {
+      case 0:
+        _book(canvas);
+        break;
+      case 1:
+        _shield(canvas);
+        break;
+      case 2:
+        _scroll(canvas);
+        break;
+      case 3:
+        _magnifier(canvas);
+        break;
+      default:
+        _gear(canvas);
+    }
+  }
+
+  void _book(Canvas c) {
+    // gold cover
+    final cover = RRect.fromRectAndRadius(
+        const Rect.fromLTRB(4.5, 6.5, 27.5, 26), const Radius.circular(2.5));
+    c.drawRRect(
+        cover,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFE9B84C), Color(0xFF8A5A14)],
+          ).createShader(const Rect.fromLTRB(4, 6, 28, 27)));
+    // pages
+    Paint pagePaint() => Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFFFF6DC), Color(0xFFE8D5A8), Color(0xFFCBB27F)],
+      ).createShader(const Rect.fromLTRB(5, 7, 27, 25));
+    final left = Path()
+      ..moveTo(16, 9.5)
+      ..quadraticBezierTo(12.5, 7.6, 6.8, 8.2)
+      ..lineTo(6.8, 22.8)
+      ..quadraticBezierTo(12.5, 22.2, 16, 24)
+      ..close();
+    final right = Path()
+      ..moveTo(16, 9.5)
+      ..quadraticBezierTo(19.5, 7.6, 25.2, 8.2)
+      ..lineTo(25.2, 22.8)
+      ..quadraticBezierTo(19.5, 22.2, 16, 24)
+      ..close();
+    c.drawPath(left, pagePaint());
+    c.drawPath(right, pagePaint());
+    c.drawLine(
+        const Offset(16, 9.5),
+        const Offset(16, 24),
+        Paint()
+          ..color = const Color(0xFF8A6D2F).withOpacity(0.7)
+          ..strokeWidth = 1);
+    final line = Paint()
+      ..color = const Color(0xFF7A6435).withOpacity(0.55)
+      ..strokeWidth = 1
+      ..strokeCap = StrokeCap.round;
+    for (final y in [12.5, 15.5, 18.5]) {
+      c.drawLine(Offset(9, y), Offset(13.8, y - 0.5), line);
+      c.drawLine(Offset(18.2, y - 0.5), Offset(23, y), line);
+    }
+    _spec(c, const Offset(11, 10.5), 9, 3.6, 0.35);
+  }
+
+  void _shield(Canvas c) {
+    const centre = Offset(16, 16);
+    c.drawCircle(
+        centre,
+        11.5,
+        Paint()
+          ..shader = SweepGradient(
+            colors: const [
+              Color(0xFFF6D67C),
+              Color(0xFF8A5A14),
+              Color(0xFFE9B84C),
+              Color(0xFF6E4410),
+              Color(0xFFF6D67C),
+            ],
+            transform: GradientRotation(_la),
+          ).createShader(Rect.fromCircle(center: centre, radius: 11.5)));
+    c.drawCircle(
+        centre,
+        9,
+        Paint()
+          ..shader = const RadialGradient(
+            center: Alignment(-0.35, -0.35),
+            radius: 1.15,
+            colors: [Color(0xFF8E1B28), Color(0xFF4A0D14), Color(0xFF2A060B)],
+          ).createShader(Rect.fromCircle(center: centre, radius: 9)));
+    final path = Path()
+      ..moveTo(16 - 5.2, 16 - 5.6)
+      ..lineTo(16 + 5.2, 16 - 5.6)
+      ..lineTo(16 + 5.2, 16 + 0.4)
+      ..quadraticBezierTo(16 + 5.2, 16 + 4.4, 16, 16 + 6.6)
+      ..quadraticBezierTo(16 - 5.2, 16 + 4.4, 16 - 5.2, 16 + 0.4)
+      ..close();
+    c.drawPath(
+        path,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFE9A8), Color(0xFFD9A441), Color(0xFFB07C24)],
+          ).createShader(const Rect.fromLTRB(10, 10, 22, 23)));
+    c.drawCircle(const Offset(16, 14.8), 1.9,
+        Paint()..color = const Color(0xFF2E1C05));
+    _spec(c, const Offset(12.5, 10.5), 8, 3, 0.3);
+  }
+
+  void _scroll(Canvas c) {
+    final body = RRect.fromRectAndRadius(
+        const Rect.fromLTRB(6, 9.5, 26, 22.5), const Radius.circular(2));
+    c.drawRRect(
+        body,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFF6DC), Color(0xFFE8D5A8), Color(0xFFBFA26B)],
+          ).createShader(const Rect.fromLTRB(6, 9, 26, 23)));
+    // rolled ends
+    for (final x in [6.0, 26.0]) {
+      c.drawCircle(
+          Offset(x, 16),
+          3.6,
+          Paint()
+            ..shader = const RadialGradient(
+              center: Alignment(-0.3, -0.3),
+              colors: [Color(0xFFF6D67C), Color(0xFFB07C24), Color(0xFF6E4410)],
+            ).createShader(
+                Rect.fromCircle(center: Offset(x, 16), radius: 3.6)));
+      c.drawArc(Rect.fromCircle(center: Offset(x, 16), radius: 1.8), 0.4, 4.2,
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.9
+            ..color = const Color(0xFF3A2404).withOpacity(0.65));
+    }
+    final line = Paint()
+      ..color = const Color(0xFF7A6435).withOpacity(0.6)
+      ..strokeWidth = 1.1
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(const Offset(10.5, 13.8), const Offset(21.5, 13.8), line);
+    c.drawLine(const Offset(10.5, 17.6), const Offset(19.5, 17.6), line);
+    _spec(c, const Offset(13, 12), 10, 3.4, 0.3);
+  }
+
+  void _magnifier(Canvas c) {
+    const lensC = Offset(14, 14);
+    c.drawLine(
+        lensC + const Offset(5.6, 5.6),
+        const Offset(25.5, 25.5),
+        Paint()
+          ..color = const Color(0xFFB07C24)
+          ..strokeWidth = 3.6
+          ..strokeCap = StrokeCap.round);
+    c.drawCircle(
+        lensC,
+        8.2,
+        Paint()
+          ..shader = RadialGradient(
+            center: Alignment(lightVec.dx.clamp(-0.8, 0.8).toDouble(),
+                lightVec.dy.clamp(-0.8, 0.8).toDouble()),
+            radius: 1.1,
+            colors: const [
+              Color(0xFFDFF4FF),
+              Color(0xFF7FC4DE),
+              Color(0xFF3E7E9C),
+            ],
+          ).createShader(Rect.fromCircle(center: lensC, radius: 8.2)));
+    c.drawCircle(
+        lensC,
+        8.2,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.3
+          ..color = const Color(0xFFE9B84C));
+    _spec(c, lensC + const Offset(-1.5, -1.5), 6.5, 2.8, 0.55);
+  }
+
+  void _gear(Canvas c) {
+    const centre = Offset(16, 16);
+    final path = Path();
+    const teeth = 8;
+    for (var i = 0; i < teeth; i++) {
+      final a = i * 2 * math.pi / teeth;
+      final a0 = a - 0.16, a1 = a - 0.07, a2 = a + 0.07, a3 = a + 0.16;
+      final next = a + 2 * math.pi / teeth - 0.16;
+      Offset p(double ang, double r) =>
+          centre + Offset(r * math.cos(ang), r * math.sin(ang));
+      if (i == 0) {
+        path.moveTo(p(a0, 8.8).dx, p(a0, 8.8).dy);
+      } else {
+        path.lineTo(p(a0, 8.8).dx, p(a0, 8.8).dy);
+      }
+      path.lineTo(p(a1, 11.6).dx, p(a1, 11.6).dy);
+      path.lineTo(p(a2, 11.6).dx, p(a2, 11.6).dy);
+      path.lineTo(p(a3, 8.8).dx, p(a3, 8.8).dy);
+      path.lineTo(p(next, 8.8).dx, p(next, 8.8).dy);
+    }
+    path.close();
+    c.drawPath(
+        path,
+        Paint()
+          ..shader = SweepGradient(
+            colors: const [
+              Color(0xFFF2F5F7),
+              Color(0xFF8A97A5),
+              Color(0xFFE8EDF2),
+              Color(0xFF5D6B78),
+              Color(0xFFF2F5F7),
+            ],
+            transform: GradientRotation(_la),
+          ).createShader(Rect.fromCircle(center: centre, radius: 12)));
+    c.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8
+          ..color = const Color(0xFF2A3238).withOpacity(0.6));
+    c.drawCircle(
+        centre,
+        4.8,
+        Paint()
+          ..shader = const RadialGradient(
+            center: Alignment(-0.35, -0.35),
+            colors: [Color(0xFFD7DEE4), Color(0xFF77838E), Color(0xFF49545E)],
+          ).createShader(Rect.fromCircle(center: centre, radius: 4.8)));
+    c.drawCircle(centre, 2.1, Paint()..color = const Color(0xFF141922));
+    // specular arc facing the light
+    c.drawArc(
+        Rect.fromCircle(center: centre, radius: 10.1),
+        _la - 0.55,
+        1.1,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.7
+          ..strokeCap = StrokeCap.round
+          ..color = Colors.white.withOpacity(0.55));
+  }
+
+  @override
+  bool shouldRepaint(NavIconPainter old) =>
+      old.lightVec != lightVec ||
+      old.selected != selected ||
+      old.kind != kind;
 }
 
 // ---------- Library ----------
@@ -1951,16 +2337,20 @@ class _OverlayToggleState extends State<OverlayToggle> {
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile(
-      value: _on,
-      onChanged: _busy ? null : _set,
-      title: const Text('Hovering icons',
-          style: TextStyle(color: kCream)),
-      subtitle: const Text(
-          'A shield and a magnifier that float over other apps. Tap the shield to hold a claim to the light, the magnifier to summarise a link - without leaving the app you are in. Drag them anywhere; the small x hides them. Needs Android\u2019s \u201cdisplay over other apps\u201d permission.',
-          style: TextStyle(color: kMuted)),
-      activeColor: kGold,
-      contentPadding: EdgeInsets.zero,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Expanded(
+          child: Text(
+              'A shield and a magnifier that float over other apps. Tap the shield to hold a claim to the light, the magnifier to summarise a link - without leaving the app you are in. Drag them anywhere; the small x hides them. Needs Android\u2019s \u201cdisplay over other apps\u201d permission.',
+              style: TextStyle(color: kMuted)),
+        ),
+        Switch(
+          value: _on,
+          onChanged: _busy ? null : _set,
+          activeColor: kGold,
+        ),
+      ],
     );
   }
 }
