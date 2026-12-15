@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -41,6 +42,34 @@ Future<bool> postToIntake(String kind, String text, String email) async {
     return false;
   }
 }
+// The notify email a user leaves once is remembered on-device, so the
+// hovering icons can file in one tap and still get the verdict back.
+Future<void> rememberNotifyEmail(String email) async {
+  if (email.trim().isEmpty) return;
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('notify_email', email.trim());
+}
+
+Future<String> savedNotifyEmail() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.reload();
+  return prefs.getString('notify_email') ?? '';
+}
+
+// Record a filing in the on-device Illuminated list. Used by the overlay
+// engine, which cannot reach the main app's in-memory list.
+Future<void> recordFiledRequest(String label) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.reload();
+  final raw = prefs.getStringList('my_requests') ?? [];
+  raw.insert(
+      0,
+      jsonEncode(FiledRequest(
+              label, DateTime.now().toIso8601String().substring(0, 10))
+          .toJson()));
+  await prefs.setStringList('my_requests', raw);
+}
+
 const kBtcAddress = 'bc1qwjlee7q3w6rdpwggsx38a3tc4nr05h9w9qxkev';
 
 void main() => runApp(const ShieldApp());
@@ -503,6 +532,8 @@ class _HomeShellState extends State<HomeShell> {
       if (event == 'overlay_off') {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('overlay_on', false);
+      } else if (event == 'overlay_filed') {
+        _loadRequests();
       }
     });
   }
@@ -525,6 +556,7 @@ class _HomeShellState extends State<HomeShell> {
 
   Future<void> _loadRequests() async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
     final raw = prefs.getStringList('my_requests') ?? [];
     if (mounted) {
       setState(() => _requests =
@@ -683,9 +715,8 @@ class _HomeShellState extends State<HomeShell> {
         summaries: _summaries,
         prefill: _sharedLink,
         onPrefillConsumed: () => _sharedLink = null,
-        onFiled: () {
-          if (_musicOn) _playRandom();
-        },
+        onFiled: (link) =>
+            _fileRequest('\u{1F50D} Clickbait summary: $link'),
       ),
       const SupportPage(),
     ];
@@ -703,11 +734,25 @@ class _HomeShellState extends State<HomeShell> {
         ],
         bottom: _musicOn && _channelName.isNotEmpty
             ? PreferredSize(
-                preferredSize: const Size.fromHeight(20),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text('Now playing: $_channelName - $_channelMood',
-                      style: const TextStyle(color: kMuted, fontSize: 11)),
+                preferredSize: const Size.fromHeight(34),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                          'Now playing: $_channelName - $_channelMood',
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              const TextStyle(color: kMuted, fontSize: 11)),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.skip_next,
+                          color: kGold, size: 18),
+                      tooltip: 'Skip to the next track',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _playRandom(announce: true),
+                    ),
+                  ],
                 ),
               )
             : null,
@@ -728,7 +773,10 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: NavigationBar(
         backgroundColor: kPanel,
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: (i) {
+          if (i == 2) _loadRequests();
+          setState(() => _tab = i);
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.menu_book), label: 'Library'),
           NavigationDestination(
@@ -961,6 +1009,16 @@ class ClaimPage extends StatefulWidget {
 class _ClaimPageState extends State<ClaimPage> {
   final _controller = TextEditingController();
   final _emailController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    savedNotifyEmail().then((e) {
+      if (mounted && e.isNotEmpty && _emailController.text.isEmpty) {
+        _emailController.text = e;
+      }
+    });
+  }
   bool _notify = true;
   bool _ocrBusy = false;
   bool _sending = false;
@@ -1005,6 +1063,7 @@ class _ClaimPageState extends State<ClaimPage> {
     }
     setState(() => _sending = true);
     final email = _notify ? _emailController.text.trim() : '';
+    await rememberNotifyEmail(email);
     final ok = await postToIntake('claim', claim, email);
     if (ok) {
       await widget.onFiled(claim);
@@ -1187,7 +1246,7 @@ class ClickbaitPage extends StatefulWidget {
   final List<BaitSummary> summaries;
   final String? prefill;
   final VoidCallback onPrefillConsumed;
-  final VoidCallback? onFiled;
+  final Future<void> Function(String)? onFiled;
   const ClickbaitPage(
       {super.key,
       required this.summaries,
@@ -1202,6 +1261,16 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
   final _controller = TextEditingController();
   final _emailController = TextEditingController();
   bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    savedNotifyEmail().then((e) {
+      if (mounted && e.isNotEmpty && _emailController.text.isEmpty) {
+        _emailController.text = e;
+      }
+    });
+  }
 
   @override
   void didUpdateWidget(ClickbaitPage old) {
@@ -1227,10 +1296,11 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
       return;
     }
     setState(() => _sending = true);
+    await rememberNotifyEmail(_emailController.text.trim());
     final ok =
         await postToIntake('clickbait', link, _emailController.text.trim());
     if (ok) {
-      widget.onFiled?.call();
+      await widget.onFiled?.call(link);
       _controller.clear();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -1245,7 +1315,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
       final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri);
-        widget.onFiled?.call();
+        await widget.onFiled?.call(link);
         _controller.clear();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -1400,7 +1470,7 @@ Future<void> showShieldOverlay(BuildContext context) async {
   final dpr = MediaQuery.of(context).devicePixelRatio;
   await FlutterOverlayWindow.showOverlay(
     width: (64 * dpr).round(),
-    height: (158 * dpr).round(),
+    height: (196 * dpr).round(),
     alignment: OverlayAlignment.centerRight,
     flag: OverlayFlag.defaultFlag,
     overlayTitle: 'Shield of Light',
@@ -1426,7 +1496,17 @@ class OverlayWidget extends StatefulWidget {
   State<OverlayWidget> createState() => _OverlayWidgetState();
 }
 
-class _OverlayWidgetState extends State<OverlayWidget> {
+class _OverlayWidgetState extends State<OverlayWidget>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _breath = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2600))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _breath.dispose();
+    super.dispose();
+  }
   String _mode = 'bubbles'; // bubbles | claim | bait | done
   final _controller = TextEditingController();
   bool _sending = false;
@@ -1449,7 +1529,7 @@ class _OverlayWidgetState extends State<OverlayWidget> {
     });
     await FlutterOverlayWindow.updateFlag(OverlayFlag.defaultFlag);
     await FlutterOverlayWindow.resizeOverlay(
-        (64 * _dpr).round(), (158 * _dpr).round(), true);
+        (64 * _dpr).round(), (196 * _dpr).round(), true);
   }
 
   Future<void> _close() async {
@@ -1474,10 +1554,13 @@ class _OverlayWidgetState extends State<OverlayWidget> {
       _sending = true;
       _note = '';
     });
-    final ok = await postToIntake(
-        _mode == 'claim' ? 'claim' : 'clickbait', text, '');
+    final kind = _mode == 'claim' ? 'claim' : 'clickbait';
+    final ok = await postToIntake(kind, text, await savedNotifyEmail());
     if (!mounted) return;
     if (ok) {
+      await recordFiledRequest(
+          kind == 'claim' ? text : '\u{1F50D} Clickbait summary: $text');
+      await FlutterOverlayWindow.shareData('overlay_filed');
       setState(() {
         _sending = false;
         _mode = 'done';
@@ -1492,24 +1575,15 @@ class _OverlayWidgetState extends State<OverlayWidget> {
     }
   }
 
-  Widget _bubble(IconData icon, Color bg, Color fg, VoidCallback onTap) {
+  Widget _bubble(bool isShield, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          color: bg,
-          shape: BoxShape.circle,
-          border: Border.all(color: kGold, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-                color: kGold.withOpacity(0.45),
-                blurRadius: 12,
-                spreadRadius: 1),
-          ],
+      child: AnimatedBuilder(
+        animation: _breath,
+        builder: (context, _) => CustomPaint(
+          size: const Size(64, 64),
+          painter: ArmoryPainter(isShield: isShield, glow: _breath.value),
         ),
-        child: Icon(icon, color: fg, size: 28),
       ),
     );
   }
@@ -1520,9 +1594,9 @@ class _OverlayWidgetState extends State<OverlayWidget> {
       return Material(
         type: MaterialType.transparency,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          _bubble(Icons.shield, kGold, kInk, () => _expand('claim')),
+          _bubble(true, () => _expand('claim')),
           const SizedBox(height: 10),
-          _bubble(Icons.search, kPanel, kGold, () => _expand('bait')),
+          _bubble(false, () => _expand('bait')),
           const SizedBox(height: 2),
           IconButton(
             icon: const Icon(Icons.close, color: kMuted, size: 18),
@@ -1613,6 +1687,187 @@ class _OverlayWidgetState extends State<OverlayWidget> {
       ),
     );
   }
+}
+
+/// Forged-metal bubbles for the hovering icons: a crimson-and-gold shield
+/// relic and a steel-and-glass magnifier, painted with bevels, specular
+/// light and a breathing gold halo - weapons in an armoury, not app icons.
+class ArmoryPainter extends CustomPainter {
+  final bool isShield;
+  final double glow;
+  const ArmoryPainter({required this.isShield, required this.glow});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+
+    // drop shadow
+    canvas.drawCircle(
+        c + const Offset(0, 3),
+        29,
+        Paint()
+          ..color = Colors.black.withOpacity(0.45)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+    // breathing gold halo
+    canvas.drawCircle(
+        c,
+        30,
+        Paint()
+          ..color = kGold.withOpacity(0.16 + 0.14 * glow)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
+
+    // forged metal rim (sweep gradient reads as turned metal)
+    final rim = Paint()
+      ..shader = const SweepGradient(
+        colors: [
+          Color(0xFFF6D67C),
+          Color(0xFF8A5A14),
+          Color(0xFFE9B84C),
+          Color(0xFF6E4410),
+          Color(0xFFF6D67C),
+        ],
+        transform: GradientRotation(-0.6),
+      ).createShader(Rect.fromCircle(center: c, radius: 29));
+    canvas.drawCircle(c, 29, rim);
+    canvas.drawCircle(
+        c,
+        29,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0xFF3A2404).withOpacity(0.6));
+
+    // enamel field
+    final fieldColors = isShield
+        ? const [Color(0xFF8E1B28), Color(0xFF4A0D14), Color(0xFF2A060B)]
+        : const [Color(0xFF22637A), Color(0xFF12333F), Color(0xFF0A1E26)];
+    canvas.drawCircle(
+        c,
+        24.5,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.35, -0.35),
+            radius: 1.15,
+            colors: fieldColors,
+          ).createShader(Rect.fromCircle(center: c, radius: 24.5)));
+
+    if (isShield) {
+      _shieldGlyph(canvas, c);
+    } else {
+      _magnifierGlyph(canvas, c);
+    }
+
+    // specular sheen across the top-left
+    canvas.save();
+    canvas.translate(c.dx - 11, c.dy - 17);
+    canvas.rotate(-0.5);
+    canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: 27, height: 10),
+        Paint()..color = Colors.white.withOpacity(0.13));
+    canvas.restore();
+  }
+
+  void _shieldGlyph(Canvas canvas, Offset c) {
+    final path = Path()
+      ..moveTo(c.dx - 13, c.dy - 14)
+      ..lineTo(c.dx + 13, c.dy - 14)
+      ..lineTo(c.dx + 13, c.dy + 1)
+      ..quadraticBezierTo(c.dx + 13, c.dy + 11, c.dx, c.dy + 16.5)
+      ..quadraticBezierTo(c.dx - 13, c.dy + 11, c.dx - 13, c.dy + 1)
+      ..close();
+    canvas.drawPath(
+        path,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFE9A8), Color(0xFFD9A441), Color(0xFFB07C24)],
+          ).createShader(Rect.fromCenter(center: c, width: 28, height: 34)));
+    // bevel line
+    canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.1
+          ..color = const Color(0xFF3A2404).withOpacity(0.55));
+    // sun at the shield's heart, in deep ink - embossed
+    final sunC = Offset(c.dx, c.dy - 3);
+    final ink = Paint()..color = const Color(0xFF2E1C05);
+    for (var i = 0; i < 8; i++) {
+      final a = i * 3.14159265 / 4;
+      canvas.drawLine(
+          sunC + Offset(6.2 * _cos(a), 6.2 * _sin(a)),
+          sunC + Offset(8.6 * _cos(a), 8.6 * _sin(a)),
+          Paint()
+            ..color = const Color(0xFF2E1C05)
+            ..strokeWidth = 1.5
+            ..strokeCap = StrokeCap.round);
+    }
+    canvas.drawCircle(sunC, 4.4, ink);
+  }
+
+  void _magnifierGlyph(Canvas canvas, Offset c) {
+    final lensC = Offset(c.dx - 3.5, c.dy - 3.5);
+    // bronze handle
+    canvas.drawLine(
+        lensC + const Offset(8.5, 8.5),
+        lensC + const Offset(17.5, 17.5),
+        Paint()
+          ..color = const Color(0xFFB07C24)
+          ..strokeWidth = 5.5
+          ..strokeCap = StrokeCap.round);
+    canvas.drawLine(
+        lensC + const Offset(7.8, 7.8),
+        lensC + const Offset(16.8, 16.8),
+        Paint()
+          ..color = const Color(0xFFF6D67C)
+          ..strokeWidth = 1.6
+          ..strokeCap = StrokeCap.round);
+    // glass lens
+    canvas.drawCircle(
+        lensC,
+        11.5,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.4, -0.4),
+            radius: 1.1,
+            colors: const [
+              Color(0xFFDFF4FF),
+              Color(0xFF7FC4DE),
+              Color(0xFF3E7E9C),
+            ],
+          ).createShader(Rect.fromCircle(center: lensC, radius: 11.5)));
+    // gold ring
+    canvas.drawCircle(
+        lensC,
+        11.5,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.2
+          ..color = const Color(0xFFE9B84C));
+    canvas.drawCircle(
+        lensC,
+        13.1,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.9
+          ..color = const Color(0xFF6E4410).withOpacity(0.8));
+    // lens glint
+    canvas.save();
+    canvas.translate(lensC.dx - 4, lensC.dy - 5);
+    canvas.rotate(-0.6);
+    canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: 9.5, height: 4.2),
+        Paint()..color = Colors.white.withOpacity(0.55));
+    canvas.restore();
+  }
+
+  double _cos(double a) => math.cos(a);
+  double _sin(double a) => math.sin(a);
+
+  @override
+  bool shouldRepaint(ArmoryPainter old) =>
+      old.glow != glow || old.isShield != isShield;
 }
 
 class OverlayToggle extends StatefulWidget {
