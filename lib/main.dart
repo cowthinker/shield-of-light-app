@@ -25,6 +25,7 @@ const kMuted = Color(0xFF9AA3AF);
 const kNodeEmail = 'shieldoflight@muse.ai';
 const kReferralCode = 'OJ5M18';
 const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
+const kLibraryUrl = 'https://shield-of-light.tamshield.workers.dev/library.json';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 Future<bool> postToIntake(String kind, String text, String email) async {
@@ -44,6 +45,117 @@ Future<bool> postToIntake(String kind, String text, String email) async {
     return false;
   }
 }
+// Filing screen shared by every surface (mirrors the intake endpoint's
+// own validation): test filings and random garbage are shown an error and
+// never filed. A bare link is always valid; short real claims pass.
+String? filingProblem(String text, String kind) {
+  final t = text.trim();
+  if (kind == 'clickbait') {
+    final isLink = RegExp(r'^https?://\S+$', caseSensitive: false).hasMatch(t) ||
+        RegExp(r'^\S+\.\S{2,}(/\S*)?$').hasMatch(t);
+    if (!isLink) {
+      return "Paste a link for the clickbait summary \u2014 free text can't be summarised as bait.";
+    }
+    return null;
+  }
+  if (RegExp(r'^https?://\S+$', caseSensitive: false).hasMatch(t)) return null;
+  const testPhrases = {
+    'test', 'testing', 'just testing', 'this is a test', 'this is just a test',
+    'a test', 'test test', 'test claim', 'testing testing', 'ceci est un test',
+    'esto es una prueba', 'es solo una prueba', 'dies ist ein test',
+    'nur ein test', 'isto e um teste', 'isto \u00e9 um teste',
+    'questo \u00e8 un test', 'dit is een test', 'to jest test',
+  };
+  final norm = t
+      .toLowerCase()
+      .replaceAll(RegExp(r'[!?.,;:\u00a1\u00bf]+'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  final words = norm.split(' ').where((w) => w.isNotEmpty).toList();
+  if (testPhrases.contains(norm) ||
+      (RegExp(r'^(this is )?(a |just )?(test|testing)\b').hasMatch(norm) &&
+          words.length <= 5)) {
+    return "That reads as a test filing, so it wasn't filed. Paste the actual claim, exactly as you saw it, or a link to it.";
+  }
+  if (words.isEmpty) return 'Nothing to check \u2014 paste a claim or a link first.';
+  const mash = ['asdf', 'qwer', 'zxcv', '1234', 'aaaa', 'qqqq', 'hjkl', 'fdsa'];
+  bool garb(String x) =>
+      mash.any((k) => x.contains(k)) ||
+      (x.length >= 4 && !RegExp(r'[aeiouy\u00e0-\u00ff]', caseSensitive: false).hasMatch(x)) ||
+      x.split('').toSet().length <= 2;
+  const garbageMsg =
+      "That looks like random text rather than a claim, so it wasn't filed. Paste the actual claim, exactly as you saw it, or a link to it.";
+  if (words.length == 1 && garb(words[0])) return garbageMsg;
+  if (words.length >= 2 && words.toSet().length == 1) return garbageMsg;
+  if (words.length <= 3) {
+    final content = words.where((x) => x.length >= 3).toList();
+    if (content.isNotEmpty && content.every(garb)) return garbageMsg;
+  }
+  if (RegExp(r'^\S+\.\S{2,}(/\S*)?$').hasMatch(t)) return null;
+  const incompleteMsg =
+      "That isn't a checkable claim yet, so it wasn't filed. A single word, an unfinished sentence, or a claim missing key details \u2014 who, about what, or when \u2014 leaves nothing that can be true or false. Paste the whole claim exactly as you saw it, or a link to it, and the Shield will check it.";
+  if (words.length == 1) return incompleteMsg;
+  const trailing = {
+    'the', 'a', 'an', 'that', 'because', 'and', 'but', 'or', 'to', 'of',
+    'with', 'for', 'said', 'says', 'will', 'would', 'is', 'are', 'was',
+    'were', 'has', 'have', 'than', 'then', 'when', 'if'
+  };
+  if (trailing.contains(words.last) ||
+      t.endsWith('...') ||
+      t.endsWith('\u2026')) {
+    return incompleteMsg;
+  }
+  return null;
+}
+
+// Ask the Shield to re-check a claim (at most once per check per 24h,
+// enforced by the endpoint). Returns (ok, message to show the user).
+Future<(bool, String)> postRefresh(int checkNumber, String claim) async {
+  try {
+    final resp = await http
+        .post(
+          Uri.parse(kIntakeUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': kAppKey,
+          },
+          body: jsonEncode({
+            'kind': 'refresh',
+            'checkNumber': checkNumber,
+            'text': claim,
+            'email': await savedNotifyEmail(),
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (resp.statusCode == 200) {
+      return (true, 'Re-check requested \u2014 the refreshed verdict will be added as a new record; the original stays.');
+    }
+    try {
+      final j = jsonDecode(resp.body) as Map<String, dynamic>;
+      final err = (j['error'] ?? 'The Shield could not take that request.').toString();
+      return (false, err);
+    } catch (_) {
+      return (false, 'The Shield could not take that request.');
+    }
+  } catch (_) {
+    return (false, 'Could not reach the Shield.');
+  }
+}
+
+const _months = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+];
+String fmtCheckedAt(String iso) {
+  final d = DateTime.tryParse(iso)?.toLocal();
+  if (d == null) return '';
+  var h = d.hour % 12;
+  if (h == 0) h = 12;
+  final ap = d.hour < 12 ? 'AM' : 'PM';
+  final mm = d.minute.toString().padLeft(2, '0');
+  return '${_months[d.month - 1]} ${d.day}, ${d.year} \u00b7 $h:$mm $ap';
+}
+
 // The notify email a user leaves once is remembered on-device, so the
 // hovering icons can file in one tap and still get the verdict back.
 Future<void> rememberNotifyEmail(String email) async {
@@ -51,6 +163,9 @@ Future<void> rememberNotifyEmail(String email) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString('notify_email', email.trim());
 }
+
+bool looksLikeEmail(String e) =>
+    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(e);
 
 Future<String> savedNotifyEmail() async {
   final prefs = await SharedPreferences.getInstance();
@@ -167,11 +282,16 @@ class _PanelCardState extends State<PanelCard> {
       setState(() => _note = 'Type or paste something first.');
       return;
     }
+    final kind = isClaim ? 'claim' : 'clickbait';
+    final problem = filingProblem(text, kind);
+    if (problem != null) {
+      setState(() => _note = problem);
+      return;
+    }
     setState(() {
       _sending = true;
       _note = '';
     });
-    final kind = isClaim ? 'claim' : 'clickbait';
     final ok = await postToIntake(kind, text, await savedNotifyEmail());
     if (!mounted) return;
     if (ok) {
@@ -715,6 +835,8 @@ class Check {
   final int number;
   final String claim, verdict, confidenceLabel, checkedDate, restatement,
       counterEvidence, caveats;
+  final String checkedAt, aiConsensus;
+  final int? aiAgreementPct, refreshOf;
   final int confidencePct;
   final List<Map<String, String>> evidence;
   final List<Map<String, String>> sources;
@@ -725,6 +847,10 @@ class Check {
         confidenceLabel = j['confidenceLabel'],
         confidencePct = j['confidencePct'],
         checkedDate = j['checkedDate'],
+        checkedAt = (j['checkedAt'] ?? '') as String,
+        aiConsensus = (j['aiConsensus'] ?? '') as String,
+        aiAgreementPct = j['aiAgreementPct'] as int?,
+        refreshOf = j['refreshOf'] as int?,
         restatement = j['restatement'],
         counterEvidence = j['counterEvidence'],
         caveats = j['caveats'],
@@ -863,6 +989,11 @@ class _HomeShellState extends State<HomeShell>
         .map((j) => Check.fromJson(j as Map<String, dynamic>))
         .toList();
     if (mounted) setState(() => _checks = list);
+    // Then the freshest copy we have: last live fetch, then a new one.
+    final prefs = await SharedPreferences.getInstance();
+    final cached = prefs.getString('library_cache');
+    if (cached != null) _applyLibrary(cached);
+    _refreshLibrary();
   }
 
   Future<void> _loadSummaries() async {
@@ -871,6 +1002,39 @@ class _HomeShellState extends State<HomeShell>
         .map((j) => BaitSummary.fromJson(j as Map<String, dynamic>))
         .toList();
     if (mounted) setState(() => _summaries = list);
+  }
+
+  // The library lives on the Shield's public data feed: new checks and
+  // refreshed verdicts appear in the app on their own. The bundled copy
+  // (and the on-device cache) keep the app whole when offline.
+  void _applyLibrary(String raw) {
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      final checks = (j['checks'] as List)
+          .map((e) => Check.fromJson(e as Map<String, dynamic>))
+          .toList();
+      final summaries = (j['summaries'] as List)
+          .map((e) => BaitSummary.fromJson(e as Map<String, dynamic>))
+          .toList();
+      if (mounted) {
+        setState(() {
+          _checks = checks;
+          _summaries = summaries;
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _refreshLibrary() async {
+    try {
+      final resp = await http
+          .get(Uri.parse(kLibraryUrl))
+          .timeout(const Duration(seconds: 8));
+      if (resp.statusCode != 200) return;
+      _applyLibrary(resp.body);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('library_cache', resp.body);
+    } catch (_) {}
   }
 
   Future<void> _loadRequests() async {
@@ -1049,6 +1213,7 @@ class _HomeShellState extends State<HomeShell>
             _fileRequest('\u{1F50D} Clickbait summary: $link'),
       ),
       const SupportPage(),
+      const SettingsPage(),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -1169,9 +1334,16 @@ class _HomeShellState extends State<HomeShell>
                   selected: true),
               label: 'Clickbait'),
           NavigationDestination(
-              icon: GameNavIcon(asset: 'assets/icons/nav_gear.png', index: 4),
+              icon: GameNavIcon(asset: 'assets/icons/nav_support.png', index: 4),
               selectedIcon: GameNavIcon(
-                  asset: 'assets/icons/nav_gear.png', index: 4, selected: true),
+                  asset: 'assets/icons/nav_support.png',
+                  index: 4,
+                  selected: true),
+              label: 'Support'),
+          NavigationDestination(
+              icon: GameNavIcon(asset: 'assets/icons/nav_gear.png', index: 5),
+              selectedIcon: GameNavIcon(
+                  asset: 'assets/icons/nav_gear.png', index: 5, selected: true),
               label: 'Settings'),
         ],
       ),
@@ -1417,6 +1589,18 @@ class CheckDetailPage extends StatelessWidget {
           Text('Confidence: ${check.confidenceLabel} (${check.confidencePct}%)',
               style: const TextStyle(color: kMuted)),
         ]),
+        const SizedBox(height: 6),
+        Text(
+            check.checkedAt.isNotEmpty
+                ? 'Checked ${fmtCheckedAt(check.checkedAt)}'
+                : 'Checked ${check.checkedDate}',
+            style: const TextStyle(color: kMuted, fontSize: 13)),
+        if (check.refreshOf != null) ...[
+          const SizedBox(height: 6),
+          Text(
+              'This check is a refresh of Check #${check.refreshOf!.toString().padLeft(3, '0')} \u2014 the original record is kept.',
+              style: const TextStyle(color: kMuted, fontSize: 13)),
+        ],
         const SizedBox(height: 16),
         const _H('Precisely stated'),
         Text(check.restatement, style: const TextStyle(color: kCream)),
@@ -1438,6 +1622,11 @@ class CheckDetailPage extends StatelessWidget {
         const SizedBox(height: 16),
         const _H('Caveats'),
         Text(check.caveats, style: const TextStyle(color: kCream)),
+        if (check.aiConsensus.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const _H('What other AIs think'),
+          Text(check.aiConsensus, style: const TextStyle(color: kCream)),
+        ],
         const SizedBox(height: 16),
         const _H('Sources'),
         ...check.sources.map((s) => InkWell(
@@ -1450,7 +1639,44 @@ class CheckDetailPage extends StatelessWidget {
                         color: kGold, decoration: TextDecoration.underline)),
               ),
             )),
+        const SizedBox(height: 24),
+        const _H('Has something changed?'),
+        const Text(
+            'Ask the Shield to check this claim again \u2014 at most once every 24 hours. The original record always stays.',
+            style: TextStyle(color: kMuted)),
+        const SizedBox(height: 10),
+        _RefreshButton(check: check),
+        const SizedBox(height: 24),
       ]),
+    );
+  }
+}
+
+class _RefreshButton extends StatefulWidget {
+  final Check check;
+  const _RefreshButton({required this.check});
+  @override
+  State<_RefreshButton> createState() => _RefreshButtonState();
+}
+
+class _RefreshButtonState extends State<_RefreshButton> {
+  bool _sending = false;
+  Future<void> _tap() async {
+    setState(() => _sending = true);
+    final (ok, msg) = await postRefresh(widget.check.number, widget.check.claim);
+    if (!mounted) return;
+    setState(() => _sending = false);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: _sending ? null : _tap,
+      icon: const Icon(Icons.refresh, color: kGold),
+      label: Text(_sending ? 'Requesting\u2026' : 'Request a re-check',
+          style: const TextStyle(color: kCream)),
     );
   }
 }
@@ -1537,17 +1763,30 @@ class _ClaimPageState extends State<ClaimPage> {
           const SnackBar(content: Text('Enter or share a claim first.')));
       return;
     }
-    setState(() => _sending = true);
+    final claimProblem = filingProblem(claim, 'claim');
+    if (claimProblem != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(claimProblem)));
+      return;
+    }
     final email = _notify ? _emailController.text.trim() : '';
-    await rememberNotifyEmail(email);
+    if (_notify && !looksLikeEmail(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'An email is needed to notify you — add a valid one above, or turn Notify off to file without an email.')));
+      return;
+    }
+    setState(() => _sending = true);
+    if (email.isNotEmpty) await rememberNotifyEmail(email);
     final ok = await postToIntake('claim', claim, email);
     if (ok) {
       await widget.onFiled(claim);
       _controller.clear();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(
-                'Held to the light — the Shield has it now. No email needed.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(email.isNotEmpty
+                ? 'Held to the light — the verdict will be emailed to you when it is ready.'
+                : 'Held to the light — the Shield has it now. The verdict will appear in the library.')));
       }
     } else {
       final subject =
@@ -1626,7 +1865,7 @@ class _ClaimPageState extends State<ClaimPage> {
             keyboardType: TextInputType.emailAddress,
             style: const TextStyle(color: kCream),
             decoration: InputDecoration(
-              hintText: 'Your email for the verdict (optional)',
+              hintText: 'Your email for the verdict',
               hintStyle: const TextStyle(color: kMuted),
               filled: true,
               fillColor: kPanel,
@@ -1737,6 +1976,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
   final _controller = TextEditingController();
   final _emailController = TextEditingController();
   bool _sending = false;
+  bool _notify = true;
 
   @override
   void initState() {
@@ -1771,17 +2011,30 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
           const SnackBar(content: Text('Paste a link first.')));
       return;
     }
+    final baitProblem = filingProblem(link, 'clickbait');
+    if (baitProblem != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(baitProblem)));
+      return;
+    }
+    final baitEmail = _notify ? _emailController.text.trim() : '';
+    if (_notify && !looksLikeEmail(baitEmail)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'An email is needed to notify you — add a valid one, or turn Notify off to file without an email.')));
+      return;
+    }
     setState(() => _sending = true);
-    await rememberNotifyEmail(_emailController.text.trim());
-    final ok =
-        await postToIntake('clickbait', link, _emailController.text.trim());
+    if (baitEmail.isNotEmpty) await rememberNotifyEmail(baitEmail);
+    final ok = await postToIntake('clickbait', link, baitEmail);
     if (ok) {
       await widget.onFiled?.call(link);
       _controller.clear();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(
-                'The Shield has it — the summary will be emailed to you when it is ready.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(baitEmail.isNotEmpty
+                ? 'The Shield has it — the summary will be emailed to you when it is ready.'
+                : 'The Shield has it — the summary will appear in the Bait, summarised shelf when it is ready.')));
       }
     } else {
       final subject =
@@ -1850,20 +2103,35 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
         ),
       ),
       const SizedBox(height: 10),
-      TextField(
-        controller: _emailController,
-        keyboardType: TextInputType.emailAddress,
-        style: const TextStyle(color: kCream),
-        decoration: InputDecoration(
-          hintText: 'Your email for the summary (optional)',
-          hintStyle: const TextStyle(color: kMuted),
-          filled: true,
-          fillColor: kPanel,
-          border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none),
-        ),
+      SwitchListTile(
+        value: _notify,
+        onChanged: (v) => setState(() => _notify = v),
+        title: const Text('Notify me when the summary is ready',
+            style: TextStyle(color: kCream)),
+        subtitle: const Text(
+            'The summary is emailed to the address below when it is ready.',
+            style: TextStyle(color: kMuted)),
+        activeColor: kGold,
+        contentPadding: EdgeInsets.zero,
       ),
+      if (_notify)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: TextField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            style: const TextStyle(color: kCream),
+            decoration: InputDecoration(
+              hintText: 'Your email for the summary',
+              hintStyle: const TextStyle(color: kMuted),
+              filled: true,
+              fillColor: kPanel,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none),
+            ),
+          ),
+        ),
       const SizedBox(height: 12),
       GlowButton(
         child: FilledButton.icon(
@@ -1876,7 +2144,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
       ),
       const SizedBox(height: 6),
       const Text(
-          'The summary is emailed back to you when it is ready, and joins the public shelf below.',
+          'With Notify on, the summary is emailed back to you when it is ready. Either way it joins the public shelf below.',
           style: TextStyle(color: kMuted, fontSize: 12)),
       const SizedBox(height: 24),
       const Text('Bait, summarised',
@@ -2109,11 +2377,16 @@ class _OverlayWidgetState extends State<OverlayWidget>
       setState(() => _note = 'Type or paste something first.');
       return;
     }
+    final kind = _mode == 'claim' ? 'claim' : 'clickbait';
+    final problem = filingProblem(text, kind);
+    if (problem != null) {
+      setState(() => _note = problem);
+      return;
+    }
     setState(() {
       _sending = true;
       _note = '';
     });
-    final kind = _mode == 'claim' ? 'claim' : 'clickbait';
     final ok = await postToIntake(kind, text, await savedNotifyEmail());
     if (!mounted) return;
     if (ok) {
@@ -2571,12 +2844,6 @@ class SupportPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('Hovering icons',
-          style: TextStyle(
-              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 6),
-      const OverlayToggle(),
-      const SizedBox(height: 28),
       const Text('Contact the Shield',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
@@ -2686,6 +2953,62 @@ class SupportPage extends StatelessWidget {
         icon: const Icon(Icons.copy, color: kGold),
         label: const Text('Copy code', style: TextStyle(color: kCream)),
       ),
+      const SizedBox(height: 28),
+      const Text('How we work',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'The rules every check follows \u2014 the same on the app, the web, and everywhere the Shield publishes.',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 12),
+      const _Rule('Five angles, every time',
+          'Each claim is checked against its original source, primary sources, reputable reporting, the strongest contradictions we can find, and a precision pass comparing the claim with what its source actually says.'),
+      const _Rule('A fixed verdict scale',
+          'TRUE, MOSTLY TRUE, MIXED, MOSTLY FALSE, FALSE, or UNVERIFIABLE \u2014 always with a confidence level and the evidence shown. When the evidence is not there, we say UNVERIFIABLE rather than guess.'),
+      const _Rule('What other AIs think',
+          'After our verdict, other AI systems are asked the same claim blind \u2014 they never see our answer. Their verdicts appear in their own section as opinion, not evidence. When they disagree, we re-examine the evidence before the check is final; a verdict only ever moves on evidence.'),
+      const _Rule('Your words stay yours',
+          'Claims are recorded and shown exactly as filed \u2014 spelling and grammar included \u2014 and pasted material is quoted verbatim. We never silently correct a claim; where a misspelling changes the meaning, the check says so openly. Our own writing is proofread before anything is published.'),
+      const _Rule('Nothing is ever deleted',
+          'Corrections and refreshed verdicts are added as new records; the originals stay. Any check can be re-checked on request, at most once every 24 hours.'),
+      const _Rule('Tests and garbage are not filed',
+          'Filings that are just tests or random text are turned away with an explanation, so the library holds only real claims.'),
+      const _Rule('Clickbait is summarised, not amplified',
+          'The answer the headline hid comes first, then the catch, then a bait verdict \u2014 so you do not have to click.'),
+      const _Rule('No accounts, no tracking, no rewards',
+          'Filing needs no account. An email is used only to send your verdict, and only if you ask. There is no token and no payment for verdicts \u2014 the only incentive is getting it right.'),
+      const _Rule('Timestamps on everything',
+          'Every verdict shows the date and time it was reached, so you can judge for yourself how fresh it is.'),
+    ]);
+  }
+}
+
+class _Rule extends StatelessWidget {
+  final String title, body;
+  const _Rule(this.title, this.body);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title,
+              style: const TextStyle(
+                  color: kGold, fontWeight: FontWeight.w600)),
+          Text(body, style: const TextStyle(color: kCream)),
+        ]),
+      );
+}
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return ListView(padding: const EdgeInsets.all(16), children: const [
+      Text('Hovering icons',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      SizedBox(height: 6),
+      OverlayToggle(),
     ]);
   }
 }
