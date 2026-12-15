@@ -226,9 +226,9 @@ class _HomeShellState extends State<HomeShell> {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.menu_book), label: 'Library'),
           NavigationDestination(
-              icon: Icon(Icons.fact_check), label: 'Check a claim'),
+              icon: Icon(Icons.fact_check), label: 'Hold to light'),
           NavigationDestination(
-              icon: Icon(Icons.list_alt), label: 'My requests'),
+              icon: Icon(Icons.list_alt), label: 'Assayed'),
           NavigationDestination(
               icon: Icon(Icons.volunteer_activism), label: 'Support'),
         ],
@@ -430,7 +430,7 @@ class _H extends StatelessWidget {
       );
 }
 
-// ---------- File a claim ----------
+// ---------- Hold it to the light ----------
 
 class ClaimPage extends StatefulWidget {
   final String? prefill;
@@ -499,7 +499,7 @@ class _ClaimPageState extends State<ClaimPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text(
-                'Opening your mail app — press send there and the claim is filed.')));
+                'Opening your mail app — press send there, and it will be held to the light.')));
       }
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -510,7 +510,7 @@ class _ClaimPageState extends State<ClaimPage> {
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('File a claim',
+      const Text('Hold it to the light',
           style: TextStyle(
               color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
@@ -560,14 +560,14 @@ class _ClaimPageState extends State<ClaimPage> {
             foregroundColor: kInk,
             padding: const EdgeInsets.symmetric(vertical: 14)),
         onPressed: _submit,
-        child: const Text('File this claim',
+        child: const Text('Hold it to the light',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
       ),
     ]);
   }
 }
 
-// ---------- My requests ----------
+// ---------- Assayed ----------
 
 class RequestsPage extends StatefulWidget {
   final List<FiledRequest> requests;
@@ -590,7 +590,7 @@ class _RequestsPageState extends State<RequestsPage> {
         child: TextField(
           onChanged: (v) => setState(() => _q = v),
           decoration: InputDecoration(
-            hintText: 'Search your requests…',
+            hintText: 'Search the assayed…',
             prefixIcon: const Icon(Icons.search, color: kGold),
             filled: true,
             fillColor: kPanel,
@@ -606,7 +606,7 @@ class _RequestsPageState extends State<RequestsPage> {
                 child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                      'Nothing here yet. Claims you file appear on this device; verdicts arrive by email and join the public library.',
+                      'Nothing here yet. What you hold to the light is assayed and kept on this device; verdicts arrive by email and join the public library.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: kMuted)),
                 ),
