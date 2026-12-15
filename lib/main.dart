@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:convert';
 import 'dart:io';
 
@@ -41,6 +42,269 @@ Future<bool> postToIntake(String kind, String text, String email) async {
 const kBtcAddress = 'bc1qwjlee7q3w6rdpwggsx38a3tc4nr05h9w9qxkev';
 
 void main() => runApp(const ShieldApp());
+
+
+// ---------- Living light: animated emblem, dust, glow, entrances ----------
+
+class ShieldEmblem extends StatefulWidget {
+  final double size;
+  final bool rays;
+  const ShieldEmblem({super.key, this.size = 120, this.rays = true});
+  @override
+  State<ShieldEmblem> createState() => _ShieldEmblemState();
+}
+
+class _ShieldEmblemState extends State<ShieldEmblem>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(seconds: 18))
+        ..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, __) => CustomPaint(
+        size: Size.square(widget.size),
+        painter: _EmblemPainter(_c.value, rays: widget.rays),
+      ),
+    );
+  }
+}
+
+class _EmblemPainter extends CustomPainter {
+  final double t;
+  final bool rays;
+  _EmblemPainter(this.t, {this.rays = true});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = size.width / 2;
+    final pulse = 0.5 + 0.5 * math.sin(t * math.pi * 2 * 4);
+
+    final halo = Paint()
+      ..shader = RadialGradient(colors: [
+        kGold.withOpacity(0.26 + 0.16 * pulse),
+        kGold.withOpacity(0.0),
+      ]).createShader(Rect.fromCircle(center: c, radius: r));
+    canvas.drawCircle(c, r, halo);
+
+    if (rays) {
+      final rayPaint = Paint()..color = kGold.withOpacity(0.32);
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate(t * math.pi * 2);
+      for (var i = 0; i < 12; i++) {
+        canvas.save();
+        canvas.rotate(i * math.pi / 6);
+        final w = r * 0.045;
+        final path = Path()
+          ..moveTo(-w, -r * 0.54)
+          ..lineTo(w, -r * 0.54)
+          ..lineTo(0, -r * 0.98)
+          ..close();
+        canvas.drawPath(path, rayPaint);
+        canvas.restore();
+      }
+      canvas.restore();
+    }
+
+    final sw = size.width * 0.56;
+    final sh = size.height * 0.68;
+    final left = c.dx - sw / 2;
+    final top = c.dy - sh / 2;
+    final shield = Path()
+      ..moveTo(c.dx, top)
+      ..lineTo(left + sw, top + sh * 0.10)
+      ..quadraticBezierTo(left + sw, top + sh * 0.55, c.dx, top + sh)
+      ..quadraticBezierTo(left, top + sh * 0.55, left, top + sh * 0.10)
+      ..close();
+    final fill = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [const Color(0xFF1B2230), kInk],
+      ).createShader(Rect.fromLTWH(left, top, sw, sh));
+    canvas.drawPath(shield, fill);
+    canvas.drawPath(
+        shield,
+        Paint()
+          ..color = kGold
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.4, size.width * 0.016));
+
+    final sunC = Offset(c.dx, c.dy - sh * 0.06);
+    final sunR = sw * (0.16 + 0.02 * pulse);
+    final sunGlow = Paint()
+      ..shader = RadialGradient(colors: [
+        kGold.withOpacity(0.7),
+        kGold.withOpacity(0.0),
+      ]).createShader(Rect.fromCircle(center: sunC, radius: sunR * 2.6));
+    canvas.drawCircle(sunC, sunR * 2.6, sunGlow);
+    final sun = Paint()
+      ..shader = RadialGradient(colors: [
+        const Color(0xFFFFE9B0),
+        kGold,
+      ]).createShader(Rect.fromCircle(center: sunC, radius: sunR));
+    canvas.drawCircle(sunC, sunR, sun);
+
+    for (var i = 0; i < 14; i++) {
+      final seed = i * 37.7;
+      final px = (math.sin(seed) * 0.5 + 0.5) * size.width;
+      final py = (math.cos(seed * 1.3) * 0.5 + 0.5) * size.height;
+      final tw = 0.5 + 0.5 * math.sin(t * math.pi * 2 * 2 + i * 1.7);
+      canvas.drawCircle(Offset(px, py), 1 + 1.3 * tw,
+          Paint()..color = kGold.withOpacity(0.10 + 0.38 * tw));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_EmblemPainter old) => old.t != t;
+}
+
+class DustField extends StatefulWidget {
+  const DustField({super.key});
+  @override
+  State<DustField> createState() => _DustFieldState();
+}
+
+class _DustFieldState extends State<DustField>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(seconds: 24))
+        ..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, __) => CustomPaint(
+          size: Size.infinite,
+          painter: _DustPainter(_c.value),
+        ),
+      ),
+    );
+  }
+}
+
+class _DustPainter extends CustomPainter {
+  final double t;
+  _DustPainter(this.t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    for (var i = 0; i < 26; i++) {
+      final speed = 0.5 + (i % 5) * 0.22;
+      final fx = math.sin(i * 91.7) * 0.5 + 0.5;
+      final fy = 1.0 - ((t * speed + i * 0.173) % 1.0);
+      final sway = math.sin(t * 6.283 * speed + i * 2.1) * 14;
+      final x = fx * size.width + sway;
+      final y = fy * size.height;
+      final tw = 0.5 + 0.5 * math.sin(t * 6.283 * 3 + i * 1.3);
+      canvas.drawCircle(Offset(x, y), 0.8 + 1.4 * tw,
+          Paint()..color = kGold.withOpacity(0.05 + 0.10 * tw));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DustPainter old) => old.t != t;
+}
+
+class GlowButton extends StatefulWidget {
+  final Widget child;
+  const GlowButton({super.key, required this.child});
+  @override
+  State<GlowButton> createState() => _GlowButtonState();
+}
+
+class _GlowButtonState extends State<GlowButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1700))
+    ..repeat(reverse: true);
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, child) => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: kGold.withOpacity(0.16 + 0.30 * _c.value),
+              blurRadius: 14 + 20 * _c.value,
+              spreadRadius: 0.5 + 1.5 * _c.value,
+            ),
+          ],
+        ),
+        child: child,
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+class FadeIn extends StatefulWidget {
+  final Widget child;
+  final int delayMs;
+  const FadeIn({super.key, required this.child, this.delayMs = 0});
+  @override
+  State<FadeIn> createState() => _FadeInState();
+}
+
+class _FadeInState extends State<FadeIn> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 480));
+  @override
+  void initState() {
+    super.initState();
+    if (widget.delayMs == 0) {
+      _c.forward();
+    } else {
+      Future.delayed(Duration(milliseconds: widget.delayMs), () {
+        if (mounted) _c.forward();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final anim = CurvedAnimation(parent: _c, curve: Curves.easeOut);
+    return FadeTransition(
+      opacity: anim,
+      child: SlideTransition(
+        position: Tween<Offset>(begin: const Offset(0, 0.05), end: Offset.zero)
+            .animate(anim),
+        child: widget.child,
+      ),
+    );
+  }
+}
 
 class ShieldApp extends StatelessWidget {
   const ShieldApp({super.key});
@@ -278,13 +542,19 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       appBar: AppBar(
         title: const Row(children: [
-          Icon(Icons.shield, color: kGold),
+          ShieldEmblem(size: 30, rays: false),
           SizedBox(width: 8),
           Text('Shield of Light',
               style: TextStyle(color: kCream, fontWeight: FontWeight.w600)),
         ]),
       ),
-      body: pages[_tab],
+      body: Stack(children: [
+        const Positioned.fill(child: DustField()),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 320),
+          child: KeyedSubtree(key: ValueKey<int>(_tab), child: pages[_tab]),
+        ),
+      ]),
       bottomNavigationBar: NavigationBar(
         backgroundColor: kPanel,
         selectedIndex: _tab,
@@ -295,6 +565,7 @@ class _HomeShellState extends State<HomeShell> {
               icon: Icon(Icons.fact_check), label: 'Hold to light'),
           NavigationDestination(
               icon: Icon(Icons.list_alt), label: 'Illuminated'),
+          NavigationDestination(icon: Icon(Icons.search), label: 'Clickbait'),
           NavigationDestination(
               icon: Icon(Icons.volunteer_activism), label: 'Support'),
         ],
@@ -320,6 +591,11 @@ class _LibraryPageState extends State<LibraryPage> {
         .where((c) => _q.isEmpty || c.haystack.contains(_q.toLowerCase()))
         .toList();
     return Column(children: [
+      const SizedBox(height: 10),
+      const ShieldEmblem(size: 118),
+      const SizedBox(height: 2),
+      const Text('Every claim, held to the light.',
+          style: TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
       Padding(
         padding: const EdgeInsets.all(12),
         child: TextField(
@@ -342,7 +618,8 @@ class _LibraryPageState extends State<LibraryPage> {
                     style: TextStyle(color: kMuted)))
             : ListView.builder(
                 itemCount: shown.length,
-                itemBuilder: (_, i) => _CheckCard(check: shown[i]),
+                itemBuilder: (_, i) => FadeIn(
+                    delayMs: i * 70, child: _CheckCard(check: shown[i])),
               ),
       ),
     ]);
@@ -655,14 +932,16 @@ class _ClaimPageState extends State<ClaimPage> {
           ),
         ),
       const SizedBox(height: 8),
-      FilledButton(
-        style: FilledButton.styleFrom(
-            backgroundColor: kGold,
-            foregroundColor: kInk,
-            padding: const EdgeInsets.symmetric(vertical: 14)),
-        onPressed: _submit,
-        child: const Text('Hold it to the light',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+      GlowButton(
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+              backgroundColor: kGold,
+              foregroundColor: kInk,
+              padding: const EdgeInsets.symmetric(vertical: 14)),
+          onPressed: _submit,
+          child: const Text('Hold it to the light',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        ),
       ),
     ]);
   }
@@ -866,12 +1145,14 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
         ),
       ),
       const SizedBox(height: 12),
-      FilledButton.icon(
-        style: FilledButton.styleFrom(backgroundColor: kGold),
-        onPressed: _sending ? null : _submit,
-        icon: const Icon(Icons.search, color: Colors.black),
-        label: const Text('Summarise the bait',
-            style: TextStyle(color: Colors.black)),
+      GlowButton(
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: kGold),
+          onPressed: _sending ? null : _submit,
+          icon: const Icon(Icons.search, color: Colors.black),
+          label: const Text('Summarise the bait',
+              style: TextStyle(color: Colors.black)),
+        ),
       ),
       const SizedBox(height: 6),
       const Text(
