@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:http/http.dart' as http;
 
 const kInk = Color(0xFF0B0E13);
 const kPanel = Color(0xFF141922);
@@ -17,6 +18,26 @@ const kCream = Color(0xFFF3EAD3);
 const kMuted = Color(0xFF9AA3AF);
 const kNodeEmail = 'shieldoflight@muse.ai';
 const kReferralCode = 'OJ5M18';
+const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
+const kAppKey = '$APPKEY';
+
+Future<bool> postToIntake(String kind, String text, String email) async {
+  try {
+    final resp = await http
+        .post(
+          Uri.parse(kIntakeUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': kAppKey,
+          },
+          body: jsonEncode({'kind': kind, 'text': text, 'email': email}),
+        )
+        .timeout(const Duration(seconds: 15));
+    return resp.statusCode == 200;
+  } catch (_) {
+    return false;
+  }
+}
 const kBtcAddress = 'bc1qwjlee7q3w6rdpwggsx38a3tc4nr05h9w9qxkev';
 
 void main() => runApp(const ShieldApp());
@@ -492,8 +513,10 @@ class ClaimPage extends StatefulWidget {
 
 class _ClaimPageState extends State<ClaimPage> {
   final _controller = TextEditingController();
+  final _emailController = TextEditingController();
   bool _notify = true;
   bool _ocrBusy = false;
+  bool _sending = false;
 
   @override
   void didUpdateWidget(ClaimPage old) {
@@ -533,23 +556,38 @@ class _ClaimPageState extends State<ClaimPage> {
           const SnackBar(content: Text('Enter or share a claim first.')));
       return;
     }
-    final subject = Uri.encodeComponent('Shield of Light — hold this to the light');
-    final body = Uri.encodeComponent(
-        'Claim:\n$claim\n\nNotify me when the verdict is ready: ${_notify ? 'yes' : 'no'}\n(Sent from the Shield of Light Android app)');
-    final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
+    setState(() => _sending = true);
+    final email = _notify ? _emailController.text.trim() : '';
+    final ok = await postToIntake('claim', claim, email);
+    if (ok) {
       await widget.onFiled(claim);
       _controller.clear();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text(
-                'Opening your mail app — press send there, and it will be held to the light.')));
+                'Held to the light — the Shield has it now. No email needed.')));
       }
-    } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('No mail app found. Send it to $kNodeEmail instead.')));
+    } else {
+      final subject =
+          Uri.encodeComponent('Shield of Light — hold this to the light');
+      final body = Uri.encodeComponent(
+          'Claim:\n$claim\n\nNotify me when the verdict is ready: ${_notify ? 'yes' : 'no'}\n(Sent from the Shield of Light Android app)');
+      final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri);
+        await widget.onFiled(claim);
+        _controller.clear();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text(
+                  'The direct route is unreachable, so your mail app is the backup — press send there.')));
+        }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('No mail app found. Send it to $kNodeEmail instead.')));
+      }
     }
+    if (mounted) setState(() => _sending = false);
   }
 
   @override
@@ -593,11 +631,29 @@ class _ClaimPageState extends State<ClaimPage> {
         title: const Text('Notify me when the verdict is ready',
             style: TextStyle(color: kCream)),
         subtitle: const Text(
-            'The verdict is emailed back to the address you send the claim from.',
+            'The verdict is emailed to the address below when it is ready.',
             style: TextStyle(color: kMuted)),
         activeColor: kGold,
         contentPadding: EdgeInsets.zero,
       ),
+      if (_notify)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: TextField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            style: const TextStyle(color: kCream),
+            decoration: InputDecoration(
+              hintText: 'Your email for the verdict (optional)',
+              hintStyle: const TextStyle(color: kMuted),
+              filled: true,
+              fillColor: kPanel,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none),
+            ),
+          ),
+        ),
       const SizedBox(height: 8),
       FilledButton(
         style: FilledButton.styleFrom(
@@ -693,6 +749,8 @@ class ClickbaitPage extends StatefulWidget {
 
 class _ClickbaitPageState extends State<ClickbaitPage> {
   final _controller = TextEditingController();
+  final _emailController = TextEditingController();
+  bool _sending = false;
 
   @override
   void didUpdateWidget(ClickbaitPage old) {
@@ -717,23 +775,37 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
           const SnackBar(content: Text('Paste a link first.')));
       return;
     }
-    final subject =
-        Uri.encodeComponent('Shield of Light — clickbait summary');
-    final body = Uri.encodeComponent(
-        'Link:\n$link\n\n(Sent from the Shield of Light Android app)');
-    final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
+    setState(() => _sending = true);
+    final ok =
+        await postToIntake('clickbait', link, _emailController.text.trim());
+    if (ok) {
       _controller.clear();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text(
-                'Opening your mail app — press send there, and the summary will be emailed back to you.')));
+                'The Shield has it — the summary will be emailed to you when it is ready.')));
       }
-    } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('No mail app found. Send the link to $kNodeEmail instead.')));
+    } else {
+      final subject =
+          Uri.encodeComponent('Shield of Light — clickbait summary');
+      final body = Uri.encodeComponent(
+          'Link:\n$link\n\n(Sent from the Shield of Light Android app)');
+      final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri);
+        _controller.clear();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text(
+                  'The direct route is unreachable, so your mail app is the backup — press send there.')));
+        }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content:
+                Text('No mail app found. Send the link to $kNodeEmail instead.')));
+      }
     }
+    if (mounted) setState(() => _sending = false);
   }
 
   Color _verdictColor(String v) {
@@ -778,10 +850,25 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
           ),
         ),
       ),
+      const SizedBox(height: 10),
+      TextField(
+        controller: _emailController,
+        keyboardType: TextInputType.emailAddress,
+        style: const TextStyle(color: kCream),
+        decoration: InputDecoration(
+          hintText: 'Your email for the summary (optional)',
+          hintStyle: const TextStyle(color: kMuted),
+          filled: true,
+          fillColor: kPanel,
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none),
+        ),
+      ),
       const SizedBox(height: 12),
       FilledButton.icon(
         style: FilledButton.styleFrom(backgroundColor: kGold),
-        onPressed: _submit,
+        onPressed: _sending ? null : _submit,
         icon: const Icon(Icons.search, color: Colors.black),
         label: const Text('Summarise the bait',
             style: TextStyle(color: Colors.black)),
