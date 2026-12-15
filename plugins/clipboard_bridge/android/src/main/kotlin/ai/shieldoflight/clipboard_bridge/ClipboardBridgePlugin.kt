@@ -23,6 +23,9 @@ class ClipboardBridgePlugin : FlutterPlugin, MethodCallHandler {
 
     companion object {
         const val ACTION_GRABBED = "ai.shieldoflight.CLIPBOARD_GRABBED"
+
+        @Volatile
+        var panelMode: String = "claim"
     }
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -37,6 +40,46 @@ class ClipboardBridgePlugin : FlutterPlugin, MethodCallHandler {
     }
 
     override fun onMethodCall(call: MethodCall, result: Result) {
+        if (call.method == "openPanel") {
+            panelMode = call.argument<String>("mode") ?: "claim"
+            val intent = Intent()
+            intent.setClassName(
+                appContext.packageName,
+                "ai.shieldoflight.shield_of_light.PanelActivity"
+            )
+            intent.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_NO_ANIMATION or
+                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+            )
+            // A PendingIntent launch carries the strongest exemption from
+            // Android's background-activity-start rules - the same reason
+            // notifications can always open an app. Direct startActivity
+            // from a service context is the first thing Samsung blocks.
+            try {
+                val pi = android.app.PendingIntent.getActivity(
+                    appContext,
+                    0,
+                    intent,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                        android.app.PendingIntent.FLAG_IMMUTABLE
+                )
+                pi.send()
+                result.success(true)
+            } catch (e: Exception) {
+                try {
+                    appContext.startActivity(intent)
+                    result.success(true)
+                } catch (e2: Exception) {
+                    result.success(false)
+                }
+            }
+            return
+        }
+        if (call.method == "panelMode") {
+            result.success(panelMode)
+            return
+        }
         if (call.method != "grab") {
             result.notImplemented()
             return
