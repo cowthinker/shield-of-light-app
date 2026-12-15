@@ -1514,16 +1514,20 @@ class _OverlayWidgetState extends State<OverlayWidget>
 
   Future<void> _expand(String mode) async {
     setState(() => _mode = mode);
-    // Pre-fill from the clipboard - text only; an image on the clipboard
-    // simply leaves the field empty.
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final clip = (data?.text ?? '').trim();
-    if (clip.isNotEmpty) _controller.text = clip;
-    await FlutterOverlayWindow.updateFlag(OverlayFlag.focusPointer);
-    // NOTE: the plugin's resizeOverlay expects DP and converts internally,
-    // unlike showOverlay which takes raw pixels. Passing pixels here made
-    // the panel window several times too wide (only a sliver visible).
-    await FlutterOverlayWindow.resizeOverlay(300, 252, true);
+    // Resize FIRST: the steps below can fail (Android restricts clipboard
+    // reads to the focused app) and must never leave the panel crushed
+    // into the bubble-sized window.
+    try {
+      await FlutterOverlayWindow.resizeOverlay(300, 252, true);
+      await FlutterOverlayWindow.updateFlag(OverlayFlag.focusPointer);
+    } catch (_) {}
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      final clip = (data?.text ?? '').trim();
+      if (clip.isNotEmpty) _controller.text = clip;
+    } catch (_) {
+      // Clipboard unavailable to the overlay - leave the field as it is.
+    }
   }
 
   Future<void> _collapse() async {
@@ -1688,16 +1692,30 @@ class _OverlayWidgetState extends State<OverlayWidget>
                                 color: kMuted, fontSize: 11)),
                   ),
                   const SizedBox(height: 4),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                        backgroundColor: kGold, foregroundColor: kInk),
-                    onPressed: _sending ? null : _submit,
-                    child: Text(_sending
-                        ? 'Sending...'
-                        : (isClaim
-                            ? 'Hold it to the light'
-                            : 'Summarise the bait')),
-                  ),
+                  Row(children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                            foregroundColor: kMuted,
+                            side: const BorderSide(color: kMuted)),
+                        onPressed: _sending ? null : _collapse,
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                            backgroundColor: kGold, foregroundColor: kInk),
+                        onPressed: _sending ? null : _submit,
+                        child: Text(_sending
+                            ? 'Sending...'
+                            : (isClaim
+                                ? 'Hold it to the light'
+                                : 'Summarise the bait')),
+                      ),
+                    ),
+                  ]),
                 ],
               ),
       ),
