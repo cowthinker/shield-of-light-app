@@ -796,21 +796,32 @@ class _HomeShellState extends State<HomeShell>
       ),
       body: Stack(children: [
         const Positioned.fill(child: DustField()),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 320),
+          child: KeyedSubtree(key: ValueKey<int>(_tab), child: pages[_tab]),
+        ),
+        // The orbiting light, drawn OVER the page so it reads as light
+        // falling across the app (v0.7.4 hid it under the page at 9%).
         ValueListenableBuilder<Offset>(
           valueListenable: orbitLight,
           builder: (context, light, _) {
             final size = MediaQuery.of(context).size;
             return Positioned(
-              left: light.dx * size.width - 150,
-              top: light.dy * size.height - 150,
+              left: light.dx * size.width - 190,
+              top: light.dy * size.height - 190,
               child: IgnorePointer(
                 child: Container(
-                  width: 300,
-                  height: 300,
+                  width: 380,
+                  height: 380,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [
-                      kGold.withOpacity(0.09),
+                    gradient: RadialGradient(stops: const [
+                      0.0,
+                      0.45,
+                      1.0
+                    ], colors: [
+                      kGold.withOpacity(0.30),
+                      kGold.withOpacity(0.12),
                       kGold.withOpacity(0.0),
                     ]),
                   ),
@@ -818,10 +829,6 @@ class _HomeShellState extends State<HomeShell>
               ),
             );
           },
-        ),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 320),
-          child: KeyedSubtree(key: ValueKey<int>(_tab), child: pages[_tab]),
         ),
       ]),
       bottomNavigationBar: NavigationBar(
@@ -897,8 +904,12 @@ class NavIconPainter extends CustomPainter {
   double get _la => math.atan2(lightVec.dy, lightVec.dx);
 
   void _spec(Canvas c, Offset centre, double w, double h, double alpha) {
+    // Highlights brighten and travel further as the orbiting light
+    // passes close over this icon.
+    final gain = (1.9 - lightVec.distance).clamp(0.5, 1.8);
+    alpha = (alpha * gain).clamp(0.0, 0.95);
     c.save();
-    c.translate(centre.dx + lightVec.dx * 3.2, centre.dy + lightVec.dy * 3.2);
+    c.translate(centre.dx + lightVec.dx * 5.0, centre.dy + lightVec.dy * 5.0);
     c.rotate(-0.5);
     c.drawOval(Rect.fromCenter(center: Offset.zero, width: w, height: h),
         Paint()..color = Colors.white.withOpacity(alpha));
