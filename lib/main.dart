@@ -97,6 +97,24 @@ class FiledRequest {
 
 // ---------- Shell ----------
 
+class BaitSummary {
+  final int id;
+  final String headline;
+  final String source;
+  final String date;
+  final String verdict;
+  final String comment;
+  BaitSummary(this.id, this.headline, this.source, this.date, this.verdict,
+      this.comment);
+  factory BaitSummary.fromJson(Map<String, dynamic> j) => BaitSummary(
+      j['id'] as int,
+      j['headline'] as String,
+      j['source'] as String,
+      (j['date'] ?? '') as String,
+      j['verdict'] as String,
+      j['comment'] as String);
+}
+
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
   @override
@@ -107,13 +125,16 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   List<Check> _checks = [];
   List<FiledRequest> _requests = [];
+  List<BaitSummary> _summaries = [];
   String? _sharedText;
+  String? _sharedLink;
   StreamSubscription? _shareSub;
 
   @override
   void initState() {
     super.initState();
     _loadChecks();
+    _loadSummaries();
     _loadRequests();
     _initSharing();
   }
@@ -124,6 +145,14 @@ class _HomeShellState extends State<HomeShell> {
         .map((j) => Check.fromJson(j as Map<String, dynamic>))
         .toList();
     if (mounted) setState(() => _checks = list);
+  }
+
+  Future<void> _loadSummaries() async {
+    final raw = await rootBundle.loadString('assets/summaries.json');
+    final list = (jsonDecode(raw) as List)
+        .map((j) => BaitSummary.fromJson(j as Map<String, dynamic>))
+        .toList();
+    if (mounted) setState(() => _summaries = list);
   }
 
   Future<void> _loadRequests() async {
@@ -148,6 +177,8 @@ class _HomeShellState extends State<HomeShell> {
       if (f.type == SharedMediaType.image) {
         final text = await _ocrFile(File(f.path));
         _openClaim(prefill: text);
+      } else if (f.path.trim().startsWith('http')) {
+        _openBait(prefill: f.path.trim());
       } else {
         _openClaim(prefill: f.path);
       }
@@ -160,6 +191,8 @@ class _HomeShellState extends State<HomeShell> {
       if (f.type == SharedMediaType.image) {
         final text = await _ocrFile(File(f.path));
         _openClaim(prefill: text);
+      } else if (f.path.trim().startsWith('http')) {
+        _openBait(prefill: f.path.trim());
       } else {
         _openClaim(prefill: f.path);
       }
@@ -176,6 +209,13 @@ class _HomeShellState extends State<HomeShell> {
     } finally {
       recognizer.close();
     }
+  }
+
+  void _openBait({String prefill = ''}) {
+    setState(() {
+      _tab = 3;
+      if (prefill.isNotEmpty) _sharedLink = prefill;
+    });
   }
 
   void _openClaim({String prefill = ''}) {
@@ -207,6 +247,11 @@ class _HomeShellState extends State<HomeShell> {
         onFiled: _fileRequest,
       ),
       RequestsPage(requests: _requests),
+      ClickbaitPage(
+        summaries: _summaries,
+        prefill: _sharedLink,
+        onPrefillConsumed: () => _sharedLink = null,
+      ),
       const SupportPage(),
     ];
     return Scaffold(
@@ -488,9 +533,9 @@ class _ClaimPageState extends State<ClaimPage> {
           const SnackBar(content: Text('Enter or share a claim first.')));
       return;
     }
-    final subject = Uri.encodeComponent('Shield of Light — claim for checking');
+    final subject = Uri.encodeComponent('Shield of Light — hold this to the light');
     final body = Uri.encodeComponent(
-        'Claim:\n$claim\n\nNotify me when the verdict is ready: ${_notify ? 'yes' : 'no'}\n(Filing from the Shield of Light Android app)');
+        'Claim:\n$claim\n\nNotify me when the verdict is ready: ${_notify ? 'yes' : 'no'}\n(Sent from the Shield of Light Android app)');
     final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
@@ -503,7 +548,7 @@ class _ClaimPageState extends State<ClaimPage> {
       }
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('No mail app found. Email the claim to $kNodeEmail')));
+          content: Text('No mail app found. Send it to $kNodeEmail instead.')));
     }
   }
 
@@ -620,12 +665,189 @@ class _RequestsPageState extends State<RequestsPage> {
                   child: ListTile(
                     title:
                         Text(shown[i].claim, style: const TextStyle(color: kCream)),
-                    subtitle: Text('Filed ${shown[i].filedAt} · in the queue',
+                    subtitle: Text('Held to the light ${shown[i].filedAt} · awaiting its verdict',
                         style: const TextStyle(color: kMuted)),
                   ),
                 ),
               ),
       ),
+    ]);
+  }
+}
+
+
+// ---------- Clickbait Summary ----------
+
+class ClickbaitPage extends StatefulWidget {
+  final List<BaitSummary> summaries;
+  final String? prefill;
+  final VoidCallback onPrefillConsumed;
+  const ClickbaitPage(
+      {super.key,
+      required this.summaries,
+      required this.prefill,
+      required this.onPrefillConsumed});
+  @override
+  State<ClickbaitPage> createState() => _ClickbaitPageState();
+}
+
+class _ClickbaitPageState extends State<ClickbaitPage> {
+  final _controller = TextEditingController();
+
+  @override
+  void didUpdateWidget(ClickbaitPage old) {
+    super.didUpdateWidget(old);
+    if (widget.prefill != null && widget.prefill!.isNotEmpty) {
+      _controller.text = widget.prefill!;
+      widget.onPrefillConsumed();
+    }
+  }
+
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (data?.text != null && data!.text!.trim().isNotEmpty) {
+      setState(() => _controller.text = data.text!.trim());
+    }
+  }
+
+  Future<void> _submit() async {
+    final link = _controller.text.trim();
+    if (link.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Paste a link first.')));
+      return;
+    }
+    final subject =
+        Uri.encodeComponent('Shield of Light — clickbait summary');
+    final body = Uri.encodeComponent(
+        'Link:\n$link\n\n(Sent from the Shield of Light Android app)');
+    final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+      _controller.clear();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'Opening your mail app — press send there, and the summary will be emailed back to you.')));
+      }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('No mail app found. Send the link to $kNodeEmail instead.')));
+    }
+  }
+
+  Color _verdictColor(String v) {
+    switch (v) {
+      case 'DELIVERS':
+        return const Color(0xFF7FB069);
+      case 'EMPTY':
+        return const Color(0xFFC1666B);
+      case 'REAL, BUT INFLATED':
+        return const Color(0xFFD9A441);
+      default:
+        return kMuted;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      const Text('Clickbait Summary 🔍',
+          style: TextStyle(
+              color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'Paste the link everyone is teasing. The Shield reads it for you, pulls out the answer the headline is hiding, and writes a short summary you can copy-paste — so nobody has to waste the click.',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 14),
+      TextField(
+        controller: _controller,
+        style: const TextStyle(color: kCream),
+        decoration: InputDecoration(
+          hintText: 'Paste the clickbait link…',
+          hintStyle: const TextStyle(color: kMuted),
+          filled: true,
+          fillColor: kPanel,
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none),
+          suffixIcon: IconButton(
+            icon: const Icon(Icons.content_paste, color: kGold),
+            tooltip: 'Paste',
+            onPressed: _paste,
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      FilledButton.icon(
+        style: FilledButton.styleFrom(backgroundColor: kGold),
+        onPressed: _submit,
+        icon: const Icon(Icons.search, color: Colors.black),
+        label: const Text('Summarise the bait',
+            style: TextStyle(color: Colors.black)),
+      ),
+      const SizedBox(height: 6),
+      const Text(
+          'The summary is emailed back to you when it is ready, and joins the public shelf below.',
+          style: TextStyle(color: kMuted, fontSize: 12)),
+      const SizedBox(height: 24),
+      const Text('Bait, summarised',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      ...widget.summaries.map((b) => Card(
+            color: kPanel,
+            margin: const EdgeInsets.only(bottom: 12),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(b.headline,
+                        style: const TextStyle(
+                            color: kCream, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 4),
+                    Text(
+                        b.date.isEmpty ? b.source : '${b.source} · ${b.date}',
+                        style:
+                            const TextStyle(color: kMuted, fontSize: 12)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                          color: _verdictColor(b.verdict).withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(6)),
+                      child: Text('🔍 ${b.verdict}',
+                          style: TextStyle(
+                              color: _verdictColor(b.verdict),
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold)),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(b.comment,
+                        style: const TextStyle(color: kCream, height: 1.4)),
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () async {
+                          await Clipboard.setData(
+                              ClipboardData(text: b.comment));
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                    content: Text('Summary copied.')));
+                          }
+                        },
+                        icon: const Icon(Icons.copy, color: kGold, size: 18),
+                        label: const Text('Copy',
+                            style: TextStyle(color: kGold)),
+                      ),
+                    ),
+                  ]),
+            ),
+          )),
     ]);
   }
 }
