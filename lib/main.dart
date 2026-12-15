@@ -1904,19 +1904,17 @@ class _OverlayWidgetState extends State<OverlayWidget>
     // reads to the focused app) and must never leave the panel crushed
     // into the bubble-sized window.
     try {
-      await FlutterOverlayWindow.resizeOverlay(300, 252, true);
+      await FlutterOverlayWindow.resizeOverlay(300, 296, true);
       await FlutterOverlayWindow.updateFlag(OverlayFlag.focusPointer);
     } catch (_) {}
-    try {
-      final data = await Clipboard.getData(Clipboard.kTextPlain);
-      final clip = (data?.text ?? '').trim();
-      if (clip.isNotEmpty) _controller.text = clip;
-    } catch (_) {
-      // Clipboard unavailable to the overlay - leave the field as it is.
-    }
+    // The clipboard itself is read on the field's first tap (see
+    // _fillFromClipboard): Android only grants clipboard access to the
+    // window that currently holds input focus, which is true once the
+    // user taps into the panel - not yet at expand time.
   }
 
   Future<void> _collapse() async {
+    _clipTried = false;
     _controller.clear();
     setState(() {
       _mode = 'bubbles';
@@ -1927,14 +1925,41 @@ class _OverlayWidgetState extends State<OverlayWidget>
   }
 
   Future<void> _close() async {
-    await FlutterOverlayWindow.shareData('overlay_off');
-    await FlutterOverlayWindow.closeOverlay();
+    // shareData rides a message channel whose reply depends on the main
+    // app's engine listening; if that engine is asleep the send can hang
+    // forever - and it must never block the close itself.
+    try {
+      await FlutterOverlayWindow.shareData('overlay_off').timeout(
+          const Duration(milliseconds: 350),
+          onTimeout: () => null);
+    } catch (_) {}
+    try {
+      await FlutterOverlayWindow.closeOverlay();
+    } catch (_) {}
+  }
+
+  bool _clipTried = false;
+
+  Future<void> _fillFromClipboard() async {
+    if (_clipTried || _controller.text.trim().isNotEmpty) return;
+    _clipTried = true;
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      final clip = (data?.text ?? '').trim();
+      if (clip.isNotEmpty && _controller.text.trim().isEmpty) {
+        _controller.text = clip;
+      }
+    } catch (_) {
+      // Android refused the read - long-press paste in the field still works.
+    }
   }
 
   Future<void> _paste() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    if (data?.text != null && data!.text!.trim().isNotEmpty) {
-      _controller.text = data.text!.trim();
+    _clipTried = false;
+    await _fillFromClipboard();
+    if (_controller.text.trim().isEmpty) {
+      setState(() => _note =
+          'Clipboard is guarded by Android here - long-press the field to paste.');
     }
   }
 
@@ -2005,7 +2030,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
       type: MaterialType.transparency,
       child: Container(
         width: 288,
-        height: 240,
+        height: 284,
         margin: const EdgeInsets.all(6),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -2033,16 +2058,22 @@ class _OverlayWidgetState extends State<OverlayWidget>
                         style: const TextStyle(
                             color: kCream, fontWeight: FontWeight.bold)),
                     const Spacer(),
-                    IconButton(
-                      icon: const Icon(Icons.close, color: kMuted, size: 18),
-                      onPressed: _collapse,
+                    GestureDetector(
+                      onTap: _collapse,
+                      child: const Padding(
+                        padding: EdgeInsets.all(4),
+                        child: Icon(Icons.close, color: kMuted, size: 18),
+                      ),
                     ),
                   ]),
                   TextField(
                     controller: _controller,
+                    onTap: _fillFromClipboard,
                     maxLines: isClaim ? 3 : 2,
-                    style: const TextStyle(color: kCream),
+                    style: const TextStyle(color: kCream, fontSize: 14),
                     decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
                       hintText: isClaim
                           ? 'Paste the claim, the post, or the link...'
                           : 'Paste the clickbait link...',
