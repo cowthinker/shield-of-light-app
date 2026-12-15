@@ -1,7 +1,7 @@
 name: shield_of_light
 description: "Shield of Light - a clean fact-check node. File a claim however it arrives; get a researched verdict with evidence shown."
 publish_to: 'none'
-version: 0.7.6+15
+version: 0.7.7+16
 
 environment:
   sdk: ^3.5.0
@@ -29,3 +29,8 @@ flutter:
   assets:
     - assets/checks.json
     - assets/summaries.json
+    - assets/icons/nav_book.png
+    - assets/icons/nav_shield.png
+    - assets/icons/nav_scroll.png
+    - assets/icons/nav_magnifier.png
+    - assets/icons/nav_gear.png
