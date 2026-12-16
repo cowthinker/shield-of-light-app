@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy (pre-Android 12) counterpart of data_extraction_rules.xml:
+     SharedPreferences are excluded from auto-backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+</full-backup-content>
