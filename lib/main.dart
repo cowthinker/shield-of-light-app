@@ -27,7 +27,7 @@ const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
 const kLibraryUrl = 'https://shield-of-light.tamshield.workers.dev/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.3';
+const kAppVersion = '0.9.4';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -412,8 +412,8 @@ class _PanelCardState extends State<PanelCard> {
                         const SizedBox(width: 7),
                         Text(
                             isClaim
-                                ? 'Hold it to the light'
-                                : 'Bait, Examined',
+                                ? 'Into the light'
+                                : 'Clickbait Summary',
                             style: const TextStyle(
                                 color: kCream, fontWeight: FontWeight.bold)),
                         const Spacer(),
@@ -1378,6 +1378,28 @@ class _HomeShellState extends State<HomeShell>
   void _reconcileRequests() {
     if (_requests.isEmpty) return;
     final byNorm = {for (final c in _checks) _normClaim(c.claim): c};
+    // A claim filed as a link only can never equal the check's claim
+    // text — the library states the claim in prose. The pipeline lists
+    // the filed link among the check's sources, so match on that too.
+    final bySourceUrl = <String, Check>{};
+    // The filed link itself (labelled "as filed") outranks an ordinary
+    // citation: the same cited URL can appear in several checks, and
+    // matching a filing to a check that merely cites it would flip the
+    // entry to the wrong verdict. First writer wins within each tier,
+    // so a shared citation keeps its newest check.
+    for (final asFiled in [true, false]) {
+      for (final c in _checks) {
+        for (final s in c.sources) {
+          final u = s['url'] ?? '';
+          if (u.isEmpty) continue;
+          if ((s['label'] ?? '').toLowerCase().contains('as filed') !=
+              asFiled) {
+            continue;
+          }
+          bySourceUrl.putIfAbsent(_normUrl(u), () => c);
+        }
+      }
+    }
     final byUrl = {
       for (final b in _summaries)
         if (b.url.isNotEmpty) _normUrl(b.url): b
@@ -1398,7 +1420,26 @@ class _HomeShellState extends State<HomeShell>
         continue;
       }
       if (r.checkNumber != null) continue;
-      final c = byNorm[_normClaim(r.claim)];
+      var c = byNorm[_normClaim(r.claim)];
+      if (c == null) {
+        final m = RegExp(r'https?://\S+').firstMatch(r.claim);
+        if (m != null) {
+          // Shared/pasted text often glues sentence punctuation onto
+          // the link ("…/post/123)."); the recorded source has none.
+          var link = m.group(0)!;
+          while (link.isNotEmpty &&
+              '.,;:!?'.contains(link[link.length - 1])) {
+            link = link.substring(0, link.length - 1);
+          }
+          const openingFor = {')': '(', ']': '[', '}': '{', '>': '<'};
+          while (link.isNotEmpty &&
+              openingFor.containsKey(link[link.length - 1]) &&
+              !link.contains(openingFor[link[link.length - 1]]!)) {
+            link = link.substring(0, link.length - 1);
+          }
+          c = bySourceUrl[_normUrl(link)];
+        }
+      }
       if (c != null) {
         _requests[i] = r.copyWith(
             verdict: c.verdict,
@@ -1555,7 +1596,7 @@ class _HomeShellState extends State<HomeShell>
                   asset: 'assets/icons/nav_magnifier.png',
                   index: 2,
                   selected: true),
-              label: 'Bait, Examined'),
+              label: 'Summarize'),
           NavigationDestination(
               icon: GameNavIcon(asset: 'assets/icons/nav_support.png', index: 3),
               selectedIcon: GameNavIcon(
@@ -1968,7 +2009,7 @@ class _ClaimPageState extends State<ClaimPage> {
       }
     });
   }
-  bool _notify = true;
+  bool _notify = false;
   bool _ocrBusy = false;
   bool _sending = false;
 
@@ -2056,7 +2097,7 @@ class _ClaimPageState extends State<ClaimPage> {
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('Hold it to the light',
+      const Text('Into the light',
           style: TextStyle(
               color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
@@ -2219,7 +2260,7 @@ class _ClaimPageState extends State<ClaimPage> {
   }
 }
 
-// ---------- Bait, Examined ----------
+// ---------- Clickbait Summary ----------
 
 class ClickbaitPage extends StatefulWidget {
   final List<BaitSummary> summaries;
@@ -2240,7 +2281,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
   final _controller = TextEditingController();
   final _emailController = TextEditingController();
   bool _sending = false;
-  bool _notify = true;
+  bool _notify = false;
 
   @override
   void initState() {
@@ -2335,7 +2376,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('Bait, Examined 🔍',
+      const Text('Clickbait Summary 🔍',
           style: TextStyle(
               color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
@@ -2780,7 +2821,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
                         width: 22,
                         height: 22),
                     const SizedBox(width: 6),
-                    Text(isClaim ? 'Hold it to the light' : 'Bait, Examined',
+                    Text(isClaim ? 'Into the light' : 'Clickbait Summary',
                         style: const TextStyle(
                             color: kCream, fontWeight: FontWeight.bold)),
                     const Spacer(),
@@ -3161,7 +3202,7 @@ class SupportPage extends StatelessWidget {
       const _Priority('1',
           'Keep the Shield running \u2014 a full year of compute, secured in advance.'),
       const _Priority('2',
-          'Features expansion (pleasanter to have) \u2014 more AI voices on the consensus panel, and licensed music for the app.'),
+          'Features expansion (nice to have) \u2014 more AI voices on the consensus panel, and licensed music for the app.'),
       const SizedBox(height: 14),
       const Text('BTC donation address',
           style: TextStyle(color: kGold, fontWeight: FontWeight.w600)),
