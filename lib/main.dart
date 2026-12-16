@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:convert';
-import 'dart:math' as math;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -28,10 +27,14 @@ const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
 const kLibraryUrl = 'https://shield-of-light.tamshield.workers.dev/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.1';
+const kAppVersion = '0.9.2';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
-Future<bool> postToIntake(String kind, String text, String email) async {
+// Returns (status, serverError): 200 = filed; 0 = network failure (the
+// device is offline or the Shield is unreachable); anything else = the
+// Shield refused it, with its message when it sent one.
+Future<(int, String?)> postIntakeStatus(
+    String kind, String text, String email) async {
   try {
     final resp = await http
         .post(
@@ -43,10 +46,34 @@ Future<bool> postToIntake(String kind, String text, String email) async {
           body: jsonEncode({'kind': kind, 'text': text, 'email': email}),
         )
         .timeout(const Duration(seconds: 15));
-    return resp.statusCode == 200;
+    if (resp.statusCode == 200) return (200, null);
+    try {
+      final j = jsonDecode(resp.body) as Map<String, dynamic>;
+      final err = (j['error'] ?? '').toString();
+      return (resp.statusCode, err.isEmpty ? null : err);
+    } catch (_) {
+      return (resp.statusCode, null);
+    }
   } catch (_) {
-    return false;
+    return (0, null);
   }
+}
+
+Future<bool> postToIntake(String kind, String text, String email) async =>
+    (await postIntakeStatus(kind, text, email)).$1 == 200;
+
+// The offline outbox: a filing that cannot reach the Shield waits on the
+// device and is sent when the connection returns (Tam approved
+// 2026-12-15). Entries are {kind, text, email, label} where label is the
+// text the filing carries in the Illuminated list.
+Future<void> queueOutbox(
+    String kind, String text, String email, String label) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.reload();
+  final raw = prefs.getStringList('outbox') ?? [];
+  raw.add(jsonEncode(
+      {'kind': kind, 'text': text, 'email': email, 'label': label}));
+  await prefs.setStringList('outbox', raw);
 }
 // Filing screen shared by every surface (mirrors the intake endpoint's
 // own validation): test filings and random garbage are shown an error and
@@ -178,14 +205,15 @@ Future<String> savedNotifyEmail() async {
 
 // Record a filing in the on-device Illuminated list. Used by the overlay
 // engine, which cannot reach the main app's in-memory list.
-Future<void> recordFiledRequest(String label) async {
+Future<void> recordFiledRequest(String label, {bool queued = false}) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.reload();
   final raw = prefs.getStringList('my_requests') ?? [];
   raw.insert(
       0,
       jsonEncode(FiledRequest(
-              label, DateTime.now().toIso8601String().substring(0, 10))
+              label, DateTime.now().toIso8601String().substring(0, 10),
+              queued: queued)
           .toJson()));
   await prefs.setStringList('my_requests', raw);
 }
@@ -295,11 +323,22 @@ class _PanelCardState extends State<PanelCard> {
       _sending = true;
       _note = '';
     });
-    final ok = await postToIntake(kind, text, await savedNotifyEmail());
+    final email = await savedNotifyEmail();
+    final (status, serverError) = await postIntakeStatus(kind, text, email);
     if (!mounted) return;
-    if (ok) {
-      await recordFiledRequest(
-          kind == 'claim' ? text : '\u{1F50D} Clickbait summary: $text');
+    final label =
+        kind == 'claim' ? text : '\u{1F50D} Clickbait summary: $text';
+    if (status == 200) {
+      await recordFiledRequest(label);
+      setState(() {
+        _sending = false;
+        _done = true;
+      });
+      await Future.delayed(const Duration(milliseconds: 900));
+      if (mounted) _close();
+    } else if (status == 0) {
+      await queueOutbox(kind, text, email, label);
+      await recordFiledRequest(label, queued: true);
       setState(() {
         _sending = false;
         _done = true;
@@ -309,7 +348,8 @@ class _PanelCardState extends State<PanelCard> {
     } else {
       setState(() {
         _sending = false;
-        _note = 'Could not reach the Shield. Check your connection.';
+        _note =
+            serverError ?? 'The Shield could not take that filing just now.';
       });
     }
   }
@@ -879,10 +919,47 @@ class Check {
 class FiledRequest {
   final String claim;
   final String filedAt;
-  FiledRequest(this.claim, this.filedAt);
-  Map<String, dynamic> toJson() => {'claim': claim, 'filedAt': filedAt};
-  static FiledRequest fromJson(Map<String, dynamic> j) =>
-      FiledRequest(j['claim'], j['filedAt']);
+  final String? verdict;
+  final int? confidencePct;
+  final int? checkNumber;
+  final int? summaryId;
+  final bool queued;
+  FiledRequest(this.claim, this.filedAt,
+      {this.verdict,
+      this.confidencePct,
+      this.checkNumber,
+      this.summaryId,
+      this.queued = false});
+  FiledRequest copyWith(
+          {String? verdict,
+          int? confidencePct,
+          int? checkNumber,
+          int? summaryId,
+          bool? queued}) =>
+      FiledRequest(claim, filedAt,
+          verdict: verdict ?? this.verdict,
+          confidencePct: confidencePct ?? this.confidencePct,
+          checkNumber: checkNumber ?? this.checkNumber,
+          summaryId: summaryId ?? this.summaryId,
+          queued: queued ?? this.queued);
+  Map<String, dynamic> toJson() => {
+        'claim': claim,
+        'filedAt': filedAt,
+        'verdict': verdict,
+        'confidencePct': confidencePct,
+        'checkNumber': checkNumber,
+        'summaryId': summaryId,
+        'queued': queued,
+      };
+  static FiledRequest fromJson(Map<String, dynamic> j) => FiledRequest(
+        j['claim'],
+        j['filedAt'],
+        verdict: j['verdict'] as String?,
+        confidencePct: j['confidencePct'] as int?,
+        checkNumber: j['checkNumber'] as int?,
+        summaryId: j['summaryId'] as int?,
+        queued: (j['queued'] ?? false) as bool,
+      );
 }
 
 // ---------- Shell ----------
@@ -894,15 +971,19 @@ class BaitSummary {
   final String date;
   final String verdict;
   final String comment;
+  // The link as filed, when the pipeline recorded it — the app matches
+  // a filer's Illuminated entry to its summary by this URL.
+  final String url;
   BaitSummary(this.id, this.headline, this.source, this.date, this.verdict,
-      this.comment);
+      this.comment, this.url);
   factory BaitSummary.fromJson(Map<String, dynamic> j) => BaitSummary(
       j['id'] as int,
       j['headline'] as String,
       j['source'] as String,
       (j['date'] ?? '') as String,
       j['verdict'] as String,
-      j['comment'] as String);
+      j['comment'] as String,
+      (j['url'] ?? '') as String);
 }
 
 class HomeShell extends StatefulWidget {
@@ -915,6 +996,13 @@ class _HomeShellState extends State<HomeShell>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   int _tab = 0;
   List<Check> _checks = [];
+  // The highest check/summary numbers the app has ever shown. When a
+  // live library refresh brings a higher one, a verdict has landed —
+  // and that, not filing, is what deals a new music track (Tam,
+  // 2026-12-15).
+  int _maxCheckSeen = 0;
+  int _maxSummarySeen = 0;
+  bool _libraryPrimed = false;
   List<FiledRequest> _requests = [];
   List<BaitSummary> _summaries = [];
   String? _sharedText;
@@ -931,6 +1019,7 @@ class _HomeShellState extends State<HomeShell>
     super.initState();
     _loadChecks();
     _loadSummaries();
+    _flushOutbox();
     _loadRequests();
     _lightTicker = createTicker(_tickLight)..start();
     WidgetsBinding.instance.addObserver(this);
@@ -955,7 +1044,7 @@ class _HomeShellState extends State<HomeShell>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _cacheClipboard();
-      _loadRequests(); // pick up anything filed from the app panel
+      _onResume();
     }
     if (state == AppLifecycleState.detached) {
       // The main app is closing, so the hovering icons close with it
@@ -997,6 +1086,9 @@ class _HomeShellState extends State<HomeShell>
     final list = (jsonDecode(raw) as List)
         .map((j) => Check.fromJson(j as Map<String, dynamic>))
         .toList();
+    for (final c in list) {
+      if (c.number > _maxCheckSeen) _maxCheckSeen = c.number;
+    }
     if (mounted) setState(() => _checks = list);
     // Then the freshest copy we have: last live fetch, then a new one.
     final prefs = await SharedPreferences.getInstance();
@@ -1010,13 +1102,16 @@ class _HomeShellState extends State<HomeShell>
     final list = (jsonDecode(raw) as List)
         .map((j) => BaitSummary.fromJson(j as Map<String, dynamic>))
         .toList();
+    for (final s in list) {
+      if (s.id > _maxSummarySeen) _maxSummarySeen = s.id;
+    }
     if (mounted) setState(() => _summaries = list);
   }
 
   // The library lives on the Shield's public data feed: new checks and
   // refreshed verdicts appear in the app on their own. The bundled copy
   // (and the on-device cache) keep the app whole when offline.
-  void _applyLibrary(String raw) {
+  void _applyLibrary(String raw, {bool live = false}) {
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       final checks = (j['checks'] as List)
@@ -1025,12 +1120,31 @@ class _HomeShellState extends State<HomeShell>
       final summaries = (j['summaries'] as List)
           .map((e) => BaitSummary.fromJson(e as Map<String, dynamic>))
           .toList();
+      var newVerdict = false;
+      for (final c in checks) {
+        if (c.number > _maxCheckSeen) {
+          _maxCheckSeen = c.number;
+          newVerdict = true;
+        }
+      }
+      for (final s in summaries) {
+        if (s.id > _maxSummarySeen) {
+          _maxSummarySeen = s.id;
+          newVerdict = true;
+        }
+      }
       if (mounted) {
         setState(() {
           _checks = checks;
           _summaries = summaries;
         });
       }
+      // A verdict landing is the music's cue — but never during the
+      // startup sequence, which already deals its own fresh track.
+      if (live && _libraryPrimed && newVerdict && _musicOn) {
+        _playRandom(announce: false);
+      }
+      _reconcileRequests();
     } catch (_) {}
   }
 
@@ -1040,10 +1154,11 @@ class _HomeShellState extends State<HomeShell>
           .get(Uri.parse(kLibraryUrl))
           .timeout(const Duration(seconds: 8));
       if (resp.statusCode != 200) return;
-      _applyLibrary(resp.body);
+      _applyLibrary(resp.body, live: true);
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('library_cache', resp.body);
     } catch (_) {}
+    _libraryPrimed = true;
   }
 
   Future<void> _loadRequests() async {
@@ -1053,6 +1168,7 @@ class _HomeShellState extends State<HomeShell>
     if (mounted) {
       setState(() => _requests =
           raw.map((s) => FiledRequest.fromJson(jsonDecode(s))).toList());
+      _reconcileRequests();
     }
   }
 
@@ -1188,11 +1304,113 @@ class _HomeShellState extends State<HomeShell>
     });
   }
 
-  Future<void> _fileRequest(String claim) async {
-    if (_musicOn) _playRandom();
-    setState(() => _requests.insert(0,
-        FiledRequest(claim, DateTime.now().toIso8601String().substring(0, 10))));
+  Future<void> _onResume() async {
+    await _loadRequests(); // pick up anything filed from the app panel
+    await _flushOutbox(); // send anything queued while offline
+    _refreshLibrary(); // a verdict may have landed while we were away
+  }
+
+  Future<void> _fileRequest(String claim, {bool queued = false}) async {
+    setState(() => _requests.insert(
+        0,
+        FiledRequest(claim, DateTime.now().toIso8601String().substring(0, 10),
+            queued: queued)));
     await _saveRequests();
+  }
+
+  // Send whatever the offline outbox is holding; unmark the matching
+  // Illuminated entries either way (sent, or refused on retry).
+  Future<void> _flushOutbox() async {
+    if (_requests.isEmpty) await _loadRequests();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    final raw = prefs.getStringList('outbox') ?? [];
+    if (raw.isEmpty) return;
+    final remaining = <String>[];
+    var touched = false;
+    for (final e in raw) {
+      Map<String, dynamic> j;
+      try {
+        j = jsonDecode(e) as Map<String, dynamic>;
+      } catch (_) {
+        continue;
+      }
+      final (status, _) =
+          await postIntakeStatus(j['kind'], j['text'], j['email']);
+      if (status == 0) {
+        remaining.add(e);
+        continue;
+      }
+      final label = j['label'] as String;
+      for (var i = 0; i < _requests.length; i++) {
+        if (_requests[i].claim == label && _requests[i].queued) {
+          _requests[i] = _requests[i].copyWith(queued: false);
+          touched = true;
+          break;
+        }
+      }
+    }
+    await prefs.setStringList('outbox', remaining);
+    if (touched) {
+      await _saveRequests();
+      if (mounted) setState(() {});
+    }
+  }
+
+  // Close the Illuminated loop: when a filed claim's check appears in
+  // the library, the request itself shows the verdict (Tam approved
+  // 2026-12-15).
+  String _normClaim(String x) => x
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9 ]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  String _normUrl(String u) {
+    var x = u.trim().toLowerCase();
+    x = x.replaceFirst(RegExp(r'^https?://'), '');
+    x = x.replaceFirst(RegExp(r'^www\.'), '');
+    final hash = x.indexOf('#');
+    if (hash >= 0) x = x.substring(0, hash);
+    if (x.endsWith('/')) x = x.substring(0, x.length - 1);
+    return x;
+  }
+
+  void _reconcileRequests() {
+    if (_requests.isEmpty) return;
+    final byNorm = {for (final c in _checks) _normClaim(c.claim): c};
+    final byUrl = {
+      for (final b in _summaries)
+        if (b.url.isNotEmpty) _normUrl(b.url): b
+    };
+    var changed = false;
+    for (var i = 0; i < _requests.length; i++) {
+      final r = _requests[i];
+      if (r.claim.startsWith('\u{1F50D}')) {
+        // A clickbait filing closes its loop when its summary publishes:
+        // matched by the link exactly as filed (Tam, 2026-12-15).
+        if (r.summaryId != null) continue;
+        final link = r.claim.replaceFirst('\u{1F50D} Clickbait summary: ', '');
+        final b = byUrl[_normUrl(link)];
+        if (b != null) {
+          _requests[i] = r.copyWith(verdict: b.verdict, summaryId: b.id);
+          changed = true;
+        }
+        continue;
+      }
+      if (r.checkNumber != null) continue;
+      final c = byNorm[_normClaim(r.claim)];
+      if (c != null) {
+        _requests[i] = r.copyWith(
+            verdict: c.verdict,
+            confidencePct: c.confidencePct,
+            checkNumber: c.number);
+        changed = true;
+      }
+    }
+    if (changed) {
+      _saveRequests();
+      if (mounted) setState(() {});
+    }
   }
 
   @override
@@ -1214,13 +1432,16 @@ class _HomeShellState extends State<HomeShell>
         onPrefillConsumed: () => _sharedText = null,
         onFiled: _fileRequest,
         requests: _requests,
+        checks: _checks,
+        summaries: _summaries,
       ),
       ClickbaitPage(
         summaries: _summaries,
         prefill: _sharedLink,
         onPrefillConsumed: () => _sharedLink = null,
-        onFiled: (link) =>
-            _fileRequest('\u{1F50D} Clickbait summary: $link'),
+        onFiled: (link, {bool queued = false}) =>
+            _fileRequest('\u{1F50D} Clickbait summary: $link',
+                queued: queued),
       ),
       const SupportPage(),
       const SettingsPage(),
@@ -1648,6 +1869,20 @@ class CheckDetailPage extends StatelessWidget {
             style: TextStyle(color: kMuted)),
         const SizedBox(height: 10),
         _RefreshButton(check: check),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            await Clipboard.setData(ClipboardData(
+                text:
+                    'https://shield-of-light.tamshield.workers.dev/check/${check.number}'));
+            messenger.showSnackBar(const SnackBar(
+                content: Text('Verdict link copied — share it anywhere.')));
+          },
+          icon: const Icon(Icons.link, color: kGold),
+          label:
+              const Text('Copy verdict link', style: TextStyle(color: kCream)),
+        ),
         const SizedBox(height: 24),
       ]),
     );
@@ -1700,14 +1935,18 @@ class _H extends StatelessWidget {
 class ClaimPage extends StatefulWidget {
   final String? prefill;
   final VoidCallback onPrefillConsumed;
-  final Future<void> Function(String) onFiled;
+  final Future<void> Function(String, {bool queued}) onFiled;
   final List<FiledRequest> requests;
+  final List<Check> checks;
+  final List<BaitSummary> summaries;
   const ClaimPage(
       {super.key,
       required this.prefill,
       required this.onPrefillConsumed,
       required this.onFiled,
-      this.requests = const []});
+      this.requests = const [],
+      this.checks = const [],
+      this.summaries = const []});
   @override
   State<ClaimPage> createState() => _ClaimPageState();
 }
@@ -1782,8 +2021,9 @@ class _ClaimPageState extends State<ClaimPage> {
     }
     setState(() => _sending = true);
     if (email.isNotEmpty) await rememberNotifyEmail(email);
-    final ok = await postToIntake('claim', claim, email);
-    if (ok) {
+    final (status, serverError) =
+        await postIntakeStatus('claim', claim, email);
+    if (status == 200) {
       await widget.onFiled(claim);
       _controller.clear();
       if (mounted) {
@@ -1792,25 +2032,19 @@ class _ClaimPageState extends State<ClaimPage> {
                 ? 'Held to the light — the verdict will be emailed to you when it is ready.'
                 : 'Held to the light — the Shield has it now. The verdict will appear in the library.')));
       }
-    } else {
-      final subject =
-          Uri.encodeComponent('Shield of Light — hold this to the light');
-      final body = Uri.encodeComponent(
-          'Claim:\n$claim\n\nNotify me when the verdict is ready: ${_notify ? 'yes' : 'no'}\n(Sent from the Shield of Light Android app)');
-      final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri);
-        await widget.onFiled(claim);
-        _controller.clear();
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text(
-                  'The direct route is unreachable, so your mail app is the backup — press send there.')));
-        }
-      } else if (mounted) {
+    } else if (status == 0) {
+      await queueOutbox('claim', claim, email, claim);
+      await widget.onFiled(claim, queued: true);
+      _controller.clear();
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('No mail app found. Send it to $kNodeEmail instead.')));
+            content: Text(
+                'No connection — your claim is queued on this device and will be held to the light as soon as you are back online.')));
       }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(serverError ??
+              'The Shield could not take that filing just now. Please try again.')));
     }
     if (mounted) setState(() => _sending = false);
   }
@@ -1886,9 +2120,9 @@ class _ClaimPageState extends State<ClaimPage> {
               backgroundColor: kGold,
               foregroundColor: kInk,
               padding: const EdgeInsets.symmetric(vertical: 14)),
-          onPressed: _submit,
-          child: const Text('Hold it to the light',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          onPressed: _sending ? null : _submit,
+          child: Text(_sending ? 'Holding to the light\u2026' : 'Hold it to the light',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
         ),
       ),
       const SizedBox(height: 28),
@@ -1910,8 +2144,70 @@ class _ClaimPageState extends State<ClaimPage> {
               child: ListTile(
                 title: Text(r.claim, style: const TextStyle(color: kCream)),
                 subtitle: Text(
-                    'Held to the light ${r.filedAt} \u00b7 awaiting its verdict',
+                    r.queued
+                        ? 'Queued — will be sent when you are back online'
+                        : r.checkNumber != null
+                            ? 'Illuminated \u2713 \u00b7 ${r.verdict} \u00b7 ${r.confidencePct}% — tap to read the check'
+                            : r.summaryId != null
+                                ? 'Summarised \u2713 \u00b7 ${r.verdict} — tap to read the summary'
+                                : 'Held to the light ${r.filedAt} \u00b7 awaiting its verdict',
                     style: const TextStyle(color: kMuted)),
+                trailing: (r.checkNumber != null || r.summaryId != null)
+                    ? const Icon(Icons.chevron_right, color: kGold)
+                    : null,
+                onTap: (r.checkNumber == null && r.summaryId == null)
+                    ? null
+                    : () {
+                        if (r.checkNumber != null) {
+                          final matches = widget.checks
+                              .where((c) => c.number == r.checkNumber);
+                          if (matches.isNotEmpty) {
+                            Navigator.of(context).push(MaterialPageRoute(
+                                builder: (_) =>
+                                    CheckDetailPage(check: matches.first)));
+                          }
+                        } else {
+                          final ms = widget.summaries
+                              .where((b) => b.id == r.summaryId);
+                          if (ms.isNotEmpty) {
+                            final b = ms.first;
+                            showDialog<void>(
+                              context: context,
+                              builder: (_) => AlertDialog(
+                                backgroundColor: kPanel,
+                                title: Text(b.headline,
+                                    style: const TextStyle(
+                                        color: kCream, fontSize: 17)),
+                                content: SingleChildScrollView(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('\u{1F50D} ${b.verdict}',
+                                          style: const TextStyle(
+                                              color: kGold,
+                                              fontWeight: FontWeight.bold)),
+                                      const SizedBox(height: 10),
+                                      Text(b.comment,
+                                          style: const TextStyle(
+                                              color: kCream, height: 1.4)),
+                                    ],
+                                  ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
+                                    child: const Text('Close',
+                                        style: TextStyle(color: kGold)),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                        }
+                      },
               ),
             )),
       ],
@@ -1925,7 +2221,7 @@ class ClickbaitPage extends StatefulWidget {
   final List<BaitSummary> summaries;
   final String? prefill;
   final VoidCallback onPrefillConsumed;
-  final Future<void> Function(String)? onFiled;
+  final Future<void> Function(String, {bool queued})? onFiled;
   const ClickbaitPage(
       {super.key,
       required this.summaries,
@@ -1990,8 +2286,9 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
     }
     setState(() => _sending = true);
     if (baitEmail.isNotEmpty) await rememberNotifyEmail(baitEmail);
-    final ok = await postToIntake('clickbait', link, baitEmail);
-    if (ok) {
+    final (status, serverError) =
+        await postIntakeStatus('clickbait', link, baitEmail);
+    if (status == 200) {
       await widget.onFiled?.call(link);
       _controller.clear();
       if (mounted) {
@@ -2000,26 +2297,20 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
                 ? 'The Shield has it — the summary will be emailed to you when it is ready.'
                 : 'The Shield has it — the summary will appear in the Bait, summarised shelf when it is ready.')));
       }
-    } else {
-      final subject =
-          Uri.encodeComponent('Shield of Light — clickbait summary');
-      final body = Uri.encodeComponent(
-          'Link:\n$link\n\n(Sent from the Shield of Light Android app)');
-      final uri = Uri.parse('mailto:$kNodeEmail?subject=$subject&body=$body');
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri);
-        await widget.onFiled?.call(link);
-        _controller.clear();
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text(
-                  'The direct route is unreachable, so your mail app is the backup — press send there.')));
-        }
-      } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content:
-                Text('No mail app found. Send the link to $kNodeEmail instead.')));
+    } else if (status == 0) {
+      await queueOutbox('clickbait', link, baitEmail,
+          '\u{1F50D} Clickbait summary: $link');
+      await widget.onFiled?.call(link, queued: true);
+      _controller.clear();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'No connection — your link is queued on this device and will be summarised as soon as you are back online.')));
       }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(serverError ??
+              'The Shield could not take that filing just now. Please try again.')));
     }
     if (mounted) setState(() => _sending = false);
   }
@@ -2351,11 +2642,20 @@ class _OverlayWidgetState extends State<OverlayWidget>
       _sending = true;
       _note = '';
     });
-    final ok = await postToIntake(kind, text, await savedNotifyEmail());
+    final email = await savedNotifyEmail();
+    final (status, serverError) = await postIntakeStatus(kind, text, email);
     if (!mounted) return;
-    if (ok) {
-      await recordFiledRequest(
-          kind == 'claim' ? text : '\u{1F50D} Clickbait summary: $text');
+    final label =
+        kind == 'claim' ? text : '\u{1F50D} Clickbait summary: $text';
+    if (status == 200 || status == 0) {
+      if (status == 0) {
+        // Offline: the filing waits in the outbox; the main app sends
+        // it when a connection returns.
+        await queueOutbox(kind, text, email, label);
+        await recordFiledRequest(label, queued: true);
+      } else {
+        await recordFiledRequest(label);
+      }
       await FlutterOverlayWindow.shareData('overlay_filed');
       setState(() {
         _sending = false;
@@ -2366,7 +2666,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
     } else {
       setState(() {
         _sending = false;
-        _note = 'Could not reach the Shield. Open the app to file it.';
+        _note = serverError ?? 'The Shield could not take that filing just now.';
       });
     }
   }
@@ -2830,7 +3130,7 @@ class SupportPage extends StatelessWidget {
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text(
-          'The background music is by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0). Twenty-nine tracks rotate at random; a new one is dealt on every request you file.',
+          'The background music is by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0). Twenty-nine tracks rotate at random; a new one is dealt whenever a verdict lands in the library.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 28),
       const Text('Support the Shield',
