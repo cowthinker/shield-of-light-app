@@ -27,7 +27,7 @@ const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
 const kLibraryUrl = 'https://shield-of-light.tamshield.workers.dev/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.5';
+const kAppVersion = '0.9.6';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -964,6 +964,34 @@ class FiledRequest {
 
 // ---------- Shell ----------
 
+Future<void> confirmRemoveRequest(BuildContext context, FiledRequest r,
+    ValueChanged<FiledRequest>? onRemove) async {
+  if (onRemove == null) return;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (_) => AlertDialog(
+      backgroundColor: kPanel,
+      title: const Text('Remove this filing?',
+          style: TextStyle(color: kCream, fontSize: 17)),
+      content: const Text(
+          'It leaves this device\u2019s list. The public record is unchanged.',
+          style: TextStyle(color: kCream, height: 1.4)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Keep it', style: TextStyle(color: kGold)),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Remove',
+              style: TextStyle(color: Color(0xFFC1666B))),
+        ),
+      ],
+    ),
+  );
+  if (ok == true) onRemove(r);
+}
+
 class BaitSummary {
   final int id;
   final String headline;
@@ -1292,7 +1320,7 @@ class _HomeShellState extends State<HomeShell>
 
   void _openBait({String prefill = ''}) {
     setState(() {
-      _tab = 3;
+      _tab = 2;
       if (prefill.isNotEmpty) _sharedLink = prefill;
     });
   }
@@ -1315,6 +1343,14 @@ class _HomeShellState extends State<HomeShell>
         0,
         FiledRequest(claim, DateTime.now().toIso8601String().substring(0, 10),
             queued: queued)));
+    await _saveRequests();
+  }
+
+  Future<void> _removeRequest(FiledRequest r) async {
+    final i = _requests.indexWhere(
+        (x) => x.claim == r.claim && x.filedAt == r.filedAt);
+    if (i < 0) return;
+    setState(() => _requests.removeAt(i));
     await _saveRequests();
   }
 
@@ -1467,16 +1503,23 @@ class _HomeShellState extends State<HomeShell>
   @override
   Widget build(BuildContext context) {
     final pages = [
-      LibraryPage(checks: _checks),
+      LibraryPage(checks: _checks, summaries: _summaries),
       ClaimPage(
         prefill: _sharedText,
         onPrefillConsumed: () => _sharedText = null,
         onFiled: _fileRequest,
-        requests: _requests,
+        onRemove: _removeRequest,
+        requests: _requests
+            .where((r) => !r.claim.startsWith('\u{1F50D} Clickbait summary: '))
+            .toList(),
         checks: _checks,
         summaries: _summaries,
       ),
       ClickbaitPage(
+        onRemove: _removeRequest,
+        requests: _requests
+            .where((r) => r.claim.startsWith('\u{1F50D} Clickbait summary: '))
+            .toList(),
         summaries: _summaries,
         prefill: _sharedLink,
         onPrefillConsumed: () => _sharedLink = null,
@@ -1708,32 +1751,146 @@ class GameNavIcon extends StatelessWidget {
 
 class LibraryPage extends StatefulWidget {
   final List<Check> checks;
-  const LibraryPage({super.key, required this.checks});
+  final List<BaitSummary> summaries;
+  const LibraryPage({super.key, required this.checks, required this.summaries});
   @override
   State<LibraryPage> createState() => _LibraryPageState();
 }
 
 class _LibraryPageState extends State<LibraryPage> {
   String _q = '';
+  bool _spoils = false;
+  int _page = 0;
+  static const int _pageSize = 10;
+
+  List<T> _pageOf<T>(List<T> items) {
+    if (_q.isNotEmpty) return items;
+    final start = _page * _pageSize;
+    if (start >= items.length) return const [];
+    final end =
+        start + _pageSize > items.length ? items.length : start + _pageSize;
+    return items.sublist(start, end);
+  }
+
+  bool _navVisible(int total) => _q.isEmpty && total > _pageSize;
+
+  Future<void> _jumpDialog(int pages) async {
+    final ctrl = TextEditingController(text: '${_page + 1}');
+    final target = await showDialog<int>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: kPanel,
+        title: const Text('Go to page',
+            style: TextStyle(color: kCream, fontSize: 17)),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.number,
+          autofocus: true,
+          style: const TextStyle(color: kCream),
+          decoration: InputDecoration(
+            hintText: '1 \u2013 $pages',
+            hintStyle: const TextStyle(color: kMuted),
+            filled: true,
+            fillColor: kInk,
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide.none),
+          ),
+          onSubmitted: (v) =>
+              Navigator.of(context).pop(int.tryParse(v)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel', style: TextStyle(color: kGold)),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.of(context).pop(int.tryParse(ctrl.text)),
+            child: const Text('Go', style: TextStyle(color: kGold)),
+          ),
+        ],
+      ),
+    );
+    if (target != null) {
+      setState(() => _page = (target - 1).clamp(0, pages - 1));
+    }
+  }
+
+  Widget _navBar(int total) {
+    final pages = (total + _pageSize - 1) ~/ _pageSize;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          TextButton(
+            onPressed:
+                _page > 0 ? () => setState(() => _page--) : null,
+            child: const Text('\u2190 Previous',
+                style: TextStyle(color: kGold)),
+          ),
+          TextButton(
+            onPressed: () => _jumpDialog(pages),
+            child: Text('Page ${_page + 1} of $pages',
+                style: const TextStyle(color: kCream, fontSize: 14)),
+          ),
+          TextButton(
+            onPressed: _page < pages - 1
+                ? () => setState(() => _page++)
+                : null,
+            child:
+                const Text('Next \u2192', style: TextStyle(color: kGold)),
+          ),
+        ],
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final shown = widget.checks
         .where((c) => _q.isEmpty || c.haystack.contains(_q.toLowerCase()))
         .toList();
+    final shownSpoils = widget.summaries
+        .where((b) =>
+            _q.isEmpty ||
+            '${b.headline} ${b.source} ${b.comment}'
+                .toLowerCase()
+                .contains(_q.toLowerCase()))
+        .toList();
     return Column(children: [
       const SizedBox(height: 10),
       const ShieldEmblem(size: 118),
       const SizedBox(height: 2),
-      const Text('Every claim, held to the light.',
-          style: TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
+      Text(
+          _spoils
+              ? 'Clickbait, spoiled \u2014 so you don\u2019t have to click.'
+              : 'Every claim, held to the light.',
+          style: const TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
       const SizedBox(height: 12),
-      const Text('What the Light Found',
-          style: TextStyle(
-              color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
+      InkWell(
+        onTap: () => setState(() {
+          _spoils = !_spoils;
+          _page = 0;
+        }),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_spoils ? 'The spoils' : 'What the Light Found',
+                style: const TextStyle(
+                    color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
+            const SizedBox(width: 8),
+            const Icon(Icons.swap_horiz, color: kGold, size: 20),
+          ],
+        ),
+      ),
       Padding(
         padding: const EdgeInsets.all(12),
         child: TextField(
-          onChanged: (v) => setState(() => _q = v),
+          onChanged: (v) => setState(() {
+            _q = v;
+            _page = 0;
+          }),
           decoration: InputDecoration(
             hintText: 'Search the record…',
             prefixIcon: const Icon(Icons.search, color: kGold),
@@ -1746,15 +1903,43 @@ class _LibraryPageState extends State<LibraryPage> {
         ),
       ),
       Expanded(
-        child: shown.isEmpty
-            ? const Center(
-                child: Text('No checks match your search.',
-                    style: TextStyle(color: kMuted)))
-            : ListView.builder(
-                itemCount: shown.length,
-                itemBuilder: (_, i) => FadeIn(
-                    delayMs: i * 70, child: _CheckCard(check: shown[i])),
-              ),
+        child: _spoils
+            ? shownSpoils.isEmpty
+                ? Center(
+                    child: Text(
+                        widget.summaries.isEmpty
+                            ? 'No spoils yet.'
+                            : 'No summaries match your search.',
+                        style: const TextStyle(color: kMuted)))
+                : ListView.builder(
+                    itemCount: _pageOf(shownSpoils).length +
+                        (_navVisible(shownSpoils.length) ? 1 : 0),
+                    itemBuilder: (_, i) {
+                      final items = _pageOf(shownSpoils);
+                      if (i >= items.length) {
+                        return _navBar(shownSpoils.length);
+                      }
+                      return FadeIn(
+                          delayMs: i * 70,
+                          child: _SpoilCard(summary: items[i]));
+                    },
+                  )
+            : shown.isEmpty
+                ? const Center(
+                    child: Text('No checks match your search.',
+                        style: TextStyle(color: kMuted)))
+                : ListView.builder(
+                    itemCount: _pageOf(shown).length +
+                        (_navVisible(shown.length) ? 1 : 0),
+                    itemBuilder: (_, i) {
+                      final items = _pageOf(shown);
+                      if (i >= items.length) {
+                        return _navBar(shown.length);
+                      }
+                      return FadeIn(
+                          delayMs: i * 70, child: _CheckCard(check: items[i]));
+                    },
+                  ),
       ),
     ]);
   }
@@ -1773,6 +1958,72 @@ Color verdictColor(String v) {
       return const Color(0xFFD08C60);
     default:
       return kMuted;
+  }
+}
+
+Color baitVerdictColor(String v) {
+  switch (v) {
+    case 'DELIVERS':
+      return const Color(0xFF7FB069);
+    case 'EMPTY':
+      return const Color(0xFFC1666B);
+    case 'REAL, BUT INFLATED':
+      return const Color(0xFFD9A441);
+    default:
+      return kMuted;
+  }
+}
+
+class _SpoilCard extends StatelessWidget {
+  final BaitSummary summary;
+  const _SpoilCard({required this.summary});
+  @override
+  Widget build(BuildContext context) {
+    final b = summary;
+    return Card(
+      color: kPanel,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(b.headline,
+              style: const TextStyle(
+                  color: kCream, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text(b.date.isEmpty ? b.source : '${b.source} \u00b7 ${b.date}',
+              style: const TextStyle(color: kMuted, fontSize: 12)),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+                color: baitVerdictColor(b.verdict).withOpacity(0.2),
+                borderRadius: BorderRadius.circular(6)),
+            child: Text('\u{1F50D} ${b.verdict}',
+                style: TextStyle(
+                    color: baitVerdictColor(b.verdict),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(height: 8),
+          Text(b.comment, style: const TextStyle(color: kCream, height: 1.4)),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: b.comment));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Summary copied.')));
+                }
+              },
+              icon: const Icon(Icons.copy, color: kGold, size: 18),
+              label: const Text('Copy', style: TextStyle(color: kGold)),
+            ),
+          ),
+        ]),
+      ),
+    );
   }
 }
 
@@ -1981,6 +2232,7 @@ class ClaimPage extends StatefulWidget {
   final String? prefill;
   final VoidCallback onPrefillConsumed;
   final Future<void> Function(String, {bool queued}) onFiled;
+  final ValueChanged<FiledRequest>? onRemove;
   final List<FiledRequest> requests;
   final List<Check> checks;
   final List<BaitSummary> summaries;
@@ -1989,6 +2241,7 @@ class ClaimPage extends StatefulWidget {
       required this.prefill,
       required this.onPrefillConsumed,
       required this.onFiled,
+      this.onRemove,
       this.requests = const [],
       this.checks = const [],
       this.summaries = const []});
@@ -2197,9 +2450,21 @@ class _ClaimPageState extends State<ClaimPage> {
                                 ? 'Summarised \u2713 \u00b7 ${r.verdict} — tap to read the summary'
                                 : 'Held to the light ${r.filedAt} \u00b7 awaiting its verdict',
                     style: const TextStyle(color: kMuted)),
-                trailing: (r.checkNumber != null || r.summaryId != null)
-                    ? const Icon(Icons.chevron_right, color: kGold)
-                    : null,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (r.checkNumber != null || r.summaryId != null)
+                      const Icon(Icons.chevron_right, color: kGold),
+                    if (widget.onRemove != null)
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline,
+                            color: kMuted, size: 20),
+                        tooltip: 'Remove from this device',
+                        onPressed: () =>
+                            confirmRemoveRequest(context, r, widget.onRemove),
+                      ),
+                  ],
+                ),
                 onTap: (r.checkNumber == null && r.summaryId == null)
                     ? null
                     : () {
@@ -2263,12 +2528,16 @@ class _ClaimPageState extends State<ClaimPage> {
 // ---------- Clickbait Summary ----------
 
 class ClickbaitPage extends StatefulWidget {
+  final ValueChanged<FiledRequest>? onRemove;
+  final List<FiledRequest> requests;
   final List<BaitSummary> summaries;
   final String? prefill;
   final VoidCallback onPrefillConsumed;
   final Future<void> Function(String, {bool queued})? onFiled;
   const ClickbaitPage(
       {super.key,
+      this.onRemove,
+      required this.requests,
       required this.summaries,
       required this.prefill,
       required this.onPrefillConsumed,
@@ -2360,19 +2629,6 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
     if (mounted) setState(() => _sending = false);
   }
 
-  Color _verdictColor(String v) {
-    switch (v) {
-      case 'DELIVERS':
-        return const Color(0xFF7FB069);
-      case 'EMPTY':
-        return const Color(0xFFC1666B);
-      case 'REAL, BUT INFLATED':
-        return const Color(0xFFD9A441);
-      default:
-        return kMuted;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.all(16), children: [
@@ -2444,66 +2700,96 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
       ),
       const SizedBox(height: 6),
       const Text(
-          'With Notify on, the summary is emailed back to you when it is ready. Either way it joins the public shelf below.',
+          'With Notify on, the summary is emailed back to you when it is ready. Either way it joins The spoils in the Library.',
           style: TextStyle(color: kMuted, fontSize: 12)),
-      const SizedBox(height: 24),
-      const Text('Bait, summarised',
+      const SizedBox(height: 28),
+      const Text('Your catches',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 8),
-      ...widget.summaries.map((b) => Card(
-            color: kPanel,
-            margin: const EdgeInsets.only(bottom: 12),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      const SizedBox(height: 6),
+      if (widget.requests.isEmpty)
+        const Text(
+            'Nothing here yet. Links you send for summary are kept on this device; once summarised, the answer joins The spoils in the Library.',
+            style: TextStyle(color: kMuted))
+      else ...[
+        const Text('Links you have sent for summary, kept on this device.',
+            style: TextStyle(color: kMuted)),
+        const SizedBox(height: 8),
+        ...widget.requests.map((r) => Card(
+              color: kPanel,
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              child: ListTile(
+                title: Text(
+                    r.claim.replaceFirst('\u{1F50D} Clickbait summary: ', ''),
+                    style: const TextStyle(color: kCream)),
+                subtitle: Text(
+                    r.queued
+                        ? 'Queued \u2014 will be sent when you are back online'
+                        : r.summaryId != null
+                            ? 'Summarised \u2713 \u00b7 ${r.verdict} \u2014 tap to read the summary'
+                            : 'Sent to the Shield ${r.filedAt} \u00b7 awaiting its summary',
+                    style: const TextStyle(color: kMuted)),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(b.headline,
-                        style: const TextStyle(
-                            color: kCream, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 4),
-                    Text(
-                        b.date.isEmpty ? b.source : '${b.source} · ${b.date}',
-                        style:
-                            const TextStyle(color: kMuted, fontSize: 12)),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                          color: _verdictColor(b.verdict).withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(6)),
-                      child: Text('🔍 ${b.verdict}',
-                          style: TextStyle(
-                              color: _verdictColor(b.verdict),
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold)),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(b.comment,
-                        style: const TextStyle(color: kCream, height: 1.4)),
-                    const SizedBox(height: 6),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        onPressed: () async {
-                          await Clipboard.setData(
-                              ClipboardData(text: b.comment));
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text('Summary copied.')));
-                          }
-                        },
-                        icon: const Icon(Icons.copy, color: kGold, size: 18),
-                        label: const Text('Copy',
-                            style: TextStyle(color: kGold)),
+                    if (r.summaryId != null)
+                      const Icon(Icons.chevron_right, color: kGold),
+                    if (widget.onRemove != null)
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline,
+                            color: kMuted, size: 20),
+                        tooltip: 'Remove from this device',
+                        onPressed: () =>
+                            confirmRemoveRequest(context, r, widget.onRemove),
                       ),
-                    ),
-                  ]),
-            ),
-          )),
+                  ],
+                ),
+                onTap: r.summaryId == null
+                    ? null
+                    : () {
+                        final ms = widget.summaries
+                            .where((b) => b.id == r.summaryId);
+                        if (ms.isNotEmpty) {
+                          final b = ms.first;
+                          showDialog<void>(
+                            context: context,
+                            builder: (_) => AlertDialog(
+                              backgroundColor: kPanel,
+                              title: Text(b.headline,
+                                  style: const TextStyle(
+                                      color: kCream, fontSize: 17)),
+                              content: SingleChildScrollView(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text('\u{1F50D} ${b.verdict}',
+                                        style: const TextStyle(
+                                            color: kGold,
+                                            fontWeight: FontWeight.bold)),
+                                    const SizedBox(height: 10),
+                                    Text(b.comment,
+                                        style: const TextStyle(
+                                            color: kCream, height: 1.4)),
+                                  ],
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.of(context).pop(),
+                                  child: const Text('Close',
+                                      style: TextStyle(color: kGold)),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                      },
+              ),
+            )),
+      ],
     ]);
   }
 }
