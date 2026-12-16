@@ -3161,7 +3161,7 @@ class SupportPage extends StatelessWidget {
       const _Priority('1',
           'Keep the Shield running \u2014 a full year of compute, secured in advance.'),
       const _Priority('2',
-          'Features expansion (nice to have) \u2014 more AI voices on the consensus panel, and licensed music for the app.'),
+          'Features expansion (pleasanter to have) \u2014 more AI voices on the consensus panel, and licensed music for the app.'),
       const SizedBox(height: 14),
       const Text('BTC donation address',
           style: TextStyle(color: kGold, fontWeight: FontWeight.w600)),
