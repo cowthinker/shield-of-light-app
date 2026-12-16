@@ -27,7 +27,7 @@ const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
 const kLibraryUrl = 'https://shield-of-light.tamshield.workers.dev/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.6';
+const kAppVersion = '0.9.7';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -1448,7 +1448,21 @@ class _HomeShellState extends State<HomeShell>
         // matched by the link exactly as filed (Tam, 2026-12-15).
         if (r.summaryId != null) continue;
         final link = r.claim.replaceFirst('\u{1F50D} Clickbait summary: ', '');
-        final b = byUrl[_normUrl(link)];
+        var b = byUrl[_normUrl(link)];
+        if (b == null) {
+          // Fallback: a summary published without its filed link can
+          // still close the loop when exactly one summary comes from
+          // the filed link's host (its recorded source).
+          final host =
+              Uri.tryParse(link)?.host.replaceFirst('www.', '') ?? '';
+          if (host.isNotEmpty) {
+            final same = _summaries
+                .where((x) =>
+                    x.source.toLowerCase().replaceFirst('www.', '') == host)
+                .toList();
+            if (same.length == 1) b = same.first;
+          }
+        }
         if (b != null) {
           _requests[i] = r.copyWith(verdict: b.verdict, summaryId: b.id);
           changed = true;
@@ -2808,6 +2822,12 @@ Future<void> showShieldOverlay(BuildContext context) async {
     enableDrag: true,
     positionGravity: PositionGravity.auto,
   );
+  // Assert the size in dp as well: showOverlay takes raw pixels, and a
+  // size computed from a stale pixel ratio leaves the window crushed.
+  // resizeOverlay takes dp, so this pins the logical size either way.
+  try {
+    await FlutterOverlayWindow.resizeOverlay(64, 196, true);
+  } catch (_) {}
 }
 
 @pragma('vm:entry-point')
@@ -2838,6 +2858,30 @@ class _OverlayWidgetState extends State<OverlayWidget>
     super.dispose();
   }
   String _mode = 'bubbles'; // bubbles | claim | bait | done
+  int _lastHealMs = 0;
+
+  // The overlay service can restart under us (Samsung's overnight
+  // device-care restart is the known trigger) and recreate the window
+  // with the pixel and dp sizes crossed — the bubbles come back tiny
+  // and clipped. The overlay's own logical size betrays the crush, so
+  // every build checks it and re-asserts the mode's dp size.
+  void _healOverlaySize() {
+    final logical = MediaQuery.sizeOf(context);
+    final bubbles = _mode == 'bubbles';
+    final bad = bubbles
+        ? (logical.width < 48 || logical.height < 150)
+        : (logical.width < 250 || logical.height < 250);
+    if (!bad) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - _lastHealMs < 2000) return;
+    _lastHealMs = now;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        FlutterOverlayWindow.resizeOverlay(
+            bubbles ? 64 : 300, bubbles ? 196 : 296, true);
+      } catch (_) {}
+    });
+  }
   final _controller = TextEditingController();
   bool _sending = false;
   String _note = '';
@@ -3058,6 +3102,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
 
   @override
   Widget build(BuildContext context) {
+    _healOverlaySize();
     if (_mode == 'bubbles') {
       return Material(
         type: MaterialType.transparency,
