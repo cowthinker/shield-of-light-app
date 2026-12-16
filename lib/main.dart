@@ -27,7 +27,7 @@ const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
 const kLibraryUrl = 'https://shield-of-light.tamshield.workers.dev/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.4';
+const kAppVersion = '0.9.5';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -3296,6 +3296,8 @@ class SupportPage extends StatelessWidget {
           'TRUE, MOSTLY TRUE, MIXED, MOSTLY FALSE, FALSE, or UNVERIFIABLE \u2014 always with a confidence level and the evidence shown. When the evidence is not there, we say UNVERIFIABLE rather than guess.'),
       const _Rule('What other AIs think',
           'After our verdict, other AI systems are asked the same claim blind \u2014 they never see our answer. Their verdicts appear in their own section as opinion, not evidence. When they disagree, we re-examine the evidence before the check is final; a verdict only ever moves on evidence.'),
+      const _Rule('Why the other AIs sometimes disagree',
+          'The panellists answer from memory, in one blind pass \u2014 no sources, no browsing. We check the sources themselves, live. So the two part ways mostly where a claim turns on facts newer than a panellist\'s training \u2014 a product launched last week, a study published days ago: to a model answering from memory, something real it has never heard of can look invented, and its confidence gives no warning. In our first panel checks, every disagreement arrived at 95\u2013100% confidence, and re-examination showed the panellist\'s reason was the stale one each time; on settled facts, the panel agrees with us. That is why their view is published as opinion and used to trigger a second look \u2014 never as a vote. That difference is the Shield\'s edge: asking a chatbot whether something is true gives you the memory-based answer on its own \u2014 the very answer that was wrong at 95\u2013100% confidence in each of those disagreements. The Shield opens the sources first, and only ever shows the AIs\' answer beside a verdict that was checked against them.'),
       const _Rule('Your words stay yours',
           'Claims are recorded and shown exactly as filed \u2014 spelling and grammar included \u2014 and pasted material is quoted verbatim. We never silently correct a claim; where a misspelling changes the meaning, the check says so openly. Our own writing is proofread before anything is published.'),
       const _Rule('Nothing is ever deleted',
