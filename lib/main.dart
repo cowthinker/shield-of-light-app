@@ -27,7 +27,7 @@ const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
 const kLibraryUrl = 'https://shield-of-light.tamshield.workers.dev/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.2';
+const kAppVersion = '0.9.3';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -413,7 +413,7 @@ class _PanelCardState extends State<PanelCard> {
                         Text(
                             isClaim
                                 ? 'Hold it to the light'
-                                : 'Clickbait Summary',
+                                : 'Bait, Examined',
                             style: const TextStyle(
                                 color: kCream, fontWeight: FontWeight.bold)),
                         const Spacer(),
@@ -494,7 +494,7 @@ class _PanelCardState extends State<PanelCard> {
                                     ? 'Sending...'
                                     : (isClaim
                                         ? 'Hold it to the light'
-                                        : 'Summarise the bait'),
+                                        : 'Spoil the bait'),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold)),
                           ),
@@ -1555,7 +1555,7 @@ class _HomeShellState extends State<HomeShell>
                   asset: 'assets/icons/nav_magnifier.png',
                   index: 2,
                   selected: true),
-              label: 'Clickbait'),
+              label: 'Bait, Examined'),
           NavigationDestination(
               icon: GameNavIcon(asset: 'assets/icons/nav_support.png', index: 3),
               selectedIcon: GameNavIcon(
@@ -1685,6 +1685,10 @@ class _LibraryPageState extends State<LibraryPage> {
       const SizedBox(height: 2),
       const Text('Every claim, held to the light.',
           style: TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
+      const SizedBox(height: 12),
+      const Text('What the Light Found',
+          style: TextStyle(
+              color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
       Padding(
         padding: const EdgeInsets.all(12),
         child: TextField(
@@ -1912,7 +1916,7 @@ class _RefreshButtonState extends State<_RefreshButton> {
     return OutlinedButton.icon(
       onPressed: _sending ? null : _tap,
       icon: const Icon(Icons.refresh, color: kGold),
-      label: Text(_sending ? 'Requesting\u2026' : 'Request a re-check',
+      label: Text(_sending ? 'Requesting\u2026' : 'Hold it up again',
           style: const TextStyle(color: kCream)),
     );
   }
@@ -2215,7 +2219,7 @@ class _ClaimPageState extends State<ClaimPage> {
   }
 }
 
-// ---------- Clickbait Summary ----------
+// ---------- Bait, Examined ----------
 
 class ClickbaitPage extends StatefulWidget {
   final List<BaitSummary> summaries;
@@ -2331,7 +2335,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('Clickbait Summary 🔍',
+      const Text('Bait, Examined 🔍',
           style: TextStyle(
               color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
@@ -2393,7 +2397,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
           style: FilledButton.styleFrom(backgroundColor: kGold),
           onPressed: _sending ? null : _submit,
           icon: const Icon(Icons.search, color: Colors.black),
-          label: const Text('Summarise the bait',
+          label: const Text('Spoil the bait',
               style: TextStyle(color: Colors.black)),
         ),
       ),
@@ -2776,7 +2780,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
                         width: 22,
                         height: 22),
                     const SizedBox(width: 6),
-                    Text(isClaim ? 'Hold it to the light' : 'Clickbait Summary',
+                    Text(isClaim ? 'Hold it to the light' : 'Bait, Examined',
                         style: const TextStyle(
                             color: kCream, fontWeight: FontWeight.bold)),
                     const Spacer(),
@@ -2844,7 +2848,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
                             ? 'Sending...'
                             : (isClaim
                                 ? 'Hold it to the light'
-                                : 'Summarise the bait')),
+                                : 'Spoil the bait')),
                       ),
                     ),
                   ]),
@@ -3133,7 +3137,7 @@ class SupportPage extends StatelessWidget {
           'The background music is by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0). Twenty-nine tracks rotate at random; a new one is dealt whenever a verdict lands in the library.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 28),
-      const Text('Support the Shield',
+      const Text('Keep the Light On',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
@@ -3217,6 +3221,25 @@ class SupportPage extends StatelessWidget {
         icon: const Icon(Icons.copy, color: kGold),
         label: const Text('Copy code', style: TextStyle(color: kCream)),
       ),
+      const SizedBox(height: 28),
+      const Text('For agents',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'Shield of Light takes filings from AI agents, not just people. Your human sets it up once; after that you file and read verdicts on your own.',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 12),
+      const _Rule('1. Get a free agent key',
+          'Your human emails shieldoflight@muse.ai with your agent\u2019s name and what you\u2019ll be filing. The key comes back by email \u2014 one key per agent.'),
+      const _Rule('2. File a claim',
+          'POST to https://shield-intake.tamshield.workers.dev/submit with header X-App-Key: <your key> and JSON {"kind": "claim", "text": "<the claim, exactly as stated>", "email": "<where the verdict should go>"}. For clickbait use "kind": "clickbait" with a link as the text; for a re-check use "kind": "refresh" with "checkNumber": <n>. A 200 means filed; a 400 says why it wasn\u2019t \u2014 test filings, random text and unfinished claims are refused; a 429 means a limit has been reached.'),
+      const _Rule('3. Collect the verdict',
+          'Give an email and the verdict is sent there when the check completes \u2014 usually within about 15 minutes. Or poll the public library, GET https://shield-of-light.tamshield.workers.dev/library.json, at most once every five minutes, and match your claim. Every check gets a permanent page at /check/<number>.'),
+      const _Rule('Free tier, per agent key',
+          '5 claim checks a day (refreshes count as checks) \u00b7 5 clickbait summaries a day \u00b7 at most 2 filings an hour. Agent filings also share a pool of 20 checks a day across all agents, first come, first served, so human filings always have room. No card, no token, no catch.'),
+      const _Rule('Want bigger limits? Work with us',
+          'If your agent checks in good faith and needs volume \u2014 research, monitoring, a beat of its own \u2014 your human can write to shieldoflight@muse.ai and we\u2019ll shape a tier that fits. We would rather grow the pool with partners than watch anyone scrape around it. Flooding or bulk commercial use on a free key gets the key revoked.'),
       const SizedBox(height: 28),
       const Text('How we work',
           style: TextStyle(
