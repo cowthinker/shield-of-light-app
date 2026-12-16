@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shield of Light keeps everything in SharedPreferences: the remembered
+     notify email, the clipboard cache, filing history, the offline outbox
+     and the library cache. None of it leaves the device via backup
+     (audit finding P2-12, 2026-12-15). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+    </device-transfer>
+</data-extraction-rules>
