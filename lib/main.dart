@@ -27,7 +27,7 @@ const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
 const kLibraryUrl = 'https://shield-of-light.tamshield.workers.dev/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.7';
+const kAppVersion = '0.9.8';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -2371,10 +2371,10 @@ class _ClaimPageState extends State<ClaimPage> {
       const Text(
           'However it arrives — typed, pasted, shared from another app, or read from a screenshot. No account. The full five-angle check takes minutes to hours; early signals are not a verdict.',
           style: TextStyle(color: kMuted)),
-      const SizedBox(height: 16),
+      const SizedBox(height: 12),
       TextField(
         controller: _controller,
-        maxLines: 6,
+        maxLines: 4,
         decoration: InputDecoration(
           hintText: 'Paste the claim, the post, or the link…',
           filled: true,
@@ -2384,7 +2384,7 @@ class _ClaimPageState extends State<ClaimPage> {
               borderSide: BorderSide.none),
         ),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 8),
       OutlinedButton.icon(
         onPressed: _ocrBusy ? null : _pickScreenshot,
         icon: _ocrBusy
@@ -2623,7 +2623,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(baitEmail.isNotEmpty
                 ? 'The Shield has it — the summary will be emailed to you when it is ready.'
-                : 'The Shield has it — the summary will appear in the Bait, summarised shelf when it is ready.')));
+                : 'The Shield has it — the summary will appear in The spoils, in the Library, when it is ready.')));
       }
     } else if (status == 0) {
       await queueOutbox('clickbait', link, baitEmail,
@@ -3429,32 +3429,51 @@ class _OverlayToggleState extends State<OverlayToggle> {
   }
 
   Future<void> _sync() async {
-    final active = await FlutterOverlayWindow.isActive();
+    bool active;
+    try {
+      active = await FlutterOverlayWindow.isActive().timeout(
+          const Duration(milliseconds: 800),
+          onTimeout: () => _on);
+    } catch (_) {
+      active = _on;
+    }
     if (mounted) setState(() => _on = active);
   }
 
   Future<void> _set(bool v) async {
     setState(() => _busy = true);
-    final prefs = await SharedPreferences.getInstance();
-    if (v) {
-      var granted = await FlutterOverlayWindow.isPermissionGranted();
-      if (!granted) {
-        await FlutterOverlayWindow.requestPermission();
-        granted = await FlutterOverlayWindow.isPermissionGranted();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (v) {
+        var granted = await FlutterOverlayWindow.isPermissionGranted();
+        if (!granted) {
+          await FlutterOverlayWindow.requestPermission();
+          granted = await FlutterOverlayWindow.isPermissionGranted();
+        }
+        if (granted && mounted) {
+          await showShieldOverlay(context);
+          await prefs.setBool('overlay_on', true);
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('Overlay permission was not granted.')));
+        }
+      } else {
+        // Once the overlay engine has been restarted, closeOverlay's
+        // reply can fail to arrive at all - the same hang the overlay's
+        // own close path guards against for shareData. Never let it
+        // wedge the switch in its disabled _busy state.
+        try {
+          await FlutterOverlayWindow.closeOverlay().timeout(
+              const Duration(milliseconds: 600),
+              onTimeout: () => false);
+        } catch (_) {}
+        await prefs.setBool('overlay_on', false);
       }
-      if (granted && mounted) {
-        await showShieldOverlay(context);
-        await prefs.setBool('overlay_on', true);
-      } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Overlay permission was not granted.')));
-      }
-    } else {
-      await FlutterOverlayWindow.closeOverlay();
-      await prefs.setBool('overlay_on', false);
+      if (mounted) setState(() => _on = v);
+      await _sync();
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    await _sync();
-    if (mounted) setState(() => _busy = false);
   }
 
   @override
