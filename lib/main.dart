@@ -26,6 +26,9 @@ const kNodeEmail = 'shieldoflight@muse.ai';
 const kReferralCode = 'OJ5M18';
 const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
 const kLibraryUrl = 'https://shield-of-light.tamshield.workers.dev/library.json';
+// Shown on the Support page. Kept in step with pubspec.yaml's version
+// at every build (both are bumped in the same commit).
+const kAppVersion = '0.9.1';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 Future<bool> postToIntake(String kind, String text, String email) async {
@@ -954,6 +957,12 @@ class _HomeShellState extends State<HomeShell>
       _cacheClipboard();
       _loadRequests(); // pick up anything filed from the app panel
     }
+    if (state == AppLifecycleState.detached) {
+      // The main app is closing, so the hovering icons close with it
+      // (Tam, 2026-12-15). The persisted toggle is deliberately left
+      // on: the icons return the next time the app is opened.
+      FlutterOverlayWindow.closeOverlay();
+    }
   }
 
   /// Android lets an app read the clipboard only while it is in the
@@ -1191,6 +1200,7 @@ class _HomeShellState extends State<HomeShell>
     WidgetsBinding.instance.removeObserver(this);
     _lightTicker?.dispose();
     _shareSub?.cancel();
+    FlutterOverlayWindow.closeOverlay();
     _player.dispose();
     super.dispose();
   }
@@ -1203,8 +1213,8 @@ class _HomeShellState extends State<HomeShell>
         prefill: _sharedText,
         onPrefillConsumed: () => _sharedText = null,
         onFiled: _fileRequest,
+        requests: _requests,
       ),
-      RequestsPage(requests: _requests),
       ClickbaitPage(
         summaries: _summaries,
         prefill: _sharedLink,
@@ -1300,7 +1310,7 @@ class _HomeShellState extends State<HomeShell>
         indicatorColor: Colors.transparent,
         selectedIndex: _tab,
         onDestinationSelected: (i) {
-          if (i == 2) _loadRequests();
+          if (i == 1) _loadRequests();
           setState(() => _tab = i);
         },
         destinations: const [
@@ -1316,34 +1326,26 @@ class _HomeShellState extends State<HomeShell>
                   asset: 'assets/icons/nav_shield.png',
                   index: 1,
                   selected: true),
-              label: 'Hold to light'),
-          NavigationDestination(
-              icon:
-                  GameNavIcon(asset: 'assets/icons/nav_scroll.png', index: 2),
-              selectedIcon: GameNavIcon(
-                  asset: 'assets/icons/nav_scroll.png',
-                  index: 2,
-                  selected: true),
-              label: 'Illuminated'),
+              label: 'Shield me'),
           NavigationDestination(
               icon: GameNavIcon(
-                  asset: 'assets/icons/nav_magnifier.png', index: 3),
+                  asset: 'assets/icons/nav_magnifier.png', index: 2),
               selectedIcon: GameNavIcon(
                   asset: 'assets/icons/nav_magnifier.png',
-                  index: 3,
+                  index: 2,
                   selected: true),
               label: 'Clickbait'),
           NavigationDestination(
-              icon: GameNavIcon(asset: 'assets/icons/nav_support.png', index: 4),
+              icon: GameNavIcon(asset: 'assets/icons/nav_support.png', index: 3),
               selectedIcon: GameNavIcon(
                   asset: 'assets/icons/nav_support.png',
-                  index: 4,
+                  index: 3,
                   selected: true),
               label: 'Support'),
           NavigationDestination(
-              icon: GameNavIcon(asset: 'assets/icons/nav_gear.png', index: 5),
+              icon: GameNavIcon(asset: 'assets/icons/nav_gear.png', index: 4),
               selectedIcon: GameNavIcon(
-                  asset: 'assets/icons/nav_gear.png', index: 5, selected: true),
+                  asset: 'assets/icons/nav_gear.png', index: 4, selected: true),
               label: 'Settings'),
         ],
       ),
@@ -1699,11 +1701,13 @@ class ClaimPage extends StatefulWidget {
   final String? prefill;
   final VoidCallback onPrefillConsumed;
   final Future<void> Function(String) onFiled;
+  final List<FiledRequest> requests;
   const ClaimPage(
       {super.key,
       required this.prefill,
       required this.onPrefillConsumed,
-      required this.onFiled});
+      required this.onFiled,
+      this.requests = const []});
   @override
   State<ClaimPage> createState() => _ClaimPageState();
 }
@@ -1887,73 +1891,33 @@ class _ClaimPageState extends State<ClaimPage> {
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
         ),
       ),
-    ]);
-  }
-}
-
-// ---------- Illuminated ----------
-
-class RequestsPage extends StatefulWidget {
-  final List<FiledRequest> requests;
-  const RequestsPage({super.key, required this.requests});
-  @override
-  State<RequestsPage> createState() => _RequestsPageState();
-}
-
-class _RequestsPageState extends State<RequestsPage> {
-  String _q = '';
-  @override
-  Widget build(BuildContext context) {
-    final shown = widget.requests
-        .where(
-            (r) => _q.isEmpty || r.claim.toLowerCase().contains(_q.toLowerCase()))
-        .toList();
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.all(12),
-        child: TextField(
-          onChanged: (v) => setState(() => _q = v),
-          decoration: InputDecoration(
-            hintText: 'Search the illuminated…',
-            prefixIcon: const Icon(Icons.search, color: kGold),
-            filled: true,
-            fillColor: kPanel,
-            border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none),
-          ),
-        ),
-      ),
-      Expanded(
-        child: shown.isEmpty
-            ? const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text(
-                      'Nothing here yet. What you hold to the light is kept on this device; once illuminated, the verdict arrives by email and joins the public library.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: kMuted)),
-                ),
-              )
-            : ListView.builder(
-                itemCount: shown.length,
-                itemBuilder: (_, i) => Card(
-                  color: kPanel,
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: ListTile(
-                    title:
-                        Text(shown[i].claim, style: const TextStyle(color: kCream)),
-                    subtitle: Text('Held to the light ${shown[i].filedAt} · awaiting its verdict',
-                        style: const TextStyle(color: kMuted)),
-                  ),
-                ),
+      const SizedBox(height: 28),
+      const Text('Illuminated',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      if (widget.requests.isEmpty)
+        const Text(
+            'Nothing here yet. What you hold to the light is kept on this device; once illuminated, the verdict arrives by email and joins the public library.',
+            style: TextStyle(color: kMuted))
+      else ...[
+        const Text('What you have held to the light, kept on this device.',
+            style: TextStyle(color: kMuted)),
+        const SizedBox(height: 8),
+        ...widget.requests.map((r) => Card(
+              color: kPanel,
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              child: ListTile(
+                title: Text(r.claim, style: const TextStyle(color: kCream)),
+                subtitle: Text(
+                    'Held to the light ${r.filedAt} \u00b7 awaiting its verdict',
+                    style: const TextStyle(color: kMuted)),
               ),
-      ),
+            )),
+      ],
     ]);
   }
 }
-
 
 // ---------- Clickbait Summary ----------
 
@@ -2980,6 +2944,12 @@ class SupportPage extends StatelessWidget {
           'Filing needs no account. An email is used only to send your verdict, and only if you ask. There is no token and no payment for verdicts \u2014 the only incentive is getting it right.'),
       const _Rule('Timestamps on everything',
           'Every verdict shows the date and time it was reached, so you can judge for yourself how fresh it is.'),
+      const SizedBox(height: 28),
+      const Center(
+        child: Text('Shield of Light \u00b7 Version $kAppVersion',
+            style: TextStyle(color: kMuted, fontSize: 13)),
+      ),
+      const SizedBox(height: 8),
     ]);
   }
 }
