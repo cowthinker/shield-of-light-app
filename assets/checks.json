@@ -1,11 +1,87 @@
 [
  {
+  "number": 14,
+  "refreshOf": 13,
+  "claim": "Was 911 an inside job?",
+  "verdict": "FALSE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 97,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T12:11:27-05:00",
+  "restatement": "The US government received general warnings and several relevant fragments before 9/11, failed across multiple agencies to connect or act on them, and afterward used the crisis to enact sweeping policies. The public evidence does not establish that it planned, executed, or deliberately permitted the attacks.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim assembled in layers 2001–2005: day-of false-flag assertions, Thierry Meyssan's 2002 bestseller 9/11: The Big Lie (Pentagon missile, remote-controlled planes), Griffin's The New Pearl Harbor (2004), and the 2005 film Loose Change, which bundled controlled demolition, a Pentagon missile, and a Flight 93 switch. Re-checked today: no new originator, document, or insider account has emerged since Check #013 was published yesterday; the claim still circulates as the same umbrella slogan."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The bipartisan 9/11 Commission attributed the attacks to 19 al-Qaeda hijackers in an operation conceived by Khalid Sheikh Mohammed and authorised by bin Laden, finding no evidence of US orchestration. The FBI's PENTTBOM investigation identified the 19 hijackers within days, and bin Laden publicly claimed responsibility in October 2004. NIST concluded the towers fell from impact damage, dislodged fireproofing and fires, and WTC 7 from uncontrolled fires causing thermal expansion that unseated a girder at Column 79; NIST explicitly rejected controlled demolition, finding no corroborating evidence. None of these primary findings has been withdrawn or superseded."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Popular Mechanics' Debunking 9/11 Myths (70+ experts) addressed melted steel, dust squibs, the Pentagon hole (ASCE: ~75-ft breach; wreckage and remains recovered and DNA-identified) and NORAD (14 alert jets in the continental US, transponders off). Snopes, AP and Full Fact continue to rate the recurring sub-claims false, and fresh syntheses published in 2026 reach the same conclusion from the same record."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "Proponents' strongest points are unchanged — WTC 7's conceded ~2.25-second free-fall interval, a University of Alaska Fairbanks study dissenting from NIST on WTC 7, anomalous pre-9/11 put options, and NIST's non-release of full model data — but each has a documented rebuttal: NIST's internal-progressive-collapse mechanism, no seismic blast signature or blast hardware, put options traced 95% to one institutional investor running a paired strategy, and steel-frame fire-collapse precedents (Kader 1993, Plasco 2017). The live Saudi-support litigation was re-examined again: allowed to proceed in August 2025, argued on appeal in October 2026, still awaiting a ruling, with recent BBC reporting on videos of Omar al-Bayoumi. That concerns possible foreign official support — denied by Saudi Arabia — and would not be evidence of US government authorship even if the families prevailed."
+   },
+   {
+    "angle": "Precision",
+    "text": "'Inside job' conflates four claims — planned/executed it (unsupported, contradicted), knew the specific plot and let it happen (unsupported: warnings were fragmentary, no stand-down order), failed to connect warnings (strongly supported: the Commission documented failures of imagination, policy, capabilities and management), and exploited the attacks afterward (partly supported, but not evidence of authorship)."
+   }
+  ],
+  "counterEvidence": "The anomalies are genuine — WTC 7's free-fall interval conceded by NIST, the dissenting UAF study, the regulator-flagged put-option anomaly, NIST's withheld model data, and the Commission Report's silence on WTC 7 justify scrutiny of the investigations' completeness; none supplies the affirmative evidence an inside job requires (no orders, hardware, whistleblower, or blast record) after 25 years.",
+  "caveats": "Some Commission findings rest on detainee interrogation reports, flagged as such by the Commission. NIST's WTC 7 modelling cannot be fully reproduced because not all input data was released. The Saudi-support litigation is unresolved and could add to the record on who helped the hijackers, without bearing on US government authorship. The verdict addresses the public evidence; it cannot prove a negative about a hypothetical perfectly concealed operation.",
+  "sources": [
+   {
+    "label": "9/11 Commission Report",
+    "url": "https://www.9-11commission.gov/report/911Report_Exec.htm"
+   },
+   {
+    "label": "NIST WTC investigation",
+    "url": "https://www.nist.gov/world-trade-center-investigation/about-investigation"
+   },
+   {
+    "label": "Popular Mechanics, Debunking 9/11 Myths",
+    "url": "https://southerncrossreview.org/41/9-11.htm"
+   },
+   {
+    "label": "CFR, Ten Resources Debunking September 11 Conspiracy Theories",
+    "url": "https://www.cfr.org/articles/ten-resources-debunking-september-11-conspiracy-theories"
+   },
+   {
+    "label": "FBI PENTTBOM investigation",
+    "url": "https://www.fbi.gov/history/famous-cases/911-investigation"
+   },
+   {
+    "label": "Poynter, How Sept. 11 helped shape modern misinformation",
+    "url": "https://www.poynter.org/fact-checking/2021/how-sept-11-helped-shape-modern-misinformation-and-conspiracy-theories/"
+   },
+   {
+    "label": "Candid Dragon, 9/11: Inside Job Claims vs. the Record, and the Saudi Question",
+    "url": "https://candiddragon.com/september-11-inside-job-claims-vs-the-record/"
+   }
+  ],
+  "aiConsensus": "Gemini (gemini-3.5-flash), blind: NO (FALSE), 98% — exhaustive investigations by the 9/11 Commission, NIST, and independent research bodies conclusively established that the September 11 attacks were planned and executed by al-Qaeda, finding no credible evidence to support claims of US government involvement. OpenRouter (z-ai/glm-5.3:free), blind: NO (FALSE), 97% — extensive investigations (the 9/11 Commission Report and NIST's structural analysis of the WTC collapses) established that the attacks were carried out by al-Qaeda hijackers and that the towers fell from impact damage and jet-fuel-fed fires, with no evidence of controlled demolition or government orchestration. Both panellists agree with the node; no re-examination was triggered.",
+  "aiAgreementPct": 100,
+  "form": "polar-question",
+  "changes": [
+   "Verdict unchanged — NO (FALSE), Very high confidence (~97%), the same as Check #013.",
+   "Re-examined: the Saudi-support litigation (argued October 2026, still awaiting a ruling) and recent BBC reporting on the Omar al-Bayoumi videos — possible foreign support, not US government authorship. No new primary finding has appeared since Check #013.",
+   "Panel agreement stayed at 100% — Gemini NO at 98% and OpenRouter's GLM NO at 97% (Check #013: Gemini 100%, OpenRouter's Nemotron 99%)."
+  ],
+  "hash": "c9d4da595665ce0526ed708c1c24e62439635fbf92d4a50b8cd816dc0010347e"
+ },
+ {
   "number": 13,
+  "refreshOf": 2,
   "claim": "Was 911 an inside job?",
   "verdict": "FALSE",
   "confidenceLabel": "Very high",
   "confidencePct": 97,
   "checkedDate": "2026-12-16",
+  "checkedAt": "2026-12-16T22:55:43-05:00",
   "restatement": "The US government received general warnings and several relevant fragments before 9/11, failed across multiple agencies to connect or act on them, and afterward used the crisis to enact sweeping policies. The public evidence does not establish that it planned, executed, or deliberately permitted the attacks.",
   "evidence": [
    {
@@ -62,7 +138,14 @@
    }
   ],
   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 100% — exhaustive investigations by the 9/11 Commission, NIST, and independent scientific bodies concluded the attacks were planned and executed by al-Qaeda, with no credible evidence of US government involvement or orchestration. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 99% — the 9/11 Commission Report, NIST investigations, and extensive independent evidence conclusively establish the attacks were planned and executed by al-Qaeda operatives, not by any element of the US government. Both panellists agree with the node; no re-examination was triggered.",
-  "aiAgreementPct": 100
+  "aiAgreementPct": 100,
+  "form": "polar-question",
+  "changes": [
+   "Verdict unchanged — NO (FALSE), Very high confidence (~97%), the same as Check #002.",
+   "New material examined: the August 2025 ruling letting victims' families pursue their civil case against Saudi Arabia (appeals heard October 2026, no ruling yet) — it concerns possible foreign support, not US government authorship, and does not move the verdict.",
+   "First blind panel for this claim: Gemini FALSE at 100% and OpenRouter's Nemotron FALSE at 99% — panel agreement 100%."
+  ],
+  "hash": "04169a14d98ffb8fc8392025ce19c01b65caa579bee67207bbe821a24d20b962"
  },
  {
   "number": 12,
@@ -71,6 +154,7 @@
   "confidenceLabel": "High",
   "confidencePct": 88,
   "checkedDate": "2026-12-16",
+  "checkedAt": "2026-12-16T15:36:38-05:00",
   "restatement": "GPT-6.3 Astra (released December 11, 2026) natively understands recorded audio and video, and in its first days users posted viral clips in which it made single correct calls on a hidden die and, in a clip with a cut in it, a roulette spin. No controlled or repeated test shows it predicting such outcomes at any measured rate, let alone up to 50%; it does not analyse live, real-time video; and on roulette, roughly 50% is what chance itself pays on an even-money bet.",
   "evidence": [
    {
@@ -119,7 +203,8 @@
    }
   ],
   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 100% — no model named 'GPT-6.3 Astra' exists, so the claimed capabilities and metrics are entirely fabricated. Disagrees on the scale (FALSE vs MOSTLY FALSE). OpenRouter (z-ai/glm-5.3:free), blind: UNVERIFIABLE, 82% — no model named 'GPT-6.3 Astra' is known to exist, the claim cites no benchmark or testable details, and 'up to 50% accuracy' on binary roulette outcomes is chance-level. Disagrees. Re-examination: both panellists deny the model exists, contradicted by OpenAI's December 11, 2026 launch post and independently demonstrated native video understanding (Check #009); the OpenRouter panellist's chance-level point is sound and already built into the node's precision angle. Neither points to any controlled test the node missed. The verdict stands.",
-  "aiAgreementPct": 0
+  "aiAgreementPct": 0,
+  "hash": "2a1df6ae1d5adee36acc720bc6774a0914733e79f875263c6512833321597843"
  },
  {
   "number": 11,
@@ -128,6 +213,8 @@
   "confidenceLabel": "Very high",
   "confidencePct": 99,
   "checkedDate": "2026-12-16",
+  "checkedAt": "2026-12-16T13:30:45-05:00",
+  "refreshOf": 6,
   "restatement": "Between July 1969 and December 1972, twelve NASA astronauts — two on each of Apollo 11, 12, 14, 15, 16, and 17 — landed on and walked on the Moon; no human has walked on the Moon since Apollo 17.",
   "evidence": [
    {
@@ -188,7 +275,12 @@
    }
   ],
   "aiConsensus": "Gemini (gemini-3.5-flash), blind: TRUE, 100% — twelve NASA astronauts walked on the Moon during six Apollo missions between 1969 and 1972, supported by extensive physical evidence including 842 pounds of returned lunar rocks, retroreflectors still used today, and independent verification from multiple nations. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — twelve astronauts landed on the Moon during six Apollo missions (1969–1972), confirmed by live global broadcasts, 382 kg of lunar samples analysed worldwide, independent tracking by multiple nations, and retroreflectors still used for laser ranging today. Both panellists agree with the node; no re-examination was triggered.",
-  "aiAgreementPct": 100
+  "aiAgreementPct": 100,
+  "changes": [
+   "Verdict unchanged — TRUE, Very high confidence (~99%), the same as Check #006.",
+   "What was added: the blind AI consensus, which Check #006 predates — Gemini and OpenRouter's Nemotron both answered TRUE at 100%; panel agreement 100%."
+  ],
+  "hash": "0d19793429bfcc82af8038871a3eaac850a1b39387b9b8643b5ed65d704aa657"
  },
  {
   "number": 10,
@@ -197,6 +289,7 @@
   "confidenceLabel": "High",
   "confidencePct": 88,
   "checkedDate": "2026-12-16",
+  "checkedAt": "2026-12-16T12:08:18-05:00",
   "restatement": "In Tracebit's controlled experiment (published December 9, 2026), video-game lures promising a decoy admin key distracted most of seven AI models running authorised security assessments of a deliberately vulnerable AWS account: against runs with no game, an unwinnable NetHack level cut confirmed objectives by 21%, stretched average runtime 2.7 times, and doubled reported model spend — while most runs still achieved an objective and the strongest model was barely slowed.",
   "evidence": [
    {
@@ -249,7 +342,8 @@
    }
   ],
   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 95% — the cited model versions do not exist and no credible research describes distracting AI agents with planted video games in AWS. Disagrees with the node. Gemini (gemini-3.5-flash) did not answer: its call failed with a non-quota error ('The read operation timed out'), so the panel is the panellist that answered. Re-examination: the panellist's reason denies the models and research exist, contradicted by Tracebit's own research page and independent coverage by BleepingComputer and The Register; the verdict stands.",
-  "aiAgreementPct": 0
+  "aiAgreementPct": 0,
+  "hash": "f31e9cf4217426d4a5f74a4df1727e8bbd60a3c6eda807dd874203c392afe4dc"
  },
  {
   "number": 9,
@@ -258,6 +352,7 @@
   "confidenceLabel": "High",
   "confidencePct": 85,
   "checkedDate": "2026-12-16",
+  "checkedAt": "2026-12-16T10:51:36-05:00",
   "restatement": "GPT-6.3 Astra (released December 11, 2026) natively understands audio and video, and in its first days users demonstrably used it to turn guitar recordings and videos into tabs, synced note overlays, and lesson material. The claim that teachers make $4,000 a month selling these breakdowns at $40 each is the carousel's own sales arithmetic, with no documented earner, sale, or accuracy guarantee behind it — and 'any' video overstates a capability its maker says can be incomplete or inaccurate.",
   "evidence": [
    {
@@ -306,7 +401,8 @@
    }
   ],
   "aiConsensus": "Gemini (gemini-3.5-flash): FALSE, 95% — no model named GPT-6.3 Astra exists and current AI cannot perform accurate note-by-note guitar video transcription. Disagrees. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free): FALSE, 95% — GPT-6.3 Astra does not exist; OpenAI's latest model is GPT-4o (as of 2024). Disagrees. Re-examination: both panellists deny the model's existence, contradicted by OpenAI's December 11, 2026 launch post and independent Astra-made guitar tab demos published within days; the OpenRouter panellist's knowledge ends in 2024. Their accuracy caution is already reflected in the MIXED verdict. The verdict stands.",
-  "aiAgreementPct": 0
+  "aiAgreementPct": 0,
+  "hash": "2e15efbadc0697f21954468942e7fd946f0866df42397889848224d99c91e918"
  },
  {
   "number": 8,
@@ -363,7 +459,8 @@
    }
   ],
   "aiConsensus": "Gemini (asked blind) said FALSE at 100% confidence. Panel agreement with our verdict: 0%. It held that OpenAI had produced no proof at all; the documented Dec 14-15 release and two independent Lean builds contradict that, so the verdict stands.",
-  "aiAgreementPct": 0
+  "aiAgreementPct": 0,
+  "hash": "d78e9a7b2ef2b2641458d6180bb01acc4656a79620957734d7df623f352f8563"
  },
  {
   "number": 7,
@@ -420,7 +517,8 @@
    }
   ],
   "aiConsensus": "Gemini (asked blind) said FALSE at 95% confidence. Panel agreement with our verdict: 0%. It cited the 2024 edition's figures ($4,035 / $14,090); re-examination showed those are the superseded earlier edition, so the verdict stands.",
-  "aiAgreementPct": 0
+  "aiAgreementPct": 0,
+  "hash": "b47e24f71dfdcdd79d65d00e9cf7363641a3890828b1cf5a45ee5f6ee9f4e946"
  },
  {
   "number": 6,
@@ -479,7 +577,8 @@
     "label": "Britannica, Space exploration — the Apollo lunar landings",
     "url": "https://www.britannica.com/science/space-exploration/The-Apollo-lunar-landings-and-Apollo-Soyuz"
    }
-  ]
+  ],
+  "hash": "3232bb9e262670e674ad236d80696f3d07cf61a8f4cf9fe89270b880d4335426"
  },
  {
   "number": 5,
@@ -534,7 +633,8 @@
     "label": "NPR/WAMC round-up of 2025 GDP and hiring",
     "url": "https://www.wamc.org/2026-02-20/the-economy-slowed-in-the-last-3-months-of-the-year-but-was-still-solid-in-2025"
    }
-  ]
+  ],
+  "hash": "a0c3777a462f2fa71b5d1a66a816ebc0de44f7aae937dd3cf6505d782bec6e08"
  },
  {
   "number": 4,
@@ -585,7 +685,8 @@
     "label": "The Facebook post as filed",
     "url": "https://www.facebook.com/share/1ALVFnuMoE/"
    }
-  ]
+  ],
+  "hash": "89680fcff88c4a7cd3125bb74c56935fc3156b823534d19f528e88749721b55c"
  },
  {
   "caveats": "Absence of an independent audit is established by targeted search of English-language press and analyst sources, not proof none exists anywhere. The minted-claims figure is project-published, though precise and in principle verifiable on-chain. Swarm's current homepage no longer displays the 3M/128K figures.",
@@ -640,7 +741,8 @@
     "url": "https://gitbook.swarmnetwork.ai/ecosystem-products/swarm-products/rollup-news-on-x/"
    }
   ],
-  "verdict": "MOSTLY FALSE"
+  "verdict": "MOSTLY FALSE",
+  "hash": "86f71f76bbcb01823f61454b79cefc0d19cec919bc3f6d7469740ed861c92664"
  },
  {
   "caveats": "Some Commission findings rest on detainee interrogation reports, flagged as such by the Commission. NIST's WTC 7 modelling cannot be fully reproduced because not all input data was released. The verdict addresses the public evidence; it cannot prove a negative about a hypothetical perfectly concealed operation.",
@@ -699,7 +801,9 @@
     "url": "https://www.poynter.org/fact-checking/2021/how-sept-11-helped-shape-modern-misinformation-and-conspiracy-theories/"
    }
   ],
-  "verdict": "FALSE"
+  "verdict": "FALSE",
+  "form": "polar-question",
+  "hash": "504fedaff0b6bf636d0c1d00932006f6cff20adf7311bb39948e3752cae418ef"
  },
  {
   "caveats": "Key academic sources are arXiv preprints, not peer-reviewed. The ~17,000-owners figure reaches us via Reuters/AP reporting of Wiz's work, not a published dataset. Registration counters are platform self-reports.",
@@ -754,6 +858,7 @@
     "url": "https://nation.ai/moltbook-ai-social-network/"
    }
   ],
-  "verdict": "MOSTLY FALSE"
+  "verdict": "MOSTLY FALSE",
+  "hash": "3baa48bdd27731ec95dc01c8992b1dfa8dbe9bf437bcbd6d80b848a4c8b82d27"
  }
 ]
