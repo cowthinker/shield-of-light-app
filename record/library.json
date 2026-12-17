@@ -1,6 +1,120 @@
 {
  "checks": [
   {
+   "number": 17,
+   "refreshOf": 16,
+   "claim": "general population attention span has lowered because of social media rise",
+   "verdict": "MIXED",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T17:05:35-05:00",
+   "restatement": "People now switch between screens and topics much faster than they did two decades ago, heavier short-form video use is associated with poorer attention scores, and one large four-year study found social media use predicted rising inattention symptoms in children — but no study has shown that the general population's underlying attention capacity has declined, and a population-level causal link to social media is not proven.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The popular version — average human attention span fell from 12 seconds in 2000 to 8 seconds, below a goldfish's 9 — traces to one slide in Microsoft Canada's 2015 advertising report Attention Spans, citing the website Statistic Brain. BBC More or Less traced it in 2017: the two sources Statistic Brain listed (the National Center for Biotechnology Information and the Associated Press) found no record of any such research, Statistic Brain never replied, and no published measurement of a goldfish attention span exists. Re-checked for this refresh: no new originator or primary measurement behind the popular numbers has appeared."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Gloria Mark (UC Irvine) has timed how long people stay on one screen before switching since 2004: about 2.5 minutes in 2004, 75 seconds around 2012, and about 47 seconds (median 40) in recent years, replicated by others. That is a real decline in screen dwell time, but switching shows where attention went, not that a person could not have kept concentrating. Lorenz-Spreen et al. (Nature Communications, 2019) found collective attention per topic shortening across decades and attributes the acceleration to rising content production and consumption, not social media alone. New for this refresh: Nivins et al. (Pediatrics Open Science, 2026) followed 8,324 ABCD-cohort children for four years and found social media use associated with rising inattention symptoms over time, with no reverse association, after genetic and socioeconomic controls."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "A 2025 Psychological Bulletin meta-analysis (Nguyen et al., 71 studies, 98,299 participants) found heavier short-form video use associated with poorer cognition overall (r = −.34), with attention (r = −.38) and inhibitory control (r = −.41) strongest. Fresh 2026 reviews reach the same qualified position: consistent negative associations, in an evidence base still dominated by cross-sectional, self-reported studies. Fournier et al. (2026) found social media notifications disrupt processing for roughly seven seconds at a time — a real but transient cost."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "(a) No validated population-level measure of attention span has been tracked over time; no study has given representative general-population samples the same capacity test across the social-media era. (b) Most of the literature is cross-sectional, so direction is generally unresolved — though the Nivins longitudinal result cuts the other way for children. (c) Collective-attention acceleration appears in domains predating social media (a century of books, 40 years of movie sales). (d) Microsoft Canada's own report argued the opposite: its foreword is headed 'Think digital is killing attention spans? Think again'."
+    },
+    {
+     "angle": "Precision",
+     "text": "Three bundled assertions fare differently: switching behaviour has genuinely sped up since 2004; a population-wide capacity decline is unproven and unmeasured; and 'because of social media' is causation not established for the general population — the one strong directional study is small in effect and limited to children aged about 10–14. The evidence comes from workplace samples, students and children, not representative general-population tracking."
+    }
+   ],
+   "counterEvidence": "Mark's screen-dwell series is a real, replicated two-decade decline across exactly the period of social media's rise; a 71-study meta-analysis links the heaviest social-media-style use to moderately poorer attention and inhibitory control; and the Nivins et al. longitudinal study (8,324 children, four years, genetic and socioeconomic controls) found the effect running from social media use to later inattention, not the reverse — so read as 'how long people actually stay with one thing in everyday digital life', the claim is largely right. The verdict stays MIXED because the claim asserts a population-wide capacity decline with a named cause, and neither is what those studies measured.",
+   "caveats": "'Attention span' has no single scientific definition or unit; this check takes the claim at its plain meaning (a general capacity, in the general population). Most underlying studies are cross-sectional, rely on self-reported use, and skew toward students, adolescents and office workers; the Nivins et al. study relies on child self-reported screen time and parent-rated symptoms, and its effect size is small. Further longitudinal work in adults could shift the balance on causation.",
+   "sources": [
+    {
+     "label": "BBC News — Busting the attention span myth",
+     "url": "https://static1.squarespace.com/static/60eb7f14f46b2d2b9ab95b82/t/642f424ea02fd800d85fe8eb/1680818791567/Busting+the+attention+span+myth+-+BBC+News.pdf"
+    },
+    {
+     "label": "APA, Speaking of Psychology — attention spans",
+     "url": "https://www.apa.org/news/podcasts/speaking-of-psychology/attention-spans"
+    },
+    {
+     "label": "University of California — Can't pay attention? You're not alone",
+     "url": "https://www.universityofcalifornia.edu/news/cant-pay-attention-youre-not-alone"
+    },
+    {
+     "label": "Lorenz-Spreen et al., Nature Communications (2019) — accelerating dynamics of collective attention",
+     "url": "https://doi.org/10.1038/s41467-019-09311-w"
+    },
+    {
+     "label": "Nguyen et al., Psychological Bulletin (2025) — short-form video meta-analysis",
+     "url": "https://psycnet.apa.org/fulltext/2026-89350-001.pdf"
+    },
+    {
+     "label": "Nivins et al., Pediatrics Open Science (2026) — Digital Media, Genetics, and Risk for ADHD Symptoms in Children (PubMed)",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/42852460/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: MOSTLY FALSE, 85% — cognitive research does not support the popular claim that baseline human attention span has fundamentally decreased; rather, modern digital environments and social media have increased task-switching frequency and media multitasking behaviour. OpenRouter (z-ai/glm-5.3:free), blind: MIXED, 65% — there is no validated population-level measure of 'attention span', and research shows only small, mostly correlational associations between social media use and attention outcomes, with reverse causality and confounding unresolved. Panel agreement: 50% of responding panellists (1 of 2). Gemini's disagreement was re-examined: its reason targets the capacity reading, which this check already records as unproven — but MOSTLY FALSE would understate the measured behavioural decline, the consistent 71-study association, and the Nivins et al. longitudinal direction in children. The verdict stands at MIXED; in Check #016 Gemini agreed at MIXED, 85%.",
+   "aiAgreementPct": 50,
+   "changes": [
+    "Verdict unchanged — MIXED, High confidence (~85%), the same as Check #016.",
+    "New material examined: Nivins et al. (Pediatrics Open Science, 2026) — 8,324 children followed four years; social media use predicted rising inattention symptoms, no reverse association, genetic and socioeconomic controls. Strengthens direction for children; small effect, children only, symptom ratings not a capacity measure — does not move the verdict.",
+    "Panel moved from 100% agreement in Check #016 to 50%: Gemini flipped to MOSTLY FALSE at 85% (its challenge was re-examined and the verdict stands), while OpenRouter's GLM agreed at MIXED, 65%."
+   ],
+   "hash": "9771a60624ceabf4cf4b96edb12934c0fa3b82968cbc82232c91e1d087bdc23d"
+  },
+  {
+   "number": 16,
+   "claim": "general population attention span has lowered because of social media rise",
+   "verdict": "MIXED",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T16:08:06-05:00",
+   "restatement": "People now switch between screens and topics much faster than they did two decades ago, and heavier short-form video use is associated with poorer attention scores — but no study has shown that the general population's underlying attention capacity has declined, and the link to social media specifically is correlational, not proven causal.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The popular version — average human attention span fell from 12 seconds in 2000 to 8 seconds, below a goldfish's 9 — traces to one slide in Microsoft Canada's 2015 advertising report Attention Spans, citing the website Statistic Brain. BBC More or Less traced it in 2017: the two sources Statistic Brain listed (the National Center for Biotechnology Information and the Associated Press) found no record of any such research, Statistic Brain never replied, and no published measurement of a goldfish attention span exists — goldfish are a standard model for studying learning and memory."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Gloria Mark (UC Irvine) has timed how long people stay on one screen before switching since 2004: about 2.5 minutes in 2004, 75 seconds around 2012, and about 47 seconds (median 40) in recent years, replicated by others. That is a real decline in screen dwell time, but switching shows where attention went, not that a person could not have kept concentrating. Lorenz-Spreen et al. (Nature Communications, 2019) found collective attention per topic shortening across Twitter, books, movies and searches over decades (top-50 hashtags: 17.5 hours average in 2013, 11.9 in 2016), and their model attributes the acceleration to rising content production and consumption, not social media alone."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "A 2025 Psychological Bulletin meta-analysis (Nguyen et al., 71 studies, 98,299 participants) found heavier short-form video use associated with poorer cognition overall (r = −.34), with attention (r = −.38) and inhibitory control (r = −.41) strongest. The APA's account of Mark's work reports the same switching series. These support an association and faster switching — not a measured decline in the general population's attention capacity, nor proof social media caused one."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "(a) No validated population-level measure of attention span has been tracked over time; attention is task-dependent and no study has given representative general-population samples the same capacity test across the social-media era. (b) The short-form video literature is mostly cross-sectional and self-reported, so direction is unresolved — poorer attention may drive heavier scrolling. (c) Collective-attention acceleration appears in domains predating social media (a century of books, 40 years of movie sales). (d) Microsoft Canada's own report argued the opposite: its foreword is headed 'Think digital is killing attention spans? Think again'."
+    },
+    {
+     "angle": "Precision",
+     "text": "Three bundled assertions fare differently: switching behaviour has genuinely sped up since 2004; a population-wide capacity decline is unproven and unmeasured; and 'because of social media' is causation the correlational evidence does not establish — the best longitudinal model points to content abundance generally. The evidence comes from workplace samples, students and adolescents, not representative general-population tracking."
+    }
+   ],
+   "counterEvidence": "Mark's screen-dwell series is a real, replicated two-decade decline across exactly the period of social media's rise, and a 71-study meta-analysis links the heaviest social-media-style use to moderately poorer attention and inhibitory control — so read as 'how long people actually stay with one thing in everyday digital life', the claim is largely right. The verdict stays MIXED because the claim asserts a population-wide capacity decline with a named cause, and neither is what those studies measured.",
+   "caveats": "'Attention span' has no single scientific definition or unit; this check takes the claim at its plain meaning (a general capacity, in the general population). Most underlying studies are cross-sectional, rely on self-reported use, and skew toward students, adolescents and office workers; associations may be contextual or reversible. New longitudinal work could shift the balance on causation.",
+   "sources": [
+    "https://static1.squarespace.com/static/60eb7f14f46b2d2b9ab95b82/t/642f424ea02fd800d85fe8eb/1680818791567/Busting+the+attention+span+myth+-+BBC+News.pdf",
+    "https://www.apa.org/news/podcasts/speaking-of-psychology/attention-spans",
+    "https://www.universityofcalifornia.edu/news/cant-pay-attention-youre-not-alone",
+    "https://doi.org/10.1038/s41467-019-09311-w",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6465266/",
+    "https://psycnet.apa.org/fulltext/2026-89350-001.pdf"
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: MIXED, 85% — while research shows an increase in rapid task-switching and shorter screen-attention intervals associated with digital media use, there is no strong scientific consensus that the general population's baseline cognitive attention span has fundamentally declined. Panel agreement: 100% of responding panellists (1 of 1).",
+   "aiAgreementPct": 100,
+   "hash": "e623b4516e3277e10513196ed452f8a3734e56608ccec80c3b934450eb791550"
+  },
+  {
    "number": 15,
    "claim": "The moon is made of green cheese and NASA confirmed it yesterday in a press release.",
    "verdict": "FALSE",
