@@ -1,6 +1,65 @@
 {
  "checks": [
   {
+   "number": 18,
+   "claim": "carrots are good for your eyes",
+   "verdict": "MOSTLY TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 90,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T17:34:15-05:00",
+   "restatement": "Carrots help keep your eyes working normally because their beta-carotene becomes vitamin A, which the retina needs to see in dim light — and for someone deficient in vitamin A that can restore lost night vision — but they do not make healthy eyes see better, give superior night vision, or replace glasses.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim as usually told — that carrots sharpen eyesight or let you see in the dark — was popularised in Britain during the Second World War. Britain's Ministry of Information credited RAF night-fighter success, notably John Cunningham, nicknamed “Cat's Eyes”, to eating carrots, while the real advantage was secret airborne interception radar; the Ministry of Food separately promoted carrots, a plentiful unrationed food, as helping people see in the blackout. Historians debate how far the aim was deceiving Germany versus promoting a surplus food at home, but the popular “improves your eyesight” version traces to that wartime campaign, not to a vision study."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Carrots are rich in beta-carotene, which the body converts to vitamin A. Vitamin A supplies retinal, the molecule bound to opsin to form rhodopsin, the light-sensitive pigment in the retina's rod cells that detects dim light. Without enough vitamin A the rods cannot regenerate rhodopsin, and the first clinical sign is night blindness. WHO records that vitamin A deficiency's ocular spectrum (xerophthalmia) runs from night blindness and Bitot spots to corneal damage and blindness, that an estimated 250,000–500,000 vitamin A-deficient children become blind each year, and that deficiency is the world's leading preventable cause of childhood blindness. Correcting a deficiency restores night vision; that is a return to normal, not an improvement beyond it."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Harvard's Nutrition Source calls the carrot story “only a semi-myth”: beta-carotene helps the eyes adjust in dim conditions and adequate vitamin A supports eye health, but vitamin A “can't give you superpowers of night vision or cure your dependence on contact lenses”. The American Academy of Ophthalmology, as summarised in multiple secondary accounts, lists “eating carrots will improve your vision” as a myth: vitamin A-rich foods help maintain good eyesight, but they will not improve vision or keep a person from needing glasses or contact lenses. Cleveland Clinic likewise records that vitamin A is vital for vision, that lack of it hinders pigment production and leads to night blindness, and that carrots are one of several vitamin A food sources."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "The strongest point against a plain TRUE is the popular reading: no evidence shows extra carrots sharpen already-healthy eyes. Once vitamin A needs are met, the body down-regulates beta-carotene conversion, so more carrots do not push vision past normal; the visible effect of very large intakes is carotenaemia, a harmless orange tint to the skin. Carrots also cannot correct refractive errors — short- or long-sightedness is a matter of eye shape, not nutrient intake — and beta-carotene supplements in well-nourished people have not been shown to prevent cataract or macular degeneration. Nothing in the evidence supports the wartime implication of superior night vision in people who are not deficient."
+    },
+    {
+     "angle": "Precision",
+     "text": "“Good for your eyes” is vague, and its truth depends on the reading. True: carrots supply a nutrient the retina genuinely needs, so eating them as part of a varied diet helps maintain normal vision and, where intake is lacking, helps prevent or reverse deficiency-related night blindness. Not true: carrots improve eyesight beyond normal, give night vision, or replace glasses. Precise restatement: “Carrots help keep your eyes working normally because their beta-carotene becomes vitamin A, which the retina needs to see in dim light — and for someone deficient in vitamin A that can restore lost night vision — but they do not make healthy eyes see better.”"
+    }
+   ],
+   "counterEvidence": "A reader could argue for TRUE on the plain wording: “good for” does not say “improves”, carrots are a genuine, well-documented source of a nutrient without which eyes fail, and WHO counts vitamin A deficiency as the world's leading preventable cause of childhood blindness. That is why the verdict is MOSTLY TRUE rather than MIXED. It is not plain TRUE because the claim is almost always heard in its popular, stronger form — that carrots improve eyesight or night vision — and that form is false for anyone who already gets enough vitamin A.",
+   "caveats": "This check addresses carrots as food, not high-dose vitamin A or beta-carotene supplements, which carry their own risks (including, for beta-carotene pills in smokers, increased lung cancer in trials) and are not needed by most people eating a varied diet. Vitamin A deficiency is rare in Canada and other high-income countries but remains a major public-health problem in parts of Africa and South-East Asia, especially for young children and pregnant women. New difficulty seeing in dim light is a reason to see an eye professional, not only to change diet.",
+   "sources": [
+    {
+     "label": "WHO — Vitamin A deficiency",
+     "url": "https://www.who.int/data/nutrition/nlis/info/vitamin-a-deficiency"
+    },
+    {
+     "label": "Harvard T.H. Chan School of Public Health, The Nutrition Source — Vitamin A",
+     "url": "https://nutritionsource.hsph.harvard.edu/vitamin-a"
+    },
+    {
+     "label": "Cleveland Clinic — Vitamin A Deficiency",
+     "url": "https://my.clevelandclinic.org/health/diseases/23107-vitamin-a-deficiency"
+    },
+    {
+     "label": "Science Norway — Where the carrot myth comes from",
+     "url": "https://www.sciencenorway.no/culture-food-and-health-war/where-the-carrot-myth-comes-from/2665915"
+    },
+    {
+     "label": "VCU / LibreTexts, Nutrition: Science and Everyday Application — Vitamins Important for Vision",
+     "url": "https://pressbooks.library.vcu.edu/biol217vcu/chapter/8f-vision-vitamins/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: MOSTLY TRUE, 90% — carrots are rich in beta-carotene, which the body converts into vitamin A, an essential nutrient for maintaining healthy vision and preventing night blindness; however, additional carrots will not correct refractive errors or grant superior vision beyond normal healthy functioning. OpenRouter (z-ai/glm-5.3:free), blind: MOSTLY TRUE, 82% — carrots support eye health via vitamin A and rhodopsin production, but cannot improve vision beyond normal or correct refractive errors, so the exaggerated folk belief rooted in WWII propaganda is false. Panel agreement: 100% of responding panellists (2 of 2). Both panellists agree; no re-examination was triggered.",
+   "aiAgreementPct": 100,
+   "hash": "62362e0d86509058dce0d28e5f24b06e305f8bd9d0ef9c1a76428a5da9fd91fa"
+  },
+  {
    "number": 17,
    "refreshOf": 16,
    "claim": "general population attention span has lowered because of social media rise",
@@ -103,12 +162,30 @@
    "counterEvidence": "Mark's screen-dwell series is a real, replicated two-decade decline across exactly the period of social media's rise, and a 71-study meta-analysis links the heaviest social-media-style use to moderately poorer attention and inhibitory control — so read as 'how long people actually stay with one thing in everyday digital life', the claim is largely right. The verdict stays MIXED because the claim asserts a population-wide capacity decline with a named cause, and neither is what those studies measured.",
    "caveats": "'Attention span' has no single scientific definition or unit; this check takes the claim at its plain meaning (a general capacity, in the general population). Most underlying studies are cross-sectional, rely on self-reported use, and skew toward students, adolescents and office workers; associations may be contextual or reversible. New longitudinal work could shift the balance on causation.",
    "sources": [
-    "https://static1.squarespace.com/static/60eb7f14f46b2d2b9ab95b82/t/642f424ea02fd800d85fe8eb/1680818791567/Busting+the+attention+span+myth+-+BBC+News.pdf",
-    "https://www.apa.org/news/podcasts/speaking-of-psychology/attention-spans",
-    "https://www.universityofcalifornia.edu/news/cant-pay-attention-youre-not-alone",
-    "https://doi.org/10.1038/s41467-019-09311-w",
-    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6465266/",
-    "https://psycnet.apa.org/fulltext/2026-89350-001.pdf"
+    {
+     "label": "BBC News, Simon Maybin — Busting the attention span myth (10 March 2017)",
+     "url": "https://static1.squarespace.com/static/60eb7f14f46b2d2b9ab95b82/t/642f424ea02fd800d85fe8eb/1680818791567/Busting+the+attention+span+myth+-+BBC+News.pdf"
+    },
+    {
+     "label": "American Psychological Association, Speaking of Psychology — Why our attention spans are shrinking, with Gloria Mark, PhD (February 2023)",
+     "url": "https://www.apa.org/news/podcasts/speaking-of-psychology/attention-spans"
+    },
+    {
+     "label": "University of California — Can't pay attention? You're not alone (Gloria Mark's research)",
+     "url": "https://www.universityofcalifornia.edu/news/cant-pay-attention-youre-not-alone"
+    },
+    {
+     "label": "Lorenz-Spreen, Mønsted, Hövel & Lehmann — Accelerating dynamics of collective attention, Nature Communications 10:1759 (2019)",
+     "url": "https://doi.org/10.1038/s41467-019-09311-w"
+    },
+    {
+     "label": "Lorenz-Spreen et al. (full text, PMC)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6465266/"
+    },
+    {
+     "label": "Nguyen et al. — Feeds, Feelings, and Focus: A Systematic Review and Meta-Analysis Examining the Cognitive and Mental Health Correlates of Short-Form Video Use, Psychological Bulletin 151(9), 1125–1146 (2025)",
+     "url": "https://psycnet.apa.org/fulltext/2026-89350-001.pdf"
+    }
    ],
    "aiConsensus": "Gemini (gemini-3.5-flash), blind: MIXED, 85% — while research shows an increase in rapid task-switching and shorter screen-attention intervals associated with digital media use, there is no strong scientific consensus that the general population's baseline cognitive attention span has fundamentally declined. Panel agreement: 100% of responding panellists (1 of 1).",
    "aiAgreementPct": 100,
@@ -148,12 +225,30 @@
    "counterEvidence": "Returned samples come from a limited set of landing sites and the interior model rests partly on Apollo-era seismology and orbital data, so the whole Moon has not been directly sampled. That does not rescue the claim: samples, measured density, and global orbital mineral maps all agree, and a cheese Moon would have about a third of the Moon's actual mass.",
    "caveats": "'Yesterday' is read relative to the filing date, 2026-12-17, i.e. 2026-12-16; NASA's releases around that date were searched and none concerns lunar composition. The verdict addresses the literal claim; as a joke or idiom, the phrase needs no checking.",
    "sources": [
-    "https://science.nasa.gov/image-article/apod-2002-april-1-hubble-resolves-expiration-date-for-green-cheese-moon",
-    "https://www.nasa.gov/general/nasa-updates-exploration-architecture-to-align-with-space-policy/",
-    "https://curator.jsc.nasa.gov/lunar/",
-    "https://en.wikipedia.org/wiki/The_Moon_is_made_of_green_cheese",
-    "https://www.britannica.com/place/Moon/Lunar-rocks-and-soil",
-    "https://en.wikipedia.org/w/index.php?title=Geology_of_the_Moon&oldid=1360939379"
+    {
+     "label": "NASA Science, APOD 2002 April 1 — Hubble Resolves Expiration Date For Green Cheese Moon (April Fools' spoof)",
+     "url": "https://science.nasa.gov/image-article/apod-2002-april-1-hubble-resolves-expiration-date-for-green-cheese-moon"
+    },
+    {
+     "label": "NASA, NASA Updates Exploration Architecture to Align with Space Policy (2026-12-17)",
+     "url": "https://www.nasa.gov/general/nasa-updates-exploration-architecture-to-align-with-space-policy/"
+    },
+    {
+     "label": "NASA Johnson Space Center, Lunar Rocks and Soils from Apollo Missions",
+     "url": "https://curator.jsc.nasa.gov/lunar/"
+    },
+    {
+     "label": "The Moon is made of green cheese (proverb origin, Heywood 1546)",
+     "url": "https://en.wikipedia.org/wiki/The_Moon_is_made_of_green_cheese"
+    },
+    {
+     "label": "Britannica, Moon — Lunar rocks and soil",
+     "url": "https://www.britannica.com/place/Moon/Lunar-rocks-and-soil"
+    },
+    {
+     "label": "Geology of the Moon (composition, density, returned samples)",
+     "url": "https://en.wikipedia.org/w/index.php?title=Geology_of_the_Moon&oldid=1360939379"
+    }
    ],
    "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the Moon is composed of rock and dust, not cheese, and NASA has never issued a press release claiming otherwise; this is a long-debunked myth. Gemini (gemini-3.5-flash) gave no answer — the blind call timed out twice. Panel agreement: 100% of responding panellists (1 of 1).",
    "aiAgreementPct": 100,
