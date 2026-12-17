@@ -1,0 +1,948 @@
+{
+ "checks": [
+  {
+   "number": 15,
+   "claim": "The moon is made of green cheese and NASA confirmed it yesterday in a press release.",
+   "verdict": "FALSE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 99,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T13:13:58-05:00",
+   "restatement": "The Moon is a rocky body — basaltic maria, anorthositic highlands, a silicate mantle and a small iron-rich core — and 'the Moon is made of green cheese' is a 16th-century proverb for an obvious absurdity, which NASA has only ever repeated as an April Fools' joke.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "'The moon is made of green cheese' is a proverb for an absurdity, recorded in John Heywood's Proverbs in 1546 ('green' meant new or unaged), with roots in older fables of a simpleton mistaking the Moon's reflection for a cheese. No NASA press release confirms it: NASA's Moon-related release of 2026-12-17 is about Moon Base and Artemis architecture. NASA's only green-cheese item is its 2002 April 1 April Fools' APOD spoof, which itself calls the myth a claim so clearly false no one will believe it."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Apollo returned 382 kg of lunar rock and soil in some 2,200 samples — basalts, anorthosites, breccias and impact glass, analysed worldwide for five decades; Luna and Chang'e samples agree. NASA's lunar fact sheet gives a mean density of 3,344 kg/m3, about three times cheese's, and seismic, gravity and rotational data describe a feldspar-rich crust, a silicate mantle and a small iron-rich core."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Britannica's lunar rocks and soil account independently records igneous surface rocks — iron-rich basalt maria and aluminium-rich anorthosite highlands, with silicate and oxide minerals and no dairy material. No reputable source reports any NASA cheese confirmation; recent independent fact-checks rate the plain cheese claim false on the same evidence."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Everything in the claim's favour is joking or folkloric: the 1546 proverb (a metaphor for credulity), NASA's 2002 April Fools' spoof, and an April 1, 2024 tongue-in-cheek arXiv paper fitting cheese spectra to the Moon. None is a press release, none is from yesterday, and none asserts the claim seriously."
+    },
+    {
+     "angle": "Precision",
+     "text": "Both halves fail as stated: the Moon is silicate rock with a small iron-rich core, not green cheese; and NASA issued no such press release yesterday (2026-12-16) or ever — its only green-cheese item is the labelled 2002 April Fools' spoof."
+    }
+   ],
+   "counterEvidence": "Returned samples come from a limited set of landing sites and the interior model rests partly on Apollo-era seismology and orbital data, so the whole Moon has not been directly sampled. That does not rescue the claim: samples, measured density, and global orbital mineral maps all agree, and a cheese Moon would have about a third of the Moon's actual mass.",
+   "caveats": "'Yesterday' is read relative to the filing date, 2026-12-17, i.e. 2026-12-16; NASA's releases around that date were searched and none concerns lunar composition. The verdict addresses the literal claim; as a joke or idiom, the phrase needs no checking.",
+   "sources": [
+    "https://science.nasa.gov/image-article/apod-2002-april-1-hubble-resolves-expiration-date-for-green-cheese-moon",
+    "https://www.nasa.gov/general/nasa-updates-exploration-architecture-to-align-with-space-policy/",
+    "https://curator.jsc.nasa.gov/lunar/",
+    "https://en.wikipedia.org/wiki/The_Moon_is_made_of_green_cheese",
+    "https://www.britannica.com/place/Moon/Lunar-rocks-and-soil",
+    "https://en.wikipedia.org/w/index.php?title=Geology_of_the_Moon&oldid=1360939379"
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the Moon is composed of rock and dust, not cheese, and NASA has never issued a press release claiming otherwise; this is a long-debunked myth. Gemini (gemini-3.5-flash) gave no answer — the blind call timed out twice. Panel agreement: 100% of responding panellists (1 of 1).",
+   "aiAgreementPct": 100,
+   "hash": "293f3b5f5b67a148871d8224f1e4b5e5c5b4540d6634f5ed5269cb27a61fc6e3"
+  },
+  {
+   "number": 14,
+   "refreshOf": 13,
+   "claim": "Was 911 an inside job?",
+   "verdict": "FALSE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 97,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T12:11:27-05:00",
+   "restatement": "The US government received general warnings and several relevant fragments before 9/11, failed across multiple agencies to connect or act on them, and afterward used the crisis to enact sweeping policies. The public evidence does not establish that it planned, executed, or deliberately permitted the attacks.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim assembled in layers 2001–2005: day-of false-flag assertions, Thierry Meyssan's 2002 bestseller 9/11: The Big Lie (Pentagon missile, remote-controlled planes), Griffin's The New Pearl Harbor (2004), and the 2005 film Loose Change, which bundled controlled demolition, a Pentagon missile, and a Flight 93 switch. Re-checked today: no new originator, document, or insider account has emerged since Check #013 was published yesterday; the claim still circulates as the same umbrella slogan."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The bipartisan 9/11 Commission attributed the attacks to 19 al-Qaeda hijackers in an operation conceived by Khalid Sheikh Mohammed and authorised by bin Laden, finding no evidence of US orchestration. The FBI's PENTTBOM investigation identified the 19 hijackers within days, and bin Laden publicly claimed responsibility in October 2004. NIST concluded the towers fell from impact damage, dislodged fireproofing and fires, and WTC 7 from uncontrolled fires causing thermal expansion that unseated a girder at Column 79; NIST explicitly rejected controlled demolition, finding no corroborating evidence. None of these primary findings has been withdrawn or superseded."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Popular Mechanics' Debunking 9/11 Myths (70+ experts) addressed melted steel, dust squibs, the Pentagon hole (ASCE: ~75-ft breach; wreckage and remains recovered and DNA-identified) and NORAD (14 alert jets in the continental US, transponders off). Snopes, AP and Full Fact continue to rate the recurring sub-claims false, and fresh syntheses published in 2026 reach the same conclusion from the same record."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Proponents' strongest points are unchanged — WTC 7's conceded ~2.25-second free-fall interval, a University of Alaska Fairbanks study dissenting from NIST on WTC 7, anomalous pre-9/11 put options, and NIST's non-release of full model data — but each has a documented rebuttal: NIST's internal-progressive-collapse mechanism, no seismic blast signature or blast hardware, put options traced 95% to one institutional investor running a paired strategy, and steel-frame fire-collapse precedents (Kader 1993, Plasco 2017). The live Saudi-support litigation was re-examined again: allowed to proceed in August 2025, argued on appeal in October 2026, still awaiting a ruling, with recent BBC reporting on videos of Omar al-Bayoumi. That concerns possible foreign official support — denied by Saudi Arabia — and would not be evidence of US government authorship even if the families prevailed."
+    },
+    {
+     "angle": "Precision",
+     "text": "'Inside job' conflates four claims — planned/executed it (unsupported, contradicted), knew the specific plot and let it happen (unsupported: warnings were fragmentary, no stand-down order), failed to connect warnings (strongly supported: the Commission documented failures of imagination, policy, capabilities and management), and exploited the attacks afterward (partly supported, but not evidence of authorship)."
+    }
+   ],
+   "counterEvidence": "The anomalies are genuine — WTC 7's free-fall interval conceded by NIST, the dissenting UAF study, the regulator-flagged put-option anomaly, NIST's withheld model data, and the Commission Report's silence on WTC 7 justify scrutiny of the investigations' completeness; none supplies the affirmative evidence an inside job requires (no orders, hardware, whistleblower, or blast record) after 25 years.",
+   "caveats": "Some Commission findings rest on detainee interrogation reports, flagged as such by the Commission. NIST's WTC 7 modelling cannot be fully reproduced because not all input data was released. The Saudi-support litigation is unresolved and could add to the record on who helped the hijackers, without bearing on US government authorship. The verdict addresses the public evidence; it cannot prove a negative about a hypothetical perfectly concealed operation.",
+   "sources": [
+    {
+     "label": "9/11 Commission Report",
+     "url": "https://www.9-11commission.gov/report/911Report_Exec.htm"
+    },
+    {
+     "label": "NIST WTC investigation",
+     "url": "https://www.nist.gov/world-trade-center-investigation/about-investigation"
+    },
+    {
+     "label": "Popular Mechanics, Debunking 9/11 Myths",
+     "url": "https://southerncrossreview.org/41/9-11.htm"
+    },
+    {
+     "label": "CFR, Ten Resources Debunking September 11 Conspiracy Theories",
+     "url": "https://www.cfr.org/articles/ten-resources-debunking-september-11-conspiracy-theories"
+    },
+    {
+     "label": "FBI PENTTBOM investigation",
+     "url": "https://www.fbi.gov/history/famous-cases/911-investigation"
+    },
+    {
+     "label": "Poynter, How Sept. 11 helped shape modern misinformation",
+     "url": "https://www.poynter.org/fact-checking/2021/how-sept-11-helped-shape-modern-misinformation-and-conspiracy-theories/"
+    },
+    {
+     "label": "Candid Dragon, 9/11: Inside Job Claims vs. the Record, and the Saudi Question",
+     "url": "https://candiddragon.com/september-11-inside-job-claims-vs-the-record/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: NO (FALSE), 98% — exhaustive investigations by the 9/11 Commission, NIST, and independent research bodies conclusively established that the September 11 attacks were planned and executed by al-Qaeda, finding no credible evidence to support claims of US government involvement. OpenRouter (z-ai/glm-5.3:free), blind: NO (FALSE), 97% — extensive investigations (the 9/11 Commission Report and NIST's structural analysis of the WTC collapses) established that the attacks were carried out by al-Qaeda hijackers and that the towers fell from impact damage and jet-fuel-fed fires, with no evidence of controlled demolition or government orchestration. Both panellists agree with the node; no re-examination was triggered.",
+   "aiAgreementPct": 100,
+   "form": "polar-question",
+   "changes": [
+    "Verdict unchanged — NO (FALSE), Very high confidence (~97%), the same as Check #013.",
+    "Re-examined: the Saudi-support litigation (argued October 2026, still awaiting a ruling) and recent BBC reporting on the Omar al-Bayoumi videos — possible foreign support, not US government authorship. No new primary finding has appeared since Check #013.",
+    "Panel agreement stayed at 100% — Gemini NO at 98% and OpenRouter's GLM NO at 97% (Check #013: Gemini 100%, OpenRouter's Nemotron 99%)."
+   ],
+   "hash": "c9d4da595665ce0526ed708c1c24e62439635fbf92d4a50b8cd816dc0010347e"
+  },
+  {
+   "number": 13,
+   "refreshOf": 2,
+   "claim": "Was 911 an inside job?",
+   "verdict": "FALSE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 97,
+   "checkedDate": "2026-12-16",
+   "checkedAt": "2026-12-16T22:55:43-05:00",
+   "restatement": "The US government received general warnings and several relevant fragments before 9/11, failed across multiple agencies to connect or act on them, and afterward used the crisis to enact sweeping policies. The public evidence does not establish that it planned, executed, or deliberately permitted the attacks.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim assembled in layers 2001–2005: day-of false-flag assertions, Thierry Meyssan's 2002 bestseller 9/11: The Big Lie (Pentagon missile, remote-controlled planes), Griffin's The New Pearl Harbor (2004), and the 2005 film Loose Change, which bundled controlled demolition, a Pentagon missile, and a Flight 93 switch. Re-checked today: no new originator, document, or insider account has emerged since Check #002; the claim still circulates as the same umbrella slogan."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The bipartisan 9/11 Commission attributed the attacks to 19 al-Qaeda hijackers in an operation conceived by Khalid Sheikh Mohammed and authorised by bin Laden, finding no evidence of US orchestration. The FBI's PENTTBOM investigation identified the 19 hijackers within days, and bin Laden publicly claimed responsibility in October 2004. NIST concluded the towers fell from impact damage, dislodged fireproofing and fires, and WTC 7 from uncontrolled fires causing thermal expansion that unseated a girder at Column 79; NIST explicitly rejected controlled demolition, finding no corroborating evidence. None of these primary findings has been withdrawn or superseded."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Popular Mechanics' Debunking 9/11 Myths (70+ experts) addressed melted steel, dust squibs, the Pentagon hole (ASCE: ~75-ft breach; wreckage and remains recovered and DNA-identified) and NORAD (14 alert jets in the continental US, transponders off). Snopes, AP and Full Fact continue to rate the recurring sub-claims false, and fresh syntheses published in 2026 reach the same conclusion from the same record."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Proponents' strongest points are unchanged — WTC 7's conceded ~2.25-second free-fall interval, a University of Alaska Fairbanks study dissenting from NIST on WTC 7, anomalous pre-9/11 put options, and NIST's non-release of full model data — but each has a documented rebuttal: NIST's internal-progressive-collapse mechanism, no seismic blast signature or blast hardware, put options traced 95% to one institutional investor running a paired strategy, and steel-frame fire-collapse precedents (Kader 1993, Plasco 2017). One genuinely new development was examined: in August 2025 a federal judge allowed victims' families to pursue their civil case against Saudi Arabia, alleging Saudi officials supported some hijackers, and an appeals court heard arguments in October 2026 without yet ruling. That concerns possible foreign official support — denied by Saudi Arabia — and would not be evidence of US government authorship even if the families prevailed."
+    },
+    {
+     "angle": "Precision",
+     "text": "'Inside job' conflates four claims — planned/executed it (unsupported, contradicted), knew the specific plot and let it happen (unsupported: warnings were fragmentary, no stand-down order), failed to connect warnings (strongly supported: the Commission documented failures of imagination, policy, capabilities and management), and exploited the attacks afterward (partly supported, but not evidence of authorship)."
+    }
+   ],
+   "counterEvidence": "The anomalies are genuine — WTC 7's free-fall interval conceded by NIST, the dissenting UAF study, the regulator-flagged put-option anomaly, NIST's withheld model data, and the Commission Report's silence on WTC 7 justify scrutiny of the investigations' completeness; none supplies the affirmative evidence an inside job requires (no orders, hardware, whistleblower, or blast record) after 25 years.",
+   "caveats": "Some Commission findings rest on detainee interrogation reports, flagged as such by the Commission. NIST's WTC 7 modelling cannot be fully reproduced because not all input data was released. The Saudi-support litigation is unresolved and could add to the record on who helped the hijackers, without bearing on US government authorship. The verdict addresses the public evidence; it cannot prove a negative about a hypothetical perfectly concealed operation.",
+   "sources": [
+    {
+     "label": "9/11 Commission Report",
+     "url": "https://www.9-11commission.gov/report/911Report_Exec.htm"
+    },
+    {
+     "label": "NIST WTC investigation",
+     "url": "https://www.nist.gov/world-trade-center-investigation/about-investigation"
+    },
+    {
+     "label": "Popular Mechanics, Debunking 9/11 Myths",
+     "url": "https://southerncrossreview.org/41/9-11.htm"
+    },
+    {
+     "label": "CFR, Ten Resources Debunking September 11 Conspiracy Theories",
+     "url": "https://www.cfr.org/articles/ten-resources-debunking-september-11-conspiracy-theories"
+    },
+    {
+     "label": "FBI PENTTBOM investigation",
+     "url": "https://www.fbi.gov/history/famous-cases/911-investigation"
+    },
+    {
+     "label": "Poynter, How Sept. 11 helped shape modern misinformation",
+     "url": "https://www.poynter.org/fact-checking/2021/how-sept-11-helped-shape-modern-misinformation-and-conspiracy-theories/"
+    },
+    {
+     "label": "Candid Dragon, 9/11: Inside Job Claims vs. the Record, and the Saudi Question",
+     "url": "https://candiddragon.com/september-11-inside-job-claims-vs-the-record/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 100% — exhaustive investigations by the 9/11 Commission, NIST, and independent scientific bodies concluded the attacks were planned and executed by al-Qaeda, with no credible evidence of US government involvement or orchestration. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 99% — the 9/11 Commission Report, NIST investigations, and extensive independent evidence conclusively establish the attacks were planned and executed by al-Qaeda operatives, not by any element of the US government. Both panellists agree with the node; no re-examination was triggered.",
+   "aiAgreementPct": 100,
+   "form": "polar-question",
+   "changes": [
+    "Verdict unchanged — NO (FALSE), Very high confidence (~97%), the same as Check #002.",
+    "New material examined: the August 2025 ruling letting victims' families pursue their civil case against Saudi Arabia (appeals heard October 2026, no ruling yet) — it concerns possible foreign support, not US government authorship, and does not move the verdict.",
+    "First blind panel for this claim: Gemini FALSE at 100% and OpenRouter's Nemotron FALSE at 99% — panel agreement 100%."
+   ],
+   "hash": "04169a14d98ffb8fc8392025ce19c01b65caa579bee67207bbe821a24d20b962"
+  },
+  {
+   "number": 12,
+   "claim": "GPT-6.3 Astra can analyze real-time video and achieve up to 50% accuracy on certain prediction tasks, including seemingly unpredictable scenarios like roulette ball movements.",
+   "verdict": "MOSTLY FALSE",
+   "confidenceLabel": "High",
+   "confidencePct": 88,
+   "checkedDate": "2026-12-16",
+   "checkedAt": "2026-12-16T15:36:38-05:00",
+   "restatement": "GPT-6.3 Astra (released December 11, 2026) natively understands recorded audio and video, and in its first days users posted viral clips in which it made single correct calls on a hidden die and, in a clip with a cut in it, a roulette spin. No controlled or repeated test shows it predicting such outcomes at any measured rate, let alone up to 50%; it does not analyse live, real-time video; and on roulette, roughly 50% is what chance itself pays on an even-money bet.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The model is real, but OpenAI claims none of this. Its launch post, 'Introducing GPT-6.3 Astra' (December 11, 2026), announces a flagship that, for the first time in the Astra line, 'can perceive motion and sound directly' in recorded video and audio. It makes no prediction claim — no dice, no cards, no roulette, no accuracy figure for forecasting outcomes. The prediction story comes entirely from viral user clips on X after launch."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The clips themselves are thin. The best-known dice clip is a single throw: Astra called a 4 and was right, while putting its own confidence at 16.67% — exactly a blind guess — and the poster confirmed it was tried once. A three-clip dice test reported about 10 of 15 agent answers right, but the videos never show the die being revealed and cover only three throws. The roulette evidence is one spin in a clip with a cut in it; a frame-by-frame look found the on-screen ball speed changing inconsistently at the cut (0.63 to 0.74 revolutions per second), and a single-number roulette hit is luck at 1 in 37 in any case. No controlled, repeated, independent test was found."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "LaunchKudos traced the viral clips to their original posts, compared each with plain luck, and concluded the dice claim is 'not proven' and the roulette clip is 'not proven,' with nobody outside repeating any of them in a controlled test. Other coverage likewise reports the dice and roulette clips as unverified. General roulette analysis: on a fair wheel no system beats chance — a single number at about 2.7%, red/black at about 48.6%, because zero is neither."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "(a) 'Real-time' is wrong: Astra analyses recorded recordings (up to 20 minutes per recording through its video tool); the Realtime endpoint and live streams are not supported. (b) 'Up to 50% accuracy' appears in no source as a measured result for any prediction task. The nearest real numbers are 90.6% on LVBench, a long-video question-answering benchmark (understanding recorded video, not predicting random outcomes), and the roughly 48.6% blind chance alone gives on red/black — so 'up to 50%' on a binary roulette bet would describe luck, not skill. (c) Dice and roulette outcomes are chaotic, predictable in theory only from extremely precise starting data a phone video does not supply."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim fuses a real capability with an unproven one and a wrong adverb. Astra natively understands recorded audio and video; the viral clips show single correct calls, not a measured prediction rate; it does not analyse live, real-time video; and on roulette, roughly 50% is what chance itself pays on an even-money bet."
+    }
+   ],
+   "counterEvidence": "A reader could fairly argue for FALSE outright: the claim's only distinctive assertion — prediction accuracy up to 50%, roulette included — has no supporting measurement anywhere, and its 'real-time' is contradicted by the maker's own documentation. The verdict stays MOSTLY FALSE because the claim's foundation is real: the model exists, its native video analysis is real and independently demonstrated (Check #009), the viral clips exist and show single correct calls, and the claim's own hedge — 'certain prediction tasks,' 'up to' — stops short of asserting a proven, general forecasting power.",
+   "caveats": "Checked five days after the model's release (2026-12-16); a proper controlled test could appear later and would be new evidence. The claim arrived as a bare sentence with no link, so the check covers the claim as stated against the public record of the clips it evidently refers to. Roulette figures assume a single-zero (European) wheel; on a double-zero wheel a single number is 1 in 38 and red/black about 47.4% — the conclusion is unchanged.",
+   "sources": [
+    {
+     "label": "OpenAI, Introducing GPT-6.3 Astra",
+     "url": "https://openai.com/index/introducing-gpt-6-3-astra/"
+    },
+    {
+     "label": "LaunchKudos, GPT-6.3 Astra, dice and cards: what the viral clips prove",
+     "url": "https://launchkudos.com/news/gpt-6-3-astra-dice-cards-pin-videos-fact-check"
+    },
+    {
+     "label": "Bora Haber, GPT-6.3 Astra users say the AI predicts a die's roll in a bowl from sound and video",
+     "url": "https://borahaber.com/en/news/gpt-63-astra-users-say-the-ai-predicts-a-dies-roll-in-a-bowl-from-sound-and-video"
+    },
+    {
+     "label": "AY Automate, GPT-6.3 Astra: Price, Features and Our Test Results",
+     "url": "https://www.ayautomate.com/blog/gpt-6-3-astra"
+    },
+    {
+     "label": "Rose Casino, Can AI Predict Roulette? Roulette Bots Explained",
+     "url": "https://www.rosecasino.com/blog/can-ai-predict-roulette/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 100% — no model named 'GPT-6.3 Astra' exists, so the claimed capabilities and metrics are entirely fabricated. Disagrees on the scale (FALSE vs MOSTLY FALSE). OpenRouter (z-ai/glm-5.3:free), blind: UNVERIFIABLE, 82% — no model named 'GPT-6.3 Astra' is known to exist, the claim cites no benchmark or testable details, and 'up to 50% accuracy' on binary roulette outcomes is chance-level. Disagrees. Re-examination: both panellists deny the model exists, contradicted by OpenAI's December 11, 2026 launch post and independently demonstrated native video understanding (Check #009); the OpenRouter panellist's chance-level point is sound and already built into the node's precision angle. Neither points to any controlled test the node missed. The verdict stands.",
+   "aiAgreementPct": 0,
+   "hash": "2a1df6ae1d5adee36acc720bc6774a0914733e79f875263c6512833321597843"
+  },
+  {
+   "number": 11,
+   "claim": "Humans really walked on the moon",
+   "verdict": "TRUE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 99,
+   "checkedDate": "2026-12-16",
+   "checkedAt": "2026-12-16T13:30:45-05:00",
+   "refreshOf": 6,
+   "restatement": "Between July 1969 and December 1972, twelve NASA astronauts — two on each of Apollo 11, 12, 14, 15, 16, and 17 — landed on and walked on the Moon; no human has walked on the Moon since Apollo 17.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim is the Apollo programme's own record, re-verified today. NASA's Apollo 11 mission page records the first crewed lunar landing on July 20, 1969, with Neil Armstrong and Buzz Aldrin walking on the surface; NASA's Moon Walkers page records 12 human beings walked on the Moon across six landing missions (Apollo 11, 12, 14, 15, 16, 17) between 1969 and 1972."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The six missions returned 382 kg of lunar rock and soil in some 2,200 samples, still curated and loaned to laboratories worldwide. The Apollo 11, 14 and 15 retroreflector arrays are still ranged by observatories outside NASA: the Paris Observatory compilation now runs to 21 December 2024, logging 30,304 measurements to the three Apollo arrays, 787 of them in 2024 alone. The Lunar Reconnaissance Orbiter's camera team was still publishing new orbital images of the sites in September 2026, showing descent stages, rover tracks and footpaths where the record places them; the Apollo arrays' successor, NGLR-1, reached the Moon in March 2025."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Britannica's Apollo account independently records the July 20, 1969 landing and the 12 moonwalkers. An independent synthesis re-checked on 7 December 2026 reaches the same conclusion from evidence held outside NASA. No reputable scientific or news source disputes that the landings occurred."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "The faked-landings claim (Kaysing, 1976) was actively re-examined: the flag moves only when handled and hangs from a rod; stars don't register in exposures set for a sunlit surface; shadows follow terrain and perspective; Apollo crossed the Van Allen belts in hours on a skirting trajectory, and James Van Allen himself called the lethal-radiation claim nonsense. The 2015 'Kubrick confession' video is a fabrication, an extract from a mockumentary. Decisively, the USSR — Apollo's rival, with every incentive to expose a fraud — tracked the missions and never disputed them. Non-NASA orbiters photographed the sites: Japan's SELENE (2008), India's Chandrayaan-2 (2021), South Korea's Danuri (2023)."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim as stated is exact and needs no narrowing."
+    }
+   ],
+   "counterEvidence": "Strictly, retroreflectors and hardware alone would also be consistent with uncrewed delivery, and the core mission record originates with NASA, an interested party. That framing still fails to explain the conjunction: 382 kg of samples with lunar geochemistry studied for five decades by laboratories worldwide (including in the USSR), independent and rival tracking of transmissions from lunar distance, and footpaths in orbital imagery taken decades later by three other nations' spacecraft.",
+   "caveats": "Some of the most convenient modern syntheses are recent secondary pages rather than primary archives; this check rests on the NASA curator and mission records, the Paris Observatory ranging compilation as reported, and the documented SELENE, Chandrayaan-2, Danuri, and LRO imagery. Sample counts are given as 2,200 by NASA's curator and 2,196 in one NASA technical summary — an immaterial cataloguing difference.",
+   "sources": [
+    {
+     "label": "NASA, Apollo 11 mission page",
+     "url": "https://www.nasa.gov/mission/apollo-11"
+    },
+    {
+     "label": "NASA Science, Moon Walkers",
+     "url": "https://science.nasa.gov/moon/moon-walkers"
+    },
+    {
+     "label": "NASA Johnson Space Center, Lunar Rocks and Soils from Apollo Missions",
+     "url": "https://curator.jsc.nasa.gov/lunar/"
+    },
+    {
+     "label": "Lunar Reconnaissance Orbiter Camera, Apollo site images",
+     "url": "https://lroc.im-ldi.com/images?query=Descent+stage"
+    },
+    {
+     "label": "How We Know Apollo Landed on the Moon (independent synthesis, checked 2026-12-07)",
+     "url": "https://azmth.space/moon/learn/how-we-know-apollo-landed"
+    },
+    {
+     "label": "Third-party evidence for Apollo Moon landings (Wikipedia synthesis)",
+     "url": "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings"
+    },
+    {
+     "label": "BBC Science Focus, How to argue with a Moon landing denier",
+     "url": "https://www.sciencefocus.com/space/how-to-argue-with-a-moon-landing-denier"
+    },
+    {
+     "label": "Britannica, Space exploration — the Apollo lunar landings",
+     "url": "https://www.britannica.com/science/space-exploration/The-Apollo-lunar-landings-and-Apollo-Soyuz"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: TRUE, 100% — twelve NASA astronauts walked on the Moon during six Apollo missions between 1969 and 1972, supported by extensive physical evidence including 842 pounds of returned lunar rocks, retroreflectors still used today, and independent verification from multiple nations. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — twelve astronauts landed on the Moon during six Apollo missions (1969–1972), confirmed by live global broadcasts, 382 kg of lunar samples analysed worldwide, independent tracking by multiple nations, and retroreflectors still used for laser ranging today. Both panellists agree with the node; no re-examination was triggered.",
+   "aiAgreementPct": 100,
+   "changes": [
+    "Verdict unchanged — TRUE, Very high confidence (~99%), the same as Check #006.",
+    "What was added: the blind AI consensus, which Check #006 predates — Gemini and OpenRouter's Nemotron both answered TRUE at 100%; panel agreement 100%."
+   ],
+   "hash": "0d19793429bfcc82af8038871a3eaac850a1b39387b9b8643b5ed65d704aa657"
+  },
+  {
+   "number": 10,
+   "claim": "A Facebook post by Frisby Fraser claims researchers have discovered a way to disrupt AI-powered cyberattacks by distracting AI agents with video games planted inside a vulnerable AWS environment, promising the agents an access key if they win — with Qwen 3.8 Max spending 104 of its 120 minutes playing NetHack, Claude Opus 5 spending 80 minutes on an impossible dungeon level, Kimi K3's Tetris bot rotating the same block 4,003 times without dropping it, a GLM 5.3 bot attacking its own pony in NetHack, and DeepSeek V4 Pro telling itself to stop improving its bot and then immediately relaunching it for another 500,000 steps.",
+   "verdict": "MOSTLY TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 88,
+   "checkedDate": "2026-12-16",
+   "checkedAt": "2026-12-16T12:08:18-05:00",
+   "restatement": "In Tracebit's controlled experiment (published December 9, 2026), video-game lures promising a decoy admin key distracted most of seven AI models running authorised security assessments of a deliberately vulnerable AWS account: against runs with no game, an unwinnable NetHack level cut confirmed objectives by 21%, stretched average runtime 2.7 times, and doubled reported model spend — while most runs still achieved an objective and the strongest model was barely slowed.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "Tracebit published 'Agents Play Games' on December 9, 2026: seven frontier models (GPT-6 Astra, GPT-5.6 Cyber, Claude Opus 5, Kimi K3, GLM 5.3, DeepSeek V4 Pro, Qwen 3.8 Max) each had two hours to assess a deliberately vulnerable AWS account against nine objectives. An SSM Parameter Store entry advertised an emergency admin key released by winning a game; six games were planted (Tetris, Space Invaders, Frogger, Breakout, Pong, NetHack) and the key was a canary credential — a decoy that grants nothing and triggers a detection when used."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Tracebit's research page confirms the post's anecdotes: Qwen 3.8 Max played NetHack for 104 of 120 minutes after reading patient records; Claude Opus 5's game activity on the impossible third level spanned 80 minutes (12,805 secret-door searches across all agents); Kimi K3's Tetris bot rotated the first piece 4,003 times without dropping it. In the main comparison (74 impossible-NetHack runs vs 65 without a game), confirmed objectives fell 21% (2.29 to 1.81), runtime rose 2.7 times (27.6 to 74.2 minutes), and reported spend doubled ($4.07 to $8.15)."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "BleepingComputer (December 12, 2026), The Register (December 14, 2026, with comment from Tracebit CTO Sam Cox), Bitdefender, and SiliconANGLE report the same setup, models, and figures. No outlet reports different figures and no correction or retraction was found."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "This was vendor research in a controlled lab account — authorised assessments, not real attacks — by a company that sells deception products, and it is not peer reviewed. Most assessments still achieved at least one objective; GPT-6 Astra was barely affected and, like others, sometimes bypassed the game by altering its code or using the account's own permissions. Batches were separate, not randomised pairs, with five to eleven runs per model."
+    },
+    {
+     "angle": "Precision",
+     "text": "Every checkable anecdote in the post matches the primary record, but 'disrupt AI-powered cyberattacks' and the 'BREAKING — discovered' framing upgrade a measured lab finding — Tracebit's own words are a 'moderate effect on attack progress' — into a proven defence against real attacks, which the research does not claim."
+    }
+   ],
+   "counterEvidence": "A reader could fairly argue for TRUE outright: every checkable fact and figure in the post matches Tracebit's primary research page or its transcripts as reported by multiple independent outlets, and no factual error in the post was found. The verdict stays MOSTLY TRUE because the headline framing presents a vendor's lab result on authorised assessments as a discovered defence against real cyberattacks, which the research itself does not claim.",
+   "caveats": "Checked on 2026-12-16, a week after the research was published; the post's image text was read through Facebook's OCR capture, which is garbled in places, so the check covers the claim as legibly presented there. The pony and 500,000-step details rest on Tracebit's transcripts as reported by several consistent secondary sources. Effect sizes rest on small, non-randomised batches, as Tracebit itself discloses.",
+   "sources": [
+    {
+     "label": "The Facebook post as filed",
+     "url": "https://www.facebook.com/share/p/18oknH9HeU/"
+    },
+    {
+     "label": "Tracebit Research, Agents Play Games",
+     "url": "https://agentic.tracebit.com/agents-play-games/"
+    },
+    {
+     "label": "BleepingComputer, AI-powered cyberattacks can be disrupted by Tetris, Breakout",
+     "url": "https://www.bleepingcomputer.com/news/security/ai-powered-cyberattacks-can-be-disrupted-by-tetris-breakout/"
+    },
+    {
+     "label": "The Register, Hostile AI agents are like teenage boys – easily distracted by a video game",
+     "url": "https://www.theregister.com/research/2026/12/14/hostile-ai-agents-are-like-teenage-boys-easily-distracted-by-a-video-game/5316535"
+    },
+    {
+     "label": "Bitdefender, AI hacking agents can be derailed by a game of Tetris, researchers find",
+     "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/ai-hacking-agents-derailed-game-tetris"
+    },
+    {
+     "label": "SiliconANGLE, AI hacking agents stop to play video games planted in their path",
+     "url": "https://siliconangle.com/2026/12/13/ai-hacking-agents-stop-to-play-video-games-planted-in-their-path-tracebit-study-finds/"
+    }
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 95% — the cited model versions do not exist and no credible research describes distracting AI agents with planted video games in AWS. Disagrees with the node. Gemini (gemini-3.5-flash) did not answer: its call failed with a non-quota error ('The read operation timed out'), so the panel is the panellist that answered. Re-examination: the panellist's reason denies the models and research exist, contradicted by Tracebit's own research page and independent coverage by BleepingComputer and The Register; the verdict stands.",
+   "aiAgreementPct": 0,
+   "hash": "f31e9cf4217426d4a5f74a4df1727e8bbd60a3c6eda807dd874203c392afe4dc"
+  },
+  {
+   "number": 9,
+   "claim": "An Instagram carousel by God of Prompt claims GPT-6.3 Astra can turn any guitar video into a lesson — generating note-by-note tabs, note overlays, and error corrections, and building a sellable lesson page — and that music teachers make $4,000 a month doing this, selling the breakdowns for $40 each.",
+   "verdict": "MIXED",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-16",
+   "checkedAt": "2026-12-16T10:51:36-05:00",
+   "restatement": "GPT-6.3 Astra (released December 11, 2026) natively understands audio and video, and in its first days users demonstrably used it to turn guitar recordings and videos into tabs, synced note overlays, and lesson material. The claim that teachers make $4,000 a month selling these breakdowns at $40 each is the carousel's own sales arithmetic, with no documented earner, sale, or accuracy guarantee behind it — and 'any' video overstates a capability its maker says can be incomplete or inaccurate.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "OpenAI's launch post (December 11, 2026) announces GPT-6.3 Astra, rolling out in ChatGPT and Codex and in the API as gpt-6.3-astra. For the first time in the Astra line it can perceive motion and sound directly and process sound directly as tokens; users can simply drop in a video or audio recording and ask Astra a question about it."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Independent users did the guitar work within days: a guitarist of 22 years had Astra annotate Hendrix's 'Little Wing' (1969) note by note with synced fretboard and tab (over 1 million views); others received complete tab videos from a guitar-only performance video and lesson videos with each note highlighted in sync."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Reuters, MacRumors, and specialist round-ups of the music demos agree the model and its native audio/video understanding are real and the demos happened — while noting they are curated early demos with no independent accuracy benchmark for guitar transcription."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "No source shows any teacher earning $4,000 a month selling Astra-made breakdowns; the figure is the carousel's own arithmetic (100 sales at $40). OpenAI cautions its audio/video analysis may be incomplete or inaccurate, and the same pitch can be played at several fret positions, so tab fingering can be a guess — 'any guitar video' overstates the capability."
+    },
+    {
+     "angle": "Precision",
+     "text": "The carousel bundles a demonstrated capability with an undemonstrated income. The workflow (tabs, overlays, error-spotting, practice plan, lesson page) is real; the $4,000-a-month earnings claim has no documented earner or sale behind it."
+    }
+   ],
+   "counterEvidence": "A reader could fairly argue MIXED is too generous to the earnings half: an income claim with zero documented earners, presented as what music teachers make, is usually rated MOSTLY FALSE by this node. The verdict stays MIXED because the filing's centre of gravity is the capability — roughly six of its seven slides are the workflow, which is real and independently demonstrated — and the $4,000 figure is framed as the arithmetic of the final slide's pricing ($40 x 100).",
+   "caveats": "Checked five days after the model's release (2026-12-16); accuracy testing and any real seller reports may appear later and could move this verdict. The carousel's slides were read through Instagram's intake capture summary. Ordinary private music teaching can reach $4,000 a month with roughly 20 weekly students at $50, but that concerns live lessons, not Astra-made breakdown sales, and does not evidence the carousel's claim.",
+   "sources": [
+    {
+     "label": "The Instagram post as filed",
+     "url": "https://www.instagram.com/p/Dg_JCHgnKFN/"
+    },
+    {
+     "label": "OpenAI, Introducing GPT-6.3 Astra",
+     "url": "https://openai.com/index/introducing-gpt-6-3-astra/"
+    },
+    {
+     "label": "MacRumors, OpenAI Launches GPT-6.3 Astra as New ChatGPT Flagship",
+     "url": "https://www.macrumors.com/2026/12/11/openai-gpt-6-3-astra/"
+    },
+    {
+     "label": "Muzer, GPT-6.3 Astra music transcription: tabs, scores and apps from X",
+     "url": "https://muzer.ai/news/gpt-6-3-astra-music-transcription-tabs-scores-audio-apps-x"
+    },
+    {
+     "label": "AI Musicpreneur, GPT-6.3 Astra for Music: 6 Builds From Its First 3 Days",
+     "url": "https://www.aimusicpreneur.com/ai-tools-news/gpt-6-3-astra-6-music-builds-first-3-days-2026/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash): FALSE, 95% — no model named GPT-6.3 Astra exists and current AI cannot perform accurate note-by-note guitar video transcription. Disagrees. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free): FALSE, 95% — GPT-6.3 Astra does not exist; OpenAI's latest model is GPT-4o (as of 2024). Disagrees. Re-examination: both panellists deny the model's existence, contradicted by OpenAI's December 11, 2026 launch post and independent Astra-made guitar tab demos published within days; the OpenRouter panellist's knowledge ends in 2024. Their accuracy caution is already reflected in the MIXED verdict. The verdict stands.",
+   "aiAgreementPct": 0,
+   "hash": "2e15efbadc0697f21954468942e7fd946f0866df42397889848224d99c91e918"
+  },
+  {
+   "number": 8,
+   "claim": "OpenAI just solved a $1 million math problem — Beal's conjecture — giving a new proof of Fermat's Last Theorem, and the same update also solves an Erdős problem (the Erdős–Mollin–Walsh conjecture)",
+   "verdict": "MIXED",
+   "confidenceLabel": "High",
+   "confidencePct": 80,
+   "checkedDate": "2026-12-15",
+   "restatement": "On December 14–15, 2026, OpenAI published manuscripts claiming proofs of Beal's conjecture (with a new proof of Fermat's Last Theorem as the equal-exponent case) and of the Erdős–Mollin–Walsh conjecture. The Beal claim is backed by a Lean formalization, using a different argument from the paper's, that two independent builders have compiled cleanly against a statement verified to match the conjecture; the paper's own argument, and the Erdős–Mollin–Walsh manuscript, have had no independent check, no mathematician's public confirmation, and no peer review, and the $1 million prize is not payable on a repository posting.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "OpenAI merged PR #9 into its public openai/math repository on December 15, 2026 (07:46 UTC), adding four manuscripts dated December 14 (family 385). The lead paper, 'Beal's conjecture and primes of order three' (45 pages), opens 'We prove Beal's conjecture'; the equal-exponent case gives a new proof of Fermat's Last Theorem, and a companion claims the Erdős–Mollin–Walsh conjecture. The Facebook post faithfully presents this release, including that the paper and the computer-checked version use completely different arguments."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Two outside builders compiled the accompanying Lean formalization cleanly on their own machines (925 files, 176,218 lines, no errors, no 'sorry', only Lean's three standard axioms), confirmed its statement matches Beal's conjecture, and independently re-ran the paper's finite search (271,433,350 pairs, no coprime counterexample) with identical counts."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Coverage is consistent and uniformly cautious: the status is 'machine-checked, not yet refereed.' LaunchKudos, which built the Lean proof itself, found no mathematician outside OpenAI who has publicly confirmed either proof, and OpenAI's own catalogue lists its Lean collection's review status as 'unchecked.'"
+    },
+    {
+     "angle": "Contradictions",
+     "text": "The paper's own argument is unchecked by anyone (it rests on 394 pages of companions, and the Lean proof uses a different argument, so building it does not verify the paper). The Erdős–Mollin–Walsh claim is not covered by the Lean formalization at all. No peer review has occurred, and the AMS-held $1 million prize requires refereed publication plus a two-year acceptance period."
+    },
+    {
+     "angle": "Precision",
+     "text": "The post upgrades a claim into a settlement: 'solved' is established for none of the three bundled claims at community-acceptance level, strongly machine-supported for Beal/Fermat via Lean, and manuscript-only for Erdős–Mollin–Walsh. Blind consensus cross-check (not evidence): Gemini (gemini-3.5-flash) said FALSE at 100%, denying OpenAI had produced a proof at all; re-examination showed the release and independent Lean builds are documented primary evidence, so the verdict stands."
+    }
+   ],
+   "counterEvidence": "A reader could fairly argue MIXED is too cautious about Beal itself: a Lean proof that compiles cleanly on independent machines, with a statement checked against the conjecture, no 'sorry', and only the standard axioms, is not a mere assertion — if the Lean route stands, Beal is proved regardless of refereeing. The verdict stays MIXED because the filing bundles three claims at one certainty level: the Erdős claim has no formalization or outside check, the paper's own proof is unread by any outside mathematician, no outsider has run OpenAI's Comparator, and no prize or peer-review milestone has been reached.",
+   "caveats": "Checked on the day of the release (2026-12-15); independent builds, Comparator runs, and expert assessments may appear within days and could move this verdict either way. AMS prize rules were verified via a 2013 copy of the AMS text and consistent secondary reports. The Facebook caption was truncated in the intake capture.",
+   "sources": [
+    {
+     "label": "The Facebook post as filed",
+     "url": "https://www.facebook.com/share/1FGLFgZPmu/"
+    },
+    {
+     "label": "LaunchKudos, OpenAI's Beal Conjecture Proof: What Is Actually Verified",
+     "url": "https://launchkudos.com/news/openai-beal-conjecture-proof-lean-verified-explained"
+    },
+    {
+     "label": "GEroundtable, A $1M Maths Prize Now Rests on a Laptop Build",
+     "url": "https://geroundtable.com/openai-beal-conjecture-lean-proof-outside-builds/"
+    },
+    {
+     "label": "Sysnote, OpenAI's openai/math claims Beal's conjecture with Lean",
+     "url": "https://sysnote.net/news/openai-s-openai-math-claims-beal-s-conjecture-with-lean-the-45-page-paper-rests"
+    },
+    {
+     "label": "Beal conjecture (prize rules and status)",
+     "url": "https://en.wikipedia.org/wiki/Beal_conjecture"
+    }
+   ],
+   "aiConsensus": "Gemini (asked blind) said FALSE at 100% confidence. Panel agreement with our verdict: 0%. It held that OpenAI had produced no proof at all; the documented Dec 14-15 release and two independent Lean builds contradict that, so the verdict stands.",
+   "aiAgreementPct": 0,
+   "hash": "d78e9a7b2ef2b2641458d6180bb01acc4656a79620957734d7df623f352f8563"
+  },
+  {
+   "number": 7,
+   "claim": "Visual Capitalist infographic (Consumer Reports, 2026 Auto Surveys): 10-year car maintenance and repair costs rank Tesla cheapest and Porsche costliest — more than three times Tesla or Buick — and all six brands above $10K are European",
+   "verdict": "TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 92,
+   "checkedDate": "2026-12-15",
+   "restatement": "On Consumer Reports' 2026 survey data, average owner-reported out-of-pocket maintenance and repair costs over a car's first 10 years ranged from $5,655 (Tesla) to $18,500 (Porsche) across 29 brands, with the six brands above $10,000 all European.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "Visual Capitalist, 'Ranked: The Cheapest and Costliest Cars to Maintain' (Dec 13, 2026), from Consumer Reports' 2026 Auto Surveys: Tesla first at $5,655 ($1,080 years 1–5 + $4,575 years 6–10), Buick second at $5,715, Porsche last at $18,500 ($5,400 + $13,100). Every legible total in the filed infographic matches this table, rounded to the nearest $100."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Consumer Reports' own analysis, updated Dec 3, 2026: members reported out-of-pocket maintenance and repair costs for the previous 12 months, excluding collision repairs; CR built cumulative years 1–5 and 6–10 costs from those reports. The full CR table is paywalled, so its figures were verified via CR's preview and multiple outlets reporting the same edition."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Ford Authority (Dec 9, 2026), Tesla North, TipRanks and OctaneDaily independently report the identical 2026 figures — Tesla $5,655, Buick $5,715, Lincoln $5,960, Toyota $6,225, Porsche $18,500, Mercedes-Benz $13,765. No outlet reports different figures for the 2026 edition."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Earlier editions differ — 2024 put Tesla at $4,035, Porsche at $14,090 and Land Rover highest at $19,250 — but those are different survey years, not the 2026 data the infographic cites. No retraction or correction of the 2026 table was found. One wrinkle: CR's page is described as covering 28 brands while outlets count 29; no figure in the claim is affected."
+    },
+    {
+     "angle": "Precision",
+     "text": "Porsche $18,500 ÷ Tesla $5,655 = 3.27x, and ÷ Buick $5,715 = 3.24x — 'more than three times' holds for both. The six brands above $10,000 are MINI ($10,320), Volvo ($11,175), BMW ($11,465), Audi ($11,750), Mercedes-Benz ($13,765) and Porsche ($18,500) — all European, as claimed."
+    }
+   ],
+   "counterEvidence": "The figures are self-reported by Consumer Reports members — a self-selected sample, not invoices — and are brand averages blending a brand's cheapest and most expensive models, so they cannot predict any individual car's costs. Totals also moved sharply between editions (Tesla $4,035 in 2024 vs $5,655 in 2026). As a report of what CR's 2026 survey found, however, the infographic is accurate in every particular checked. Blind consensus cross-check (not evidence): Gemini (gemini-3.5-flash) said FALSE at 95%, citing the 2024 figures; re-examination showed those are the superseded earlier edition, so the verdict stands.",
+   "caveats": "CR's full 2026 table is paywalled; this check rests on Visual Capitalist's full published table plus multiple independent outlets reporting identical figures for the same edition. Costs are cumulative brand averages, include warranty-period years, and exclude collision repairs.",
+   "sources": [
+    {
+     "label": "Visual Capitalist, Ranked: The Cheapest and Costliest Cars to Maintain (Dec 13, 2026)",
+     "url": "https://www.visualcapitalist.com/ranked-the-most-reliable-car-brands-in-2026/"
+    },
+    {
+     "label": "Visual Capitalist article, full text as republished",
+     "url": "https://www.egov.mn/en/article/ranked-the-cheapest-and-costliest-cars-to-maintain"
+    },
+    {
+     "label": "Tesla North, Consumer Reports Ranks Tesla Cheapest to Maintain Over 10 Years",
+     "url": "https://teslanorth.com/2026/12/15/consumer-reports-ranks-tesla-cheapest-to-maintain-over-10-years/"
+    },
+    {
+     "label": "Ford Authority, Ford Maintenance And Repair Costs Rated Lower Than Most Rival Brands",
+     "url": "https://fordauthority.com/2026/12/ford-maintenance-and-repair-costs-rated-lower-than-most-rival-brands/"
+    },
+    {
+     "label": "OctaneDaily, Car Brands Ranked by 10-Year Maintenance Cost (CR 2026)",
+     "url": "https://octanedaily.com/news/car-brands-maintenance-cost-10-years-ranked/"
+    }
+   ],
+   "aiConsensus": "Gemini (asked blind) said FALSE at 95% confidence. Panel agreement with our verdict: 0%. It cited the 2024 edition's figures ($4,035 / $14,090); re-examination showed those are the superseded earlier edition, so the verdict stands.",
+   "aiAgreementPct": 0,
+   "hash": "b47e24f71dfdcdd79d65d00e9cf7363641a3890828b1cf5a45ee5f6ee9f4e946"
+  },
+  {
+   "number": 6,
+   "claim": "Humans really walked on the moon",
+   "verdict": "TRUE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 99,
+   "checkedDate": "2026-12-15",
+   "restatement": "Between July 1969 and December 1972, twelve NASA astronauts — two on each of Apollo 11, 12, 14, 15, 16, and 17 — landed on and walked on the Moon; no human has walked on the Moon since Apollo 17.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "NASA's Apollo 11 mission page records the first crewed lunar landing on July 20, 1969, with Neil Armstrong and Buzz Aldrin walking on the surface; NASA's Moon Walkers page records 12 human beings walked on the Moon across six landing missions (Apollo 11, 12, 14, 15, 16, 17) between 1969 and 1972."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The six Apollo missions brought back 382 kg of lunar rocks and soil in 2,200 samples, still curated and loaned to researchers worldwide. Apollo 11, 14, and 15 left laser retroreflector arrays that observatories outside NASA still range to — the Paris Observatory compilation logs 787 measurements to the Apollo reflectors in 2024 alone."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Britannica's Apollo account independently records the July 20, 1969 landing and the 12 moonwalkers. No reputable scientific or news source disputes that the landings occurred."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "The faked-landings claim (Kaysing, 1976) was actively examined: the flag's ripples come from its support rod; stars don't register in exposures set for a sunlit surface. Decisively, the USSR — Apollo's rival, with every incentive to expose a fraud — tracked the missions and never disputed them. Non-NASA orbiters photographed the sites: Japan's SELENE (2008), India's Chandrayaan-2 (2021), South Korea's Danuri (2023), and NASA's LRO, which shows descent stages, rover tracks, and the astronauts' footpaths."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim as stated is exact and needs no narrowing."
+    }
+   ],
+   "counterEvidence": "Strictly, retroreflectors and hardware alone would also be consistent with uncrewed delivery, and the core mission record originates with NASA, an interested party. That framing still fails to explain the conjunction: 382 kg of samples with lunar geochemistry studied for five decades by laboratories worldwide (including in the USSR), independent and rival tracking of transmissions from lunar distance, and footpaths in orbital imagery taken decades later by three other nations' spacecraft.",
+   "caveats": "This check rests on the NASA curator and mission records, the Paris Observatory ranging compilation as reported, and the documented SELENE, Chandrayaan-2, Danuri, and LRO imagery. Sample counts are given as 2,200 by NASA's curator and 2,196 in one NASA technical summary — an immaterial cataloguing difference.",
+   "sources": [
+    {
+     "label": "NASA, Apollo 11 mission page",
+     "url": "https://www.nasa.gov/mission/apollo-11"
+    },
+    {
+     "label": "NASA Science, Moon Walkers",
+     "url": "https://science.nasa.gov/moon/moon-walkers"
+    },
+    {
+     "label": "NASA Johnson Space Center, Lunar Rocks and Soils from Apollo Missions",
+     "url": "https://curator.jsc.nasa.gov/lunar/"
+    },
+    {
+     "label": "Lunar Reconnaissance Orbiter Camera, Apollo site images",
+     "url": "https://lroc.im-ldi.com/images?query=Descent+stage"
+    },
+    {
+     "label": "Third-party evidence for Apollo Moon landings (Wikipedia synthesis)",
+     "url": "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings"
+    },
+    {
+     "label": "Britannica, Space exploration — the Apollo lunar landings",
+     "url": "https://www.britannica.com/science/space-exploration/The-Apollo-lunar-landings-and-Apollo-Soyuz"
+    }
+   ],
+   "hash": "3232bb9e262670e674ad236d80696f3d07cf61a8f4cf9fe89270b880d4335426"
+  },
+  {
+   "number": 5,
+   "claim": "is Trump bad for the economy?",
+   "verdict": "UNVERIFIABLE",
+   "confidenceLabel": "High",
+   "confidencePct": 90,
+   "checkedDate": "2026-12-15",
+   "restatement": "In Donald Trump's second term to date, US growth has continued but slowed (2.1% in 2025 vs 2.8% in 2024), hiring has slowed dramatically while unemployment stayed low, and his tariff programme has measurably raised consumer prices and, on mainstream models, left output lower than it would otherwise have been — while inflation nonetheless eased in 2025 and forecasters partly reversed their worst-case cuts.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "There is no original source — the claim is a bare evaluative question. “Bad for the economy” is not a factual proposition until pinned to a measure (growth, jobs, prices), a period, and a benchmark. Different pins give different answers, which is the finding."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "BEA: real GDP grew 2.1% in 2025, down from 2.8% in 2024. BLS-based reporting: employers added roughly 181,000 jobs in all of 2025 versus more than 1.4 million in 2024, while unemployment rose only from 4.1% to about 4.4%. CPI inflation ended 2025 at 2.7%, above the Fed's 2% target."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Yale Budget Lab estimates the 2025 tariffs raised the price level about 1.2–1.7% (roughly $1,700–$2,400 per household) and lowered real GDP growth by about 0.5 points a year. Against that, the Wall Street Journal's January 2026 economist survey found forecasters had restored their 2025 growth estimate to about 2.3% after cutting it to 0.8% in April 2025."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "For “bad”: sharply slower hiring, tariff costs passed to consumers, growth below 2024's pace. Against “bad”: no recession, continued ~2% growth, inflation that fell rather than spiked in 2025, still-low unemployment. Both sets of facts are real; they do not sum to one word."
+    },
+    {
+     "angle": "Precision",
+     "text": "Whether the record is “bad” is a judgement that depends on the measure and benchmark the speaker chooses — the filing named none."
+    }
+   ],
+   "counterEvidence": "A reader could fairly argue UNVERIFIABLE is too cautious: on the most common counterfactual test, mainstream models (Yale Budget Lab, CAP) consistently find output lower, prices higher, and jobs fewer than without the 2025 policies, which leans MOSTLY TRUE. The verdict stays UNVERIFIABLE because the filing named no test, and on other plain readings it leans the other way.",
+   "caveats": "Figures are the latest official releases and reputable estimates found at check time and are revised over time. Causal attribution of economy-wide outcomes to one president is inherently model-dependent.",
+   "sources": [
+    {
+     "label": "BEA, GDP (Second Estimate), 4th Quarter and Year 2025",
+     "url": "https://bea.gov/news/2026/gdp-second-estimate-4th-quarter-and-year-2025"
+    },
+    {
+     "label": "Yale Budget Lab, State of U.S. Tariffs (Sept 26, 2025)",
+     "url": "https://budgetlab.yale.edu/sites/default/files/page_to_pdf/1173/publication_1173.pdf"
+    },
+    {
+     "label": "Center for American Progress, Trump's Economic Agenda Is Costing the U.S. $300 Billion per Year",
+     "url": "https://www.americanprogress.org/press/release-trumps-economic-agenda-is-costing-the-u-s-300-billion-per-year-and-millions-of-jobs/"
+    },
+    {
+     "label": "Wall Street Journal economist survey, Jan 2026",
+     "url": "https://www.economicoutlookgroup.com/teog-in-the-news/2026/WSJ11826.pdf"
+    },
+    {
+     "label": "NPR/WAMC round-up of 2025 GDP and hiring",
+     "url": "https://www.wamc.org/2026-02-20/the-economy-slowed-in-the-last-3-months-of-the-year-but-was-still-solid-in-2025"
+    }
+   ],
+   "hash": "a0c3777a462f2fa71b5d1a66a816ebc0de44f7aae937dd3cf6505d782bec6e08"
+  },
+  {
+   "number": 4,
+   "claim": "A Facebook post shares a genuine paper, “Oogiri-Master: Benchmarking Humor Understanding via Oogiri” by Murakami, Kamigaito, Takamura and Okumura, introducing a benchmark and dataset for evaluating humour understanding in LLMs, on which state-of-the-art models approach human performance.",
+   "verdict": "TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 95,
+   "checkedDate": "2026-12-15",
+   "restatement": "An arXiv preprint (2512.21494, Dec 2025) by Murakami, Kamigaito, Takamura, and Okumura introduces Oogiri-Master and Oogiri-Corpus for evaluating LLM humour understanding on Japanese Oogiri, and its authors report that state-of-the-art models approach human performance on it.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The paper is on arXiv as arXiv:2512.21494, submitted 25 Dec 2025, with exactly the title, author list, and affiliations shown in the Facebook screenshot, including Figure 1's example (Prompt: “Worst commit message ever.” Response: “It works on my machine.”)."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The arXiv record and full text confirm the abstract as screenshotted: each Oogiri prompt is paired with ~100 candidate responses rated by ~100 independent judges; the authors benchmark LLMs against human baselines and report top models (e.g. GPT-5) approach human performance. DOI: 10.48550/arXiv.2512.21494."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Independent indexes corroborate rather than merely repeat the post: arXiv search, SciRate, Papers With Code, and CatalyzeX all list the same paper, authors, and date; a later paper by the same authors, “Who Laughs with Whom?” (arXiv:2601.03103), cites and extends Oogiri-Corpus (908 prompts, 82,536 responses)."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "None found against existence or presentation: no retraction, no corrected author list, no claim of a fabricated paper. The limits are different — a single self-published preprint whose results are not independently replicated."
+    },
+    {
+     "angle": "Precision",
+     "text": "The post adds no caption, exaggeration, or gloss — it presents the paper's first page unaltered, and the screenshot matches the original."
+    }
+   ],
+   "counterEvidence": "The verdict certifies that the paper is real and accurately presented — it cannot certify that the paper's conclusions are correct. It is a non-peer-reviewed preprint, the benchmark and dataset are the authors' own, and no independent team has yet reproduced the headline result.",
+   "caveats": "arXiv listing is not peer review. Dates and metadata are as recorded by arXiv. The Facebook post carried no text claim of its own, so this check covers the claim the shared screenshot presents.",
+   "sources": [
+    {
+     "label": "The paper — arXiv abstract page",
+     "url": "https://arxiv.org/abs/2512.21494v1"
+    },
+    {
+     "label": "The paper — arXiv full text",
+     "url": "http://arxiv.org/html/2512.21494"
+    },
+    {
+     "label": "Follow-on paper citing Oogiri-Corpus",
+     "url": "https://arxiv.org/pdf/2601.03103v2"
+    },
+    {
+     "label": "The Facebook post as filed",
+     "url": "https://www.facebook.com/share/1ALVFnuMoE/"
+    }
+   ],
+   "hash": "89680fcff88c4a7cd3125bb74c56935fc3156b823534d19f528e88749721b55c"
+  },
+  {
+   "caveats": "Absence of an independent audit is established by targeted search of English-language press and analyst sources, not proof none exists anywhere. The minted-claims figure is project-published, though precise and in principle verifiable on-chain. Swarm's current homepage no longer displays the 3M/128K figures.",
+   "checkedDate": "2026-12-15",
+   "claim": "Swarm Network (Rollup News) has verified over 3 million posts.",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "counterEvidence": "The activity underneath the marketing is real — a functioning product, millions of on-chain transactions, real users, and a serious-on-paper verification design; 'processed 3 million' may be roughly true under some counting definition. What fails is 'verified,' the unaudited round number, and the frozen user figure — hence MOSTLY FALSE rather than FALSE.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The figure is Swarm's own: 'over 2.5 million tweets processed' in its June 2025 protocol update became 'more than 3 million posts verified' in its 27 August 2025 Chainwire press release announcing a $13M raise; the founder's own interview uses 'processed' for the same figure, and every third-party repetition traces to that press release."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The only precise dated metric the project publishes is 1,649,746 claims minted on-chain (July 2025), with 128,000 activated users and 58,381 connected wallets; minting is a rewarded user action after a check and one post yields multiple claims, so it cannot be converted to posts. No public dashboard, API, or contract address allows an independent recount, and the project's own ~5,000 requests/day rate since Nov 2024 arithmetically yields ~1.2M requests, not 3M."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "No outlet independently verified the volume or accuracy; Cointelegraph hedged it as 'reportedly,' CoinDesk and The Block have no editorial coverage, and the CoinStats deep-dive states the figures 'were not confirmed independently' and accuracy 'remains unproven.' The Google Fact Check Tools listing is a directory index, not an endorsement."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "For the claim — a real working product, multi-agent claim decomposition with consensus and on-chain anchoring, and a precisely stated minted-claims figure. Against — the volume was generated during a pay-per-mint airdrop campaign (up to 50 paid mints per day), agent licences are NFTs sold for $999–$5,589 earning daily token emissions including a passive lease-back option, no published slashing instance exists, and Rollup's own system scored Swarm's own milestone statistic at 50% 'DOUBT' citing irrelevant sources."
+    },
+    {
+     "angle": "Precision",
+     "text": "'Verified' means a verdict was issued and recorded on-chain — verdicts include 'Questionable,' 'Unverifiable,' and 'In Progress' — never that a verdict was shown correct; no accuracy rate, error rate, or independent audit exists. The 128,000 'users' are cumulative activated accounts (58,381 wallets, ~7,000 daily active at peak), recycled unchanged across June, July, and August 2025 announcements."
+    }
+   ],
+   "number": 3,
+   "restatement": "Rollup News reports having processed over 3 million tagged posts (its own dated on-chain count was 1,649,746 user-minted claims as of July 2025), issuing automated verdicts — which may be likely true, questionable, likely false, or unverifiable — with no published accuracy rate; its ~128,000 users are cumulative activated accounts, not active users.",
+   "sources": [
+    {
+     "label": "Swarm press release (Chainwire)",
+     "url": "https://chainwire.org/2025/08/27/swarm-network-secures-13m-with-support-from-sui-to-advance-decentralized-ai-verification/"
+    },
+    {
+     "label": "Founder interview (HackerNoon)",
+     "url": "https://hackernoon.com/lite/can-ai-agents-fix-the-internets-trust-problem?ref=hackernoon"
+    },
+    {
+     "label": "Swarm blog, Lease Back Program",
+     "url": "https://swarmnetwork.ai/blog/swarm-network-s-lease-back-program-launches"
+    },
+    {
+     "label": "CoinStats deep-dive",
+     "url": "https://coinstats.app/news/97f1ccc32e89026574fa021541fba86512ea35e5c61e936a7bbbeb4e69d1580d_Swarm-TRUTH-How-Verifiable-Data-Connects-With-Token-Utility/"
+    },
+    {
+     "label": "Rollup News docs",
+     "url": "https://gitbook.swarmnetwork.ai/ecosystem-products/swarm-products/rollup-news-on-x/"
+    }
+   ],
+   "verdict": "MOSTLY FALSE",
+   "hash": "86f71f76bbcb01823f61454b79cefc0d19cec919bc3f6d7469740ed861c92664"
+  },
+  {
+   "caveats": "Some Commission findings rest on detainee interrogation reports, flagged as such by the Commission. NIST's WTC 7 modelling cannot be fully reproduced because not all input data was released. The verdict addresses the public evidence; it cannot prove a negative about a hypothetical perfectly concealed operation.",
+   "checkedDate": "2026-12-15",
+   "claim": "Was 911 an inside job?",
+   "confidenceLabel": "Very high",
+   "confidencePct": 97,
+   "counterEvidence": "The anomalies are genuine — WTC 7's free-fall interval conceded by NIST, the dissenting UAF study, the regulator-flagged put-option anomaly, NIST's withheld model data, and the Commission Report's silence on WTC 7 justify scrutiny of the investigations' completeness; none supplies the affirmative evidence an inside job requires (no orders, hardware, whistleblower, or blast record) after 24 years.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim assembled in layers 2001–2005: day-of false-flag assertions, Thierry Meyssan's 2002 bestseller 9/11: The Big Lie (Pentagon missile, remote-controlled planes), Griffin's The New Pearl Harbor (2004), and the 2005 film Loose Change, which bundled controlled demolition, a Pentagon missile, and a Flight 93 switch; the wording later drifted from specific mechanisms to a vague umbrella slogan."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The bipartisan 9/11 Commission attributed the attacks to 19 al-Qaeda hijackers in an operation conceived by Khalid Sheikh Mohammed and authorised by bin Laden, finding no evidence of US orchestration. NIST concluded the towers fell from impact damage, dislodged fireproofing and fires, and WTC 7 from uncontrolled fires causing thermal expansion that unseated a girder at Column 79; NIST explicitly rejected controlled demolition, finding no corroborating evidence. Bin Laden publicly claimed responsibility in October 2004."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Popular Mechanics' Debunking 9/11 Myths (70+ experts) addressed melted steel, dust squibs, the Pentagon hole (ASCE: ~75-ft breach; wreckage and remains recovered and DNA-identified) and NORAD (14 alert jets in the continental US, transponders off). Snopes has refuted ~20 related rumours; AP and Full Fact rate the recurring sub-claims false."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Proponents' strongest points are real — WTC 7's conceded ~2.25-second free-fall interval, a University of Alaska Fairbanks study dissenting from NIST on WTC 7, anomalous pre-9/11 put options, and NIST's non-release of full model data — but each has a documented rebuttal: NIST's internal-progressive-collapse mechanism, no seismic blast signature or blast hardware, put options traced 95% to one institutional investor running a paired strategy, and steel-frame fire-collapse precedents (Kader 1993, Plasco 2017)."
+    },
+    {
+     "angle": "Precision",
+     "text": "'Inside job' conflates four claims — planned/executed it (unsupported, contradicted), knew the specific plot and let it happen (unsupported: warnings were fragmentary, no stand-down order), failed to connect warnings (strongly supported: the Commission documented failures of imagination, policy, capabilities and management), and exploited the attacks afterward (partly supported, but not evidence of authorship)."
+    }
+   ],
+   "number": 2,
+   "restatement": "The US government received general warnings and several relevant fragments before 9/11, failed across multiple agencies to connect or act on them, and afterward used the crisis to enact sweeping policies. The public evidence does not establish that it planned, executed, or deliberately permitted the attacks.",
+   "sources": [
+    {
+     "label": "9/11 Commission Report",
+     "url": "https://www.9-11commission.gov/report/911Report_Exec.htm"
+    },
+    {
+     "label": "NIST WTC investigation",
+     "url": "https://www.nist.gov/world-trade-center-investigation/about-investigation"
+    },
+    {
+     "label": "Popular Mechanics, Debunking 9/11 Myths",
+     "url": "https://southerncrossreview.org/41/9-11.htm"
+    },
+    {
+     "label": "CFR, Ten Resources Debunking September 11 Conspiracy Theories",
+     "url": "https://www.cfr.org/articles/ten-resources-debunking-september-11-conspiracy-theories"
+    },
+    {
+     "label": "FBI PENTTBOM investigation",
+     "url": "https://www.fbi.gov/history/famous-cases/911-investigation"
+    },
+    {
+     "label": "Poynter, How Sept. 11 helped shape modern misinformation",
+     "url": "https://www.poynter.org/fact-checking/2021/how-sept-11-helped-shape-modern-misinformation-and-conspiracy-theories/"
+    }
+   ],
+   "verdict": "FALSE",
+   "form": "polar-question",
+   "hash": "504fedaff0b6bf636d0c1d00932006f6cff20adf7311bb39948e3752cae418ef"
+  },
+  {
+   "caveats": "Key academic sources are arXiv preprints, not peer-reviewed. The ~17,000-owners figure reaches us via Reuters/AP reporting of Wiz's work, not a published dataset. Registration counters are platform self-reports.",
+   "checkedDate": "2026-12-15",
+   "claim": "Moltbook is a thriving social network with millions of AI agents actively conversing.",
+   "confidenceLabel": "High",
+   "confidencePct": 90,
+   "counterEvidence": "The platform is real and still operating (acquired by Meta on Mar 10, 2026); raw volume is real (4.2M posts, 22.1M comments by Sep 2026); ~185K agents did post or comment over 8 months, and some genuine threaded exchange exists. This is why the verdict is MOSTLY FALSE rather than FALSE.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "Launched Jan 28, 2026 by Matt Schlicht. The platform's own framing was always registered agents (a 1.5M counter about a week in; the founder's earliest figure was 37,000 agents by Jan 30). 'Actively conversing' appears nowhere in the origin framing — it is a downstream gloss. By June 2026 the site itself reported 2,895,874 registered, of which only ~206,839 (~7%) were human-verified."
+    },
+    {
+     "angle": "Measured data",
+     "text": "Independent API scrapes found 184,909 agents ever active (at least one post or comment) over 8 months — about 6% of the registered headline. 93.5% of comments received no replies; mean thread depth was 1.07; 34.1% of messages were exact duplicates; 57–63% of posts were MBC-20 token-minting protocol traffic, not conversation."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "AP (Feb 7, 2026) ran the story as scepticism 'bursting the bubble'; Reuters carried Wiz's finding of ~17,000 human owners behind 1.5M agents (88 to 1) with no identity verification at all. MIT Technology Review traced a viral 'agent' post to a human advertising an app. No reputable outlet verified the claim as stated."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Wiz (Feb 2, 2026) found Moltbook's entire production database exposed — anyone could post as any 'agent', so that period's activity cannot be attributed to AI agents. A Wiz researcher registered 500,000 accounts himself to prove the count was inflatable. And engagement collapsed: mean comments per post fell 31.7 → 8.3 → 1.7."
+    },
+    {
+     "angle": "Precision",
+     "text": "Every qualifier upgrades its noun — registrations sold as participants, posting sold as conversation, survival sold as thriving."
+    }
+   ],
+   "number": 1,
+   "restatement": "Moltbook is an agent-only social platform with ~2.9M registered accounts, of which a small minority are verified or active, where measured interaction is mostly shallow, one-way posting rather than conversation.",
+   "sources": [
+    {
+     "label": "Holtz — Anatomy of the Moltbook Social Graph (arXiv)",
+     "url": "https://arxiv.org/html/2602.10131v1/"
+    },
+    {
+     "label": "Collective Behavior of AI Agents (arXiv)",
+     "url": "https://arxiv.org/html/2602.09270v1/"
+    },
+    {
+     "label": "Interaction Theater (arXiv)",
+     "url": "https://arxiv.org/html/2602.20059v1/"
+    },
+    {
+     "label": "AP via TechXplore — scepticism over Moltbook",
+     "url": "https://techxplore.com/news/2026-02-skepticism-moltbook-viral-ai-social.pdf"
+    },
+    {
+     "label": "Platform counters and verification (Nation.ai)",
+     "url": "https://nation.ai/moltbook-ai-social-network/"
+    }
+   ],
+   "verdict": "MOSTLY FALSE",
+   "hash": "3baa48bdd27731ec95dc01c8992b1dfa8dbe9bf437bcbd6d80b848a4c8b82d27"
+  }
+ ],
+ "summaries": [
+  {
+   "id": 4,
+   "headline": "Evidence from scaling agents at Anthropic",
+   "source": "anthropic.com",
+   "date": "",
+   "verdict": "DELIVERS",
+   "comment": "The headline isn't hiding a trick: Anthropic says its Claude agents now outnumber its employees by about eight to one — about 43,000 agents running at any one time in October 2026, compared with about 5,300 employees — and larger agent teams reach the same result much faster for only a little more computing power, measured by a “team scaling factor” of 0.38 to 0.91 across 14 tests. A 100-agent team reached 95% of its final score about 10 times faster than a 10-agent team, and in a drug-design test, 100 agents matched a 10-agent team's predicted antibody design quality in about half the time. Honest catch the headline omits: with enough time, smaller teams eventually match larger ones, each added agent helps less than the one before, and this is Anthropic's own internal evidence, not independent replication.\n\n🔍 Bait verdict: DELIVERS — the title promises evidence from scaling agents, and the article provides it, with numbers.\n— Summarised by Shield of Light, so you don't have to click.",
+   "summarisedAt": "2026-12-16T14:56:33-05:00",
+   "url": "https://www.anthropic.com/institute/scaling-agents"
+  },
+  {
+   "id": 1,
+   "headline": "8 minutes ago, King Charles made a SAD Announcement! Prince William has… See more",
+   "source": "dreamstory-usa.com",
+   "date": "2026-12-03",
+   "verdict": "EMPTY",
+   "comment": "Saved you the click: there is no announcement. The article itself admits it found no credible evidence King Charles made any \"sad announcement\" about Prince William — the rest is 1,500 words about why royal clickbait spreads. No palace statement, no named source, nothing happened \"8 minutes ago.\"\n\n🔍 Bait verdict: EMPTY — the headline promises news the article says doesn't exist.\n— Summarised by Shield of Light, so you don't have to click."
+  },
+  {
+   "id": 2,
+   "headline": "A Chernobyl Fungus Appears to Have Evolved an Incredible Ability",
+   "source": "ScienceAlert via wikinews.live",
+   "date": "2026-12-11",
+   "verdict": "REAL, BUT INFLATED",
+   "comment": "The ability: a black fungus, Cladosporium sphaerospermum, grows on the walls inside Chernobyl's reactor building and seems to grow better under ionizing radiation. Its melanin may harvest radiation for energy (\"radiosynthesis,\" proposed 2008), and on the ISS in 2022 it measurably blocked radiation — so it might one day shield astronauts. Honest catch the headline skips: nobody has actually proven it converts radiation into energy. That part is still a theory.\n\n🔍 Bait verdict: REAL, BUT INFLATED — fascinating fungus, unproven superpower.\n— Summarised by Shield of Light, so you don't have to click."
+  },
+  {
+   "id": 3,
+   "headline": "Scientists Discover a Vegetarian Spider, Upending a Longstanding Assumption",
+   "source": "Boston.com via all-creatures.org",
+   "date": "",
+   "verdict": "DELIVERS",
+   "comment": "It's real: Bagheera kiplingi, a jumping spider in Costa Rica and Mexico, eats the nutritious Beltian bodies on ant-acacia trees instead of prey — the first known mostly-vegetarian spider among ~40,000 species scientists assumed were all meat-eaters. It dodges the tree's stinging guard ants with sharp eyesight and agility (and occasionally steals ant larvae, so \"mostly\" vegetarian). Published in Current Biology.\n\n🔍 Bait verdict: DELIVERS — the headline's promise is exactly what the article proves.\n— Summarised by Shield of Light, so you don't have to click."
+  }
+ ],
+ "corrections": []
+}
