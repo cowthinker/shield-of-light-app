@@ -27,7 +27,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.5'
+          flutter-version: '3.50.3'
           channel: stable
 
       - name: Install dependencies
@@ -51,3 +51,16 @@ jobs:
         with:
           name: shield-of-light-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Build release AAB
+        env:
+          KEYSTORE_PATH: shield-release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: flutter build appbundle --release
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: shield-of-light-aab
+          path: build/app/outputs/bundle/release/app-release.aab
