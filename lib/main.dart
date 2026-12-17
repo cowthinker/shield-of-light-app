@@ -27,7 +27,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.9';
+const kAppVersion = '0.9.10';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -214,6 +214,32 @@ Future<void> recordFiledRequest(String label, {bool queued = false}) async {
       jsonEncode(FiledRequest(
               label, DateTime.now().toIso8601String().substring(0, 10),
               queued: queued)
+          .toJson()));
+  await prefs.setStringList('my_requests', raw);
+}
+
+// Record a re-check request in Your requests (Tam, 2026-12-17): asking
+// to hold a check up again is a request like any other, so it is kept
+// on this device and closes its loop when the refreshed check lands.
+// One open entry per target check is enough.
+Future<void> recordRefreshRequest(String claim, int targetNumber) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.reload();
+  final raw = prefs.getStringList('my_requests') ?? [];
+  final already = raw.any((e) {
+    try {
+      final j = jsonDecode(e) as Map<String, dynamic>;
+      return j['refreshOf'] == targetNumber && j['checkNumber'] == null;
+    } catch (_) {
+      return false;
+    }
+  });
+  if (already) return;
+  raw.insert(
+      0,
+      jsonEncode(FiledRequest(
+              claim, DateTime.now().toIso8601String().substring(0, 10),
+              refreshOf: targetNumber)
           .toJson()));
   await prefs.setStringList('my_requests', raw);
 }
@@ -878,11 +904,14 @@ class Check {
   final int number;
   final String claim, verdict, confidenceLabel, checkedDate, restatement,
       counterEvidence, caveats;
-  final String checkedAt, aiConsensus;
+  final String checkedAt, aiConsensus, form, hash;
   final int? aiAgreementPct, refreshOf;
   final int confidencePct;
   final List<Map<String, String>> evidence;
   final List<Map<String, String>> sources;
+  // "What changed" highlights on a refresh or after a correction
+  // (Tam, 2026-12-17); empty on a first-time check.
+  final List<String> changes;
   Check.fromJson(Map<String, dynamic> j)
       : number = j['number'],
         claim = j['claim'],
@@ -892,6 +921,8 @@ class Check {
         checkedDate = j['checkedDate'],
         checkedAt = (j['checkedAt'] ?? '') as String,
         aiConsensus = (j['aiConsensus'] ?? '') as String,
+        form = (j['form'] ?? '') as String,
+        hash = (j['hash'] ?? '') as String,
         aiAgreementPct = j['aiAgreementPct'] as int?,
         refreshOf = j['refreshOf'] as int?,
         restatement = j['restatement'],
@@ -904,6 +935,9 @@ class Check {
         sources = (j['sources'] as List)
             .map((e) =>
                 {'label': e['label'] as String, 'url': e['url'] as String})
+            .toList(),
+        changes = ((j['changes'] ?? []) as List)
+            .map((e) => e as String)
             .toList();
   String get haystack => [
         claim,
@@ -923,24 +957,31 @@ class FiledRequest {
   final int? confidencePct;
   final int? checkNumber;
   final int? summaryId;
+  // For a re-check request: the number of the check it asked to hold
+  // up again. The entry closes its loop when a check whose refreshOf
+  // equals this number publishes.
+  final int? refreshOf;
   final bool queued;
   FiledRequest(this.claim, this.filedAt,
       {this.verdict,
       this.confidencePct,
       this.checkNumber,
       this.summaryId,
+      this.refreshOf,
       this.queued = false});
   FiledRequest copyWith(
           {String? verdict,
           int? confidencePct,
           int? checkNumber,
           int? summaryId,
+          int? refreshOf,
           bool? queued}) =>
       FiledRequest(claim, filedAt,
           verdict: verdict ?? this.verdict,
           confidencePct: confidencePct ?? this.confidencePct,
           checkNumber: checkNumber ?? this.checkNumber,
           summaryId: summaryId ?? this.summaryId,
+          refreshOf: refreshOf ?? this.refreshOf,
           queued: queued ?? this.queued);
   Map<String, dynamic> toJson() => {
         'claim': claim,
@@ -949,6 +990,7 @@ class FiledRequest {
         'confidencePct': confidencePct,
         'checkNumber': checkNumber,
         'summaryId': summaryId,
+        'refreshOf': refreshOf,
         'queued': queued,
       };
   static FiledRequest fromJson(Map<String, dynamic> j) => FiledRequest(
@@ -958,6 +1000,7 @@ class FiledRequest {
         confidencePct: j['confidencePct'] as int?,
         checkNumber: j['checkNumber'] as int?,
         summaryId: j['summaryId'] as int?,
+        refreshOf: j['refreshOf'] as int?,
         queued: (j['queued'] ?? false) as bool,
       );
 }
@@ -1470,6 +1513,30 @@ class _HomeShellState extends State<HomeShell>
         continue;
       }
       if (r.checkNumber != null) continue;
+      if (r.refreshOf != null) {
+        // A re-check request closes its loop only when the refreshed
+        // check publishes — matched by refreshOf, never by the claim
+        // text (the original check carries the identical text and
+        // would steal the match). The refreshed check must also be
+        // dated on or after the day the re-check was requested, so an
+        // older refresh of the same check cannot close a newer entry.
+        Check? rc;
+        for (final c in _checks) {
+          if (c.refreshOf == r.refreshOf &&
+              c.checkedDate.compareTo(r.filedAt) >= 0) {
+            rc = c;
+            break;
+          }
+        }
+        if (rc != null) {
+          _requests[i] = r.copyWith(
+              verdict: displayVerdict(rc.verdict, rc.form),
+              confidencePct: rc.confidencePct,
+              checkNumber: rc.number);
+          changed = true;
+        }
+        continue;
+      }
       var c = byNorm[_normClaim(r.claim)];
       if (c == null) {
         final m = RegExp(r'https?://\S+').firstMatch(r.claim);
@@ -1492,7 +1559,7 @@ class _HomeShellState extends State<HomeShell>
       }
       if (c != null) {
         _requests[i] = r.copyWith(
-            verdict: c.verdict,
+            verdict: displayVerdict(c.verdict, c.form),
             confidencePct: c.confidencePct,
             checkNumber: c.number);
         changed = true;
@@ -1959,6 +2026,27 @@ class _LibraryPageState extends State<LibraryPage> {
   }
 }
 
+// Display form (Tam, 2026-12-17): the stored verdict stays canonical
+// (behind the scenes TRUE = yes); a polar question is answered in
+// yes/no words. Colours always follow the canonical verdict.
+String displayVerdict(String verdict, String form) {
+  if (form != 'polar-question') return verdict;
+  switch (verdict) {
+    case 'TRUE':
+      return 'YES';
+    case 'MOSTLY TRUE':
+      return 'MOSTLY YES';
+    case 'MOSTLY FALSE':
+      return 'MOSTLY NO';
+    case 'FALSE':
+      return 'NO';
+    case 'UNVERIFIABLE':
+      return "CAN'T SAY";
+    default:
+      return verdict; // MIXED reads the same either way
+  }
+}
+
 Color verdictColor(String v) {
   switch (v) {
     case 'TRUE':
@@ -2076,7 +2164,7 @@ class _CheckCard extends StatelessWidget {
                   color: verdictColor(check.verdict).withOpacity(0.18),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(check.verdict,
+                child: Text(displayVerdict(check.verdict, check.form),
                     style: TextStyle(
                         color: verdictColor(check.verdict),
                         fontWeight: FontWeight.bold,
@@ -2113,7 +2201,7 @@ class CheckDetailPage extends StatelessWidget {
               color: verdictColor(check.verdict).withOpacity(0.18),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Text(check.verdict,
+            child: Text(displayVerdict(check.verdict, check.form),
                 style: TextStyle(
                     color: verdictColor(check.verdict),
                     fontWeight: FontWeight.bold)),
@@ -2128,6 +2216,12 @@ class CheckDetailPage extends StatelessWidget {
                 ? 'Checked ${fmtCheckedAt(check.checkedAt)}'
                 : 'Checked ${check.checkedDate}',
             style: const TextStyle(color: kMuted, fontSize: 13)),
+        if (check.hash.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+              'Record hash (SHA-256): ${check.hash.length >= 16 ? check.hash.substring(0, 16) : check.hash}…',
+              style: const TextStyle(color: kMuted, fontSize: 12)),
+        ],
         if (check.refreshOf != null) ...[
           const SizedBox(height: 6),
           Text(
@@ -2138,6 +2232,22 @@ class CheckDetailPage extends StatelessWidget {
         const _H('Precisely stated'),
         Text(check.restatement, style: const TextStyle(color: kCream)),
         const SizedBox(height: 16),
+        if (check.changes.isNotEmpty) ...[
+          const _H('What changed'),
+          ...check.changes.map((t) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('\u2022 ',
+                          style: TextStyle(color: kGold)),
+                      Expanded(
+                          child: Text(t,
+                              style: const TextStyle(color: kCream))),
+                    ]),
+              )),
+          const SizedBox(height: 16),
+        ],
         const _H('Evidence — five angles'),
         ...check.evidence.map((e) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -2211,6 +2321,9 @@ class _RefreshButtonState extends State<_RefreshButton> {
   Future<void> _tap() async {
     setState(() => _sending = true);
     final (ok, msg) = await postRefresh(widget.check.number, widget.check.claim);
+    if (ok) {
+      await recordRefreshRequest(widget.check.claim, widget.check.number);
+    }
     if (!mounted) return;
     setState(() => _sending = false);
     ScaffoldMessenger.of(context)
@@ -2402,7 +2515,7 @@ class _ClaimPageState extends State<ClaimPage> {
         title: const Text('Notify me when the verdict is ready',
             style: TextStyle(color: kCream)),
         subtitle: const Text(
-            'The verdict is emailed to the address below when it is ready.',
+            'The verdict is emailed to the address below when it is ready \u2014 and so is any later refresh or correction of this check.',
             style: TextStyle(color: kMuted)),
         activeColor: kGold,
         contentPadding: EdgeInsets.zero,
@@ -2462,7 +2575,9 @@ class _ClaimPageState extends State<ClaimPage> {
                             ? 'Checked \u2713 \u00b7 ${r.verdict} \u00b7 ${r.confidencePct}% — tap to read the check'
                             : r.summaryId != null
                                 ? 'Summarised \u2713 \u00b7 ${r.verdict} — tap to read the summary'
-                                : 'Held to the light ${r.filedAt} \u00b7 awaiting its verdict',
+                                : r.refreshOf != null
+                                    ? 'Re-check of Check #${r.refreshOf!.toString().padLeft(3, '0')} \u00b7 awaiting the refreshed verdict'
+                                    : 'Held to the light ${r.filedAt} \u00b7 awaiting its verdict',
                     style: const TextStyle(color: kMuted)),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -3508,7 +3623,7 @@ class SupportPage extends StatelessWidget {
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text(
-          'Feedback, corrections, and questions. Corrections sent here feed the public corrections record.',
+          'Feedback, corrections, and questions. Corrections are welcome: each one is checked against the evidence, and when one holds, the fix goes on the public corrections record. A correction email needs three things: the check (its number or link), the exact point you say we got wrong, and the evidence that shows it. Before sending a correction, consider using the re-check button on the check\u2019s page to get an updated refresh.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 8),
       InkWell(
@@ -3535,24 +3650,26 @@ class SupportPage extends StatelessWidget {
       const Text(
           'Shield of Light is free, with no ads and no token. It runs on donations, applied transparently in this strict order:',
           style: TextStyle(color: kMuted)),
-      const SizedBox(height: 10),
-      const _Priority('1',
-          'Keep the Shield running — one year of compute in advance for this task and other social initiatives, plus app store fees and app maintenance.'),
-      const _Priority('2', 'A college fund for the founder\u2019s daughter.'),
-      const _Priority('3', 'An emergency family fund.'),
       const SizedBox(height: 14),
-      const Text('Next goals',
+      const Text('Current goal',
           style: TextStyle(
               color: kCream, fontSize: 16, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text(
-          'Once those are covered, donations stretch further, in this order:',
+          'The next dollar goes to costs already incurred: the shieldoflight.net domain fee (US\$11.86 a year) and this month\u2019s compute. Nothing else, until those are covered.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 10),
       const _Priority('1',
-          'Keep the Shield running \u2014 a full year of compute, secured in advance.'),
+          'Keep the Shield running \u2014 a full year of compute, secured in advance, plus domain fees, app store fees and app maintenance.'),
+      const SizedBox(height: 6),
+      const Text(
+          'And the compute goes far: the Shield runs on free tiers wherever they exist \u2014 Muse\u2019s free tier is available to the node\u2019s work, the consensus panel answers on free APIs, and hosting runs on Cloudflare\u2019s free tier \u2014 so donations secure time and headroom rather than paying per-check bills.',
+          style: TextStyle(color: kGold)),
+      const SizedBox(height: 6),
       const _Priority('2',
           'Features expansion (nice to have) \u2014 more AI voices on the consensus panel, and licensed music for the app.'),
+      const _Priority('3', 'A college fund for the founder\u2019s daughter.'),
+      const _Priority('4', 'An emergency family fund.'),
       const SizedBox(height: 14),
       const Text('BTC donation address',
           style: TextStyle(color: kGold, fontWeight: FontWeight.w600)),
@@ -3586,7 +3703,7 @@ class SupportPage extends StatelessWidget {
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text(
-          'Shield of Light runs on Muse. If you are joining Muse, use the founder\u2019s referral code when you sign up \u2014 the credit it earns goes to the compute that keeps the Shield running (priority 1 above), at no extra cost to you.',
+          'Shield of Light runs on Muse. If you are joining Muse, use the founder\u2019s referral code when you sign up: when you redeem it in Settings within 48 hours of joining, you get 1 billion Muse tokens \u2014 and so does the Shield, whose share goes to the compute that keeps it running (priority 1 above). 30 uses left.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 10),
       const Text('Muse referral code',
