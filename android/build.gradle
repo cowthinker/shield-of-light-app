@@ -17,22 +17,3 @@ tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
 
-// AGP 9.3.1 lint crashes on some plugin libraries (see app/build.gradle);
-// keep release lint off in every subproject too.
-subprojects {
-    plugins.withId("com.android.library") {
-        android {
-            lint {
-                checkReleaseBuilds = false
-            }
-        }
-    }
-    plugins.withId("com.android.application") {
-        android {
-            lint {
-                checkReleaseBuilds = false
-            }
-        }
-    }
-}
-
