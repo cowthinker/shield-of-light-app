@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:clipboard_bridge/clipboard_bridge.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
+import 'package:crypto/crypto.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 
@@ -27,7 +28,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.11';
+const kAppVersion = '0.9.12';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -42,6 +43,10 @@ Future<(int, String?)> postIntakeStatus(
           headers: {
             'Content-Type': 'application/json',
             'X-App-Key': kAppKey,
+            // Version gate (Tam, 2026-12-17): the endpoint can refuse
+            // filings from app versions too old to trust (e.g. v0.9.1,
+            // whose Your requests could never show a verdict).
+            'X-App-Version': kAppVersion,
           },
           body: jsonEncode({'kind': kind, 'text': text, 'email': email}),
         )
@@ -61,6 +66,41 @@ Future<(int, String?)> postIntakeStatus(
 
 Future<bool> postToIntake(String kind, String text, String email) async =>
     (await postIntakeStatus(kind, text, email)).$1 == 200;
+
+// "Watch this" (Tam, 2026-12-17): follow one check for refresh/correction
+// updates — the notify registry, joined from the library rather than by
+// filing. Returns (status, error message?) like postIntakeStatus.
+Future<(int, String?)> postWatchStatus(
+    int checkNumber, String email, String action) async {
+  try {
+    final resp = await http
+        .post(
+          Uri.parse(kIntakeUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': kAppKey,
+            'X-App-Version': kAppVersion,
+          },
+          body: jsonEncode({
+            'kind': 'watch',
+            'action': action,
+            'checkNumber': checkNumber,
+            'email': email,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (resp.statusCode == 200) return (200, null);
+    try {
+      final j = jsonDecode(resp.body) as Map<String, dynamic>;
+      final err = (j['error'] ?? '').toString();
+      return (resp.statusCode, err.isEmpty ? null : err);
+    } catch (_) {
+      return (resp.statusCode, null);
+    }
+  } catch (_) {
+    return (0, null);
+  }
+}
 
 // The offline outbox: a filing that cannot reach the Shield waits on the
 // device and is sent when the connection returns (Tam approved
@@ -387,7 +427,7 @@ class _PanelCardState extends State<PanelCard> {
       body: GestureDetector(
         onTap: _close,
         child: Container(
-          color: kInk.withOpacity(0.55),
+          color: kInk.withValues(alpha: 0.55),
           alignment: Alignment.center,
           child: GestureDetector(
             onTap: () {}, // taps on the card itself must not close it
@@ -398,7 +438,7 @@ class _PanelCardState extends State<PanelCard> {
               decoration: BoxDecoration(
                 color: kPanel,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: kGold.withOpacity(0.5)),
+                border: Border.all(color: kGold.withValues(alpha: 0.5)),
                 boxShadow: const [
                   BoxShadow(
                       color: Colors.black87,
@@ -655,13 +695,13 @@ class _EmblemPainter extends CustomPainter {
 
     final halo = Paint()
       ..shader = RadialGradient(colors: [
-        kGold.withOpacity(0.26 + 0.16 * pulse),
-        kGold.withOpacity(0.0),
+        kGold.withValues(alpha: 0.26 + 0.16 * pulse),
+        kGold.withValues(alpha: 0.0),
       ]).createShader(Rect.fromCircle(center: c, radius: r));
     canvas.drawCircle(c, r, halo);
 
     if (rays) {
-      final rayPaint = Paint()..color = kGold.withOpacity(0.32);
+      final rayPaint = Paint()..color = kGold.withValues(alpha: 0.32);
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.rotate(t * math.pi * 2);
@@ -708,8 +748,8 @@ class _EmblemPainter extends CustomPainter {
     final sunR = sw * (0.16 + 0.02 * pulse);
     final sunGlow = Paint()
       ..shader = RadialGradient(colors: [
-        kGold.withOpacity(0.7),
-        kGold.withOpacity(0.0),
+        kGold.withValues(alpha: 0.7),
+        kGold.withValues(alpha: 0.0),
       ]).createShader(Rect.fromCircle(center: sunC, radius: sunR * 2.6));
     canvas.drawCircle(sunC, sunR * 2.6, sunGlow);
     final sun = Paint()
@@ -725,7 +765,7 @@ class _EmblemPainter extends CustomPainter {
       final py = (math.cos(seed * 1.3) * 0.5 + 0.5) * size.height;
       final tw = 0.5 + 0.5 * math.sin(t * math.pi * 2 * 2 + i * 1.7);
       canvas.drawCircle(Offset(px, py), 1 + 1.3 * tw,
-          Paint()..color = kGold.withOpacity(0.10 + 0.38 * tw));
+          Paint()..color = kGold.withValues(alpha: 0.10 + 0.38 * tw));
     }
   }
 
@@ -780,7 +820,7 @@ class _DustPainter extends CustomPainter {
       final y = fy * size.height;
       final tw = 0.5 + 0.5 * math.sin(t * 6.283 * 3 + i * 1.3);
       canvas.drawCircle(Offset(x, y), 0.8 + 1.4 * tw,
-          Paint()..color = kGold.withOpacity(0.05 + 0.10 * tw));
+          Paint()..color = kGold.withValues(alpha: 0.05 + 0.10 * tw));
     }
   }
 
@@ -815,7 +855,7 @@ class _GlowButtonState extends State<GlowButton>
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: kGold.withOpacity(0.16 + 0.30 * _c.value),
+              color: kGold.withValues(alpha: 0.16 + 0.30 * _c.value),
               blurRadius: 14 + 20 * _c.value,
               spreadRadius: 0.5 + 1.5 * _c.value,
             ),
@@ -933,12 +973,43 @@ class Check {
                 {'angle': e['angle'] as String, 'text': e['text'] as String})
             .toList(),
         sources = (j['sources'] as List)
-            .map((e) =>
-                {'label': e['label'] as String, 'url': e['url'] as String})
+            .map((e) => e is String
+                ? {'label': e, 'url': e}
+                : {'label': e['label'] as String, 'url': e['url'] as String})
             .toList(),
         changes = ((j['changes'] ?? []) as List)
             .map((e) => e as String)
             .toList();
+  // One misshaped record must never empty the whole library: parse
+  // tolerantly and drop the single bad entry instead of everything.
+  static Check? tryFromJson(Map<String, dynamic> j) {
+    try {
+      return Check.fromJson(j);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // On-device integrity check (Tam, 2026-12-17 — the substitute for
+  // certificate pinning): recompute this record's SHA-256 over the same
+  // canonical string the node's hash_library.py uses, and compare it
+  // with the published hash. True means the record in hand matches its
+  // published fingerprint; it says nothing about server identity.
+  bool get hashMatches {
+    if (hash.isEmpty) return false;
+    final parts = <String>[
+      claim,
+      verdict,
+      confidenceLabel,
+      '$confidencePct',
+      checkedDate,
+      restatement,
+      ...evidence.map((e) => "${e['angle']}: ${e['text']}"),
+      counterEvidence,
+      caveats,
+    ];
+    return sha256.convert(utf8.encode(parts.join('\n'))).toString() == hash;
+  }
   String get haystack => [
         claim,
         verdict,
@@ -1155,7 +1226,8 @@ class _HomeShellState extends State<HomeShell>
   Future<void> _loadChecks() async {
     final raw = await rootBundle.loadString('assets/checks.json');
     final list = (jsonDecode(raw) as List)
-        .map((j) => Check.fromJson(j as Map<String, dynamic>))
+        .map((j) => Check.tryFromJson(j as Map<String, dynamic>))
+        .whereType<Check>()
         .toList();
     for (final c in list) {
       if (c.number > _maxCheckSeen) _maxCheckSeen = c.number;
@@ -1186,7 +1258,8 @@ class _HomeShellState extends State<HomeShell>
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       final checks = (j['checks'] as List)
-          .map((e) => Check.fromJson(e as Map<String, dynamic>))
+          .map((e) => Check.tryFromJson(e as Map<String, dynamic>))
+          .whereType<Check>()
           .toList();
       final summaries = (j['summaries'] as List)
           .map((e) => BaitSummary.fromJson(e as Map<String, dynamic>))
@@ -1680,9 +1753,9 @@ class _HomeShellState extends State<HomeShell>
                       0.45,
                       1.0
                     ], colors: [
-                      kGold.withOpacity(0.30),
-                      kGold.withOpacity(0.12),
-                      kGold.withOpacity(0.0),
+                      kGold.withValues(alpha: 0.30),
+                      kGold.withValues(alpha: 0.12),
+                      kGold.withValues(alpha: 0.0),
                     ]),
                   ),
                 ),
@@ -1771,8 +1844,8 @@ class GameNavIcon extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(colors: [
-                    kGold.withOpacity(selected ? 0.40 : 0.28 * glow),
-                    kGold.withOpacity(0.0),
+                    kGold.withValues(alpha: selected ? 0.40 : 0.28 * glow),
+                    kGold.withValues(alpha: 0.0),
                   ]),
                 ),
               ),
@@ -1784,7 +1857,7 @@ class GameNavIcon extends StatelessWidget {
                   width: 26,
                   height: 7,
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.45),
+                    color: Colors.black.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(4),
                     boxShadow: const [
                       BoxShadow(color: Colors.black54, blurRadius: 4)
@@ -1811,8 +1884,8 @@ class GameNavIcon extends StatelessWidget {
                       shape: BoxShape.circle,
                       gradient: RadialGradient(colors: [
                         Colors.white
-                            .withOpacity(0.22 * glow + (selected ? 0.05 : 0.0)),
-                        Colors.white.withOpacity(0.0),
+                            .withValues(alpha: 0.22 * glow + (selected ? 0.05 : 0.0)),
+                        Colors.white.withValues(alpha: 0.0),
                       ]),
                     ),
                   ),
@@ -2098,7 +2171,7 @@ class _SpoilCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-                color: baitVerdictColor(b.verdict).withOpacity(0.2),
+                color: baitVerdictColor(b.verdict).withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(6)),
             child: Text('\u{1F50D} ${b.verdict}',
                 style: TextStyle(
@@ -2161,7 +2234,7 @@ class _CheckCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: verdictColor(check.verdict).withOpacity(0.18),
+                  color: verdictColor(check.verdict).withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(displayVerdict(check.verdict, check.form),
@@ -2178,6 +2251,139 @@ class _CheckCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+// "Watch this" toggle on the check detail page (Tam, 2026-12-17). The
+// watched set and the watch email live in SharedPreferences; the registry
+// itself is the node's notify registry, joined via the intake endpoint.
+class _WatchButton extends StatefulWidget {
+  final int checkNumber;
+  const _WatchButton({required this.checkNumber});
+  @override
+  State<_WatchButton> createState() => _WatchButtonState();
+}
+
+class _WatchButtonState extends State<_WatchButton> {
+  bool _loaded = false;
+  bool _watching = false;
+  bool _busy = false;
+  String _email = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final watched = prefs.getStringList('watchedChecks') ?? [];
+    _email = prefs.getString('watchEmail') ?? '';
+    if (!mounted) return;
+    setState(() {
+      _watching = watched.contains('${widget.checkNumber}');
+      _loaded = true;
+    });
+  }
+
+  Future<String?> _askEmail() async {
+    final ctrl = TextEditingController(text: _email);
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: kPanel,
+        title: const Text('Watch this check',
+            style: TextStyle(color: kCream)),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text(
+              'Get an email when this check is refreshed or corrected. Your email is used only for those updates, nothing else.',
+              style: TextStyle(color: kMuted)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: ctrl,
+            keyboardType: TextInputType.emailAddress,
+            style: const TextStyle(color: kCream),
+            decoration: const InputDecoration(
+                hintText: 'Email for updates',
+                hintStyle: TextStyle(color: kMuted)),
+          ),
+        ]),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel', style: TextStyle(color: kMuted))),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+              child:
+                  const Text('Watch this', style: TextStyle(color: kGold))),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _toggle() async {
+    if (_busy) return;
+    var email = _email;
+    if (!_watching) {
+      final entered = await _askEmail();
+      if (entered == null) return;
+      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(entered)) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text(
+                  'That email does not look complete — the updates have to reach you.')));
+        }
+        return;
+      }
+      email = entered;
+    }
+    setState(() => _busy = true);
+    final (code, err) = await postWatchStatus(
+        widget.checkNumber, email, _watching ? 'unwatch' : 'watch');
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (code != 200) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(
+              err ?? 'That did not reach the Shield — please try again in a moment.')));
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final watched = prefs.getStringList('watchedChecks') ?? [];
+    if (_watching) {
+      watched.remove('${widget.checkNumber}');
+    } else {
+      watched.add('${widget.checkNumber}');
+      await prefs.setString('watchEmail', email);
+      _email = email;
+    }
+    await prefs.setStringList('watchedChecks', watched);
+    if (!mounted) return;
+    setState(() => _watching = !_watching);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(_watching
+            ? 'Watching ✓ — a confirmation is on its way to $email.'
+            : 'No longer watching this check.')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_loaded) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      OutlinedButton.icon(
+        onPressed: _busy ? null : _toggle,
+        icon: Icon(_watching ? Icons.visibility : Icons.visibility_outlined,
+            color: kGold, size: 18),
+        label: Text(_watching ? 'Watching ✓ — tap to unwatch' : 'Watch this',
+            style: const TextStyle(color: kCream)),
+        style: OutlinedButton.styleFrom(side: const BorderSide(color: kGold)),
+      ),
+      const SizedBox(height: 4),
+      const Text(
+          'Get an email when this check is refreshed or corrected. Nothing else.',
+          style: TextStyle(color: kMuted, fontSize: 12)),
+    ]);
   }
 }
 
@@ -2198,7 +2404,7 @@ class CheckDetailPage extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: verdictColor(check.verdict).withOpacity(0.18),
+              color: verdictColor(check.verdict).withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(displayVerdict(check.verdict, check.form),
@@ -2219,9 +2425,20 @@ class CheckDetailPage extends StatelessWidget {
         if (check.hash.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(
-              'Record hash (SHA-256): ${check.hash.length >= 16 ? check.hash.substring(0, 16) : check.hash}…',
+              'Record hash (SHA-256): ${check.hash}',
               style: const TextStyle(color: kMuted, fontSize: 12)),
+          const SizedBox(height: 2),
+          Text(
+              check.hashMatches
+                  ? '✓ Verified on this device — this record matches its published fingerprint.'
+                  : '⚠ This record does not match its published fingerprint.',
+              style: TextStyle(
+                  color: check.hashMatches ? kGold : const Color(0xFFE57373),
+                  fontSize: 12)),
         ],
+        const SizedBox(height: 12),
+        _WatchButton(checkNumber: check.number),
+        const SizedBox(height: 4),
         if (check.refreshOf != null) ...[
           const SizedBox(height: 6),
           Text(
@@ -2517,7 +2734,7 @@ class _ClaimPageState extends State<ClaimPage> {
         subtitle: const Text(
             'The verdict is emailed to the address below when it is ready \u2014 and so is any later refresh or correction of this check.',
             style: TextStyle(color: kMuted)),
-        activeColor: kGold,
+        activeThumbColor: kGold,
         contentPadding: EdgeInsets.zero,
       ),
       if (_notify)
@@ -2796,7 +3013,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
         subtitle: const Text(
             'The summary is emailed to the address below when it is ready.',
             style: TextStyle(color: kMuted)),
-        activeColor: kGold,
+        activeThumbColor: kGold,
         contentPadding: EdgeInsets.zero,
       ),
       if (_notify)
@@ -3180,8 +3397,8 @@ class _OverlayWidgetState extends State<OverlayWidget>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(colors: [
-                    kGold.withOpacity(0.16 + 0.20 * _breath.value),
-                    kGold.withOpacity(0.0),
+                    kGold.withValues(alpha: 0.16 + 0.20 * _breath.value),
+                    kGold.withValues(alpha: 0.0),
                   ]),
                 ),
               ),
@@ -3192,7 +3409,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
                   width: 34,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.45),
+                    color: Colors.black.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(4),
                     boxShadow: const [
                       BoxShadow(color: Colors.black54, blurRadius: 4)
@@ -3245,7 +3462,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
         decoration: BoxDecoration(
           color: kPanel,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: kGold.withOpacity(0.55)),
+          border: Border.all(color: kGold.withValues(alpha: 0.55)),
         ),
         child: _mode == 'done'
             ? const Column(mainAxisSize: MainAxisSize.min, children: [
@@ -3363,14 +3580,14 @@ class ArmoryPainter extends CustomPainter {
         c + const Offset(0, 3),
         29,
         Paint()
-          ..color = Colors.black.withOpacity(0.45)
+          ..color = Colors.black.withValues(alpha: 0.45)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
     // breathing gold halo
     canvas.drawCircle(
         c,
         30,
         Paint()
-          ..color = kGold.withOpacity(0.16 + 0.14 * glow)
+          ..color = kGold.withValues(alpha: 0.16 + 0.14 * glow)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
 
     // forged metal rim (sweep gradient reads as turned metal)
@@ -3392,7 +3609,7 @@ class ArmoryPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
-          ..color = const Color(0xFF3A2404).withOpacity(0.6));
+          ..color = const Color(0xFF3A2404).withValues(alpha: 0.6));
 
     // enamel field
     final fieldColors = isShield
@@ -3420,7 +3637,7 @@ class ArmoryPainter extends CustomPainter {
     canvas.rotate(-0.5);
     canvas.drawOval(
         Rect.fromCenter(center: Offset.zero, width: 27, height: 10),
-        Paint()..color = Colors.white.withOpacity(0.13));
+        Paint()..color = Colors.white.withValues(alpha: 0.13));
     canvas.restore();
   }
 
@@ -3446,7 +3663,7 @@ class ArmoryPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.1
-          ..color = const Color(0xFF3A2404).withOpacity(0.55));
+          ..color = const Color(0xFF3A2404).withValues(alpha: 0.55));
     // sun at the shield's heart, in deep ink - embossed
     final sunC = Offset(c.dx, c.dy - 3);
     final ink = Paint()..color = const Color(0xFF2E1C05);
@@ -3508,14 +3725,14 @@ class ArmoryPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.9
-          ..color = const Color(0xFF6E4410).withOpacity(0.8));
+          ..color = const Color(0xFF6E4410).withValues(alpha: 0.8));
     // lens glint
     canvas.save();
     canvas.translate(lensC.dx - 4, lensC.dy - 5);
     canvas.rotate(-0.6);
     canvas.drawOval(
         Rect.fromCenter(center: Offset.zero, width: 9.5, height: 4.2),
-        Paint()..color = Colors.white.withOpacity(0.55));
+        Paint()..color = Colors.white.withValues(alpha: 0.55));
     canvas.restore();
   }
 
@@ -3604,7 +3821,7 @@ class _OverlayToggleState extends State<OverlayToggle> {
         Switch(
           value: _on,
           onChanged: _busy ? null : _set,
-          activeColor: kGold,
+          activeThumbColor: kGold,
         ),
       ],
     );
@@ -3660,10 +3877,7 @@ class SupportPage extends StatelessWidget {
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 10),
       const _Priority('1',
-          'Keep the Shield running \u2014 a full year of compute, secured in advance, plus domain fees, app store fees and app maintenance.'),
-      const SizedBox(height: 6),
-      const Text('The Shield runs on free-tier compute wherever possible.',
-          style: TextStyle(color: kMuted)),
+          'Keep the Shield running \u2014 a full year of compute, secured in advance, plus domain fees, app store fees and app maintenance. The Shield runs on free-tier compute wherever possible.'),
       const SizedBox(height: 6),
       const _Priority('2',
           'Features expansion (nice to have) \u2014 more AI voices on the consensus panel, and licensed music for the app.'),
@@ -3754,8 +3968,10 @@ class SupportPage extends StatelessWidget {
       const SizedBox(height: 12),
       const _Rule('Five angles, every time',
           'Each claim is checked against its original source, primary sources, reputable reporting, the strongest contradictions we can find, and a precision pass comparing the claim with what its source actually says.'),
+      const _Rule('How we judge a source',
+          'No source is trusted just because of its name \u2014 and none is dismissed for being unknown. We ask the same questions of each one. Is it the original \u2014 the actual study, statement, data or footage \u2014 or someone describing it? Do its citations lead to material that really says what it claims? Is anyone reporting it independently, or is everyone copying the same single post? Does it own its mistakes, with named authors and corrections it actually makes? And who gains if you believe it? Reputation only decides where we start; the evidence decides where we finish.'),
       const _Rule('A fixed verdict scale',
-          'TRUE, MOSTLY TRUE, MIXED, MOSTLY FALSE, FALSE, or UNVERIFIABLE \u2014 always with a confidence level and the evidence shown. When the evidence is not there, we say UNVERIFIABLE rather than guess.'),
+          'TRUE, MOSTLY TRUE, MIXED, MOSTLY FALSE, FALSE, or UNVERIFIABLE \u2014 always with a confidence level and the evidence shown. When the evidence is not there, we say UNVERIFIABLE rather than guess. Questions are answered in their own terms: a yes-or-no question gets YES, MOSTLY YES, MIXED, MOSTLY NO, NO, or CAN\u2019T SAY, and an open question leads with the answer itself, stated plainly, with the verdict behind it. Underneath, the scale never changes \u2014 YES is TRUE in the question\u2019s own words \u2014 so every check stays comparable with every other.'),
       const _Rule('What other AIs think',
           'After our verdict, other AI systems are asked the same claim blind \u2014 they never see our answer. Their verdicts appear in their own section as opinion, not evidence. When they disagree, we re-examine the evidence before the check is final; a verdict only ever moves on evidence.'),
       const _Rule('Why the other AIs sometimes disagree',
@@ -3772,6 +3988,64 @@ class SupportPage extends StatelessWidget {
           'Filing needs no account. An email is used only to send your verdict, and only if you ask. There is no token and no payment for verdicts \u2014 the only incentive is getting it right.'),
       const _Rule('Timestamps on everything',
           'Every verdict shows the date and time it was reached, so you can judge for yourself how fresh it is.'),
+      const SizedBox(height: 28),
+      const Text('Disclaimer',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'Shield of Light is an independent fact-checking node run from Québec, Canada. Everything published here — verdicts, summaries, and the opinions of the AI panellists — is general information, offered in good faith. It is not professional advice of any kind.',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 12),
+      const _Rule('Not legal advice',
+          'Nothing here is legal advice, or a substitute for a lawyer\u2019s advice on your situation.'),
+      const _Rule('Not medical advice',
+          'Nothing here diagnoses or treats anything, or replaces the advice of a physician or another qualified health professional. For health decisions, consult one.'),
+      const _Rule('Not financial advice',
+          'Nothing here is financial, investment, tax, or accounting advice, or a recommendation to buy, sell, or hold anything — Bitcoin included. For money decisions, consult a qualified professional.'),
+      const _Rule('Checked with care, never guaranteed',
+          'Every verdict rests on the sources linked in it, as they stood when the verdict was reached. Sources change, new evidence appears, and mistakes happen — including ours. That is why corrections go on the public record, prominently. No verdict is a warranty of accuracy, completeness, or currency, and the Shield accepts no liability for decisions made in reliance on one.'),
+      const _Rule('AI takes part',
+          'Checks are researched and drafted with the help of AI systems, and the "What other AIs think" panel is AI opinion, presented as such. AI systems can be wrong, including confidently wrong — the linked sources, not the AI, are the evidence.'),
+      const _Rule('Independent',
+          'The Shield is not affiliated with, endorsed by, or acting on behalf of any source, organization, platform, or AI provider it cites or consults.'),
+      const _Rule('Links leave the Shield',
+          'Linked pages belong to their owners. The Shield does not control them and is not responsible for their content.'),
+      const _Rule('Donations are gifts',
+          'Donations are voluntary gifts that keep the node running. They are not payment for a service, they buy no verdict and no influence, and no tax receipt is issued — the Shield is not a registered charity. Bitcoin donations are irreversible once sent.'),
+      const _Rule('Spot an error?',
+          'Corrections are welcome, and are themselves checked; when one holds, the fix goes on the record. See "Contact the Shield" above.'),
+      const Text('This disclaimer may change; the version on this page is the current one.',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 20),
+      const Text('Version française',
+          style: TextStyle(
+              color: kGold, fontSize: 17, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'Shield of Light est un service indépendant de vérification des faits, exploité depuis le Québec, au Canada. Tout ce qui est publié ici — verdicts, résumés et opinions des panélistes IA — est de l\u2019information générale, offerte de bonne foi. Il ne s\u2019agit pas d\u2019un avis professionnel, de quelque nature que ce soit.',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 12),
+      const _Rule('Pas un avis juridique',
+          'Rien ici ne constitue un avis juridique ni ne remplace les conseils d\u2019un avocat sur votre situation.'),
+      const _Rule('Pas un avis médical',
+          'Rien ici ne pose de diagnostic, ne traite quoi que ce soit, ni ne remplace l\u2019avis d\u2019un médecin ou d\u2019un autre professionnel de la santé qualifié. Pour toute décision de santé, consultez-en un.'),
+      const _Rule('Pas un avis financier',
+          'Rien ici ne constitue un avis financier, fiscal, comptable ou en placement, ni une recommandation d\u2019acheter, de vendre ou de conserver quoi que ce soit — y compris le bitcoin. Pour toute décision d\u2019argent, consultez un professionnel qualifié.'),
+      const _Rule('Vérifié avec soin, jamais garanti',
+          'Chaque verdict repose sur les sources qui y sont liées, telles qu\u2019elles étaient au moment où le verdict a été rendu. Les sources changent, de nouvelles preuves apparaissent, et les erreurs arrivent — y compris les nôtres. C\u2019est pourquoi les corrections sont publiées au grand jour, bien en vue. Aucun verdict ne constitue une garantie d\u2019exactitude, d\u2019exhaustivité ou d\u2019actualité, et Shield of Light n\u2019accepte aucune responsabilité pour les décisions prises sur la foi d\u2019un verdict.'),
+      const _Rule('L\u2019IA participe',
+          'Les vérifications sont recherchées et rédigées avec l\u2019aide de systèmes d\u2019IA, et le panneau « Ce que les autres IA en pensent » est une opinion d\u2019IA, présentée comme telle. Les systèmes d\u2019IA peuvent se tromper, y compris avec assurance — les sources liées, et non l\u2019IA, sont la preuve.'),
+      const _Rule('Indépendant',
+          'Shield of Light n\u2019est affilié à aucune des sources, organisations, plateformes ou fournisseurs d\u2019IA qu\u2019il cite ou consulte, n\u2019est endossé par aucun d\u2019eux et n\u2019agit pour le compte d\u2019aucun d\u2019eux.'),
+      const _Rule('Les liens quittent Shield of Light',
+          'Les pages liées appartiennent à leurs propriétaires. Shield of Light ne les contrôle pas et n\u2019est pas responsable de leur contenu.'),
+      const _Rule('Les dons sont des cadeaux',
+          'Les dons sont des cadeaux volontaires qui font fonctionner le service. Ils ne sont pas le paiement d\u2019un service, n\u2019achètent ni verdict ni influence, et aucun reçu fiscal n\u2019est émis — Shield of Light n\u2019est pas un organisme de bienfaisance enregistré. Les dons en bitcoin sont irréversibles une fois envoyés.'),
+      const _Rule('Vous avez repéré une erreur?',
+          'Les corrections sont les bienvenues et sont elles-mêmes vérifiées; lorsqu\u2019une correction tient, la correction est publiée au grand jour. Voir « Contact the Shield » ci-dessus.'),
+      const Text('Cet avis peut changer; la version sur cette page est la version en vigueur.',
+          style: TextStyle(color: kMuted)),
       const SizedBox(height: 28),
       const Center(
         child: Text('Shield of Light \u00b7 Version $kAppVersion',
