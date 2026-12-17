@@ -1,5 +1,53 @@
 [
  {
+  "number": 15,
+  "claim": "The moon is made of green cheese and NASA confirmed it yesterday in a press release.",
+  "verdict": "FALSE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 99,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T13:13:58-05:00",
+  "restatement": "The Moon is a rocky body — basaltic maria, anorthositic highlands, a silicate mantle and a small iron-rich core — and 'the Moon is made of green cheese' is a 16th-century proverb for an obvious absurdity, which NASA has only ever repeated as an April Fools' joke.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "'The moon is made of green cheese' is a proverb for an absurdity, recorded in John Heywood's Proverbs in 1546 ('green' meant new or unaged), with roots in older fables of a simpleton mistaking the Moon's reflection for a cheese. No NASA press release confirms it: NASA's Moon-related release of 2026-12-17 is about Moon Base and Artemis architecture. NASA's only green-cheese item is its 2002 April 1 April Fools' APOD spoof, which itself calls the myth a claim so clearly false no one will believe it."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "Apollo returned 382 kg of lunar rock and soil in some 2,200 samples — basalts, anorthosites, breccias and impact glass, analysed worldwide for five decades; Luna and Chang'e samples agree. NASA's lunar fact sheet gives a mean density of 3,344 kg/m3, about three times cheese's, and seismic, gravity and rotational data describe a feldspar-rich crust, a silicate mantle and a small iron-rich core."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Britannica's lunar rocks and soil account independently records igneous surface rocks — iron-rich basalt maria and aluminium-rich anorthosite highlands, with silicate and oxide minerals and no dairy material. No reputable source reports any NASA cheese confirmation; recent independent fact-checks rate the plain cheese claim false on the same evidence."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "Everything in the claim's favour is joking or folkloric: the 1546 proverb (a metaphor for credulity), NASA's 2002 April Fools' spoof, and an April 1, 2024 tongue-in-cheek arXiv paper fitting cheese spectra to the Moon. None is a press release, none is from yesterday, and none asserts the claim seriously."
+   },
+   {
+    "angle": "Precision",
+    "text": "Both halves fail as stated: the Moon is silicate rock with a small iron-rich core, not green cheese; and NASA issued no such press release yesterday (2026-12-16) or ever — its only green-cheese item is the labelled 2002 April Fools' spoof."
+   }
+  ],
+  "counterEvidence": "Returned samples come from a limited set of landing sites and the interior model rests partly on Apollo-era seismology and orbital data, so the whole Moon has not been directly sampled. That does not rescue the claim: samples, measured density, and global orbital mineral maps all agree, and a cheese Moon would have about a third of the Moon's actual mass.",
+  "caveats": "'Yesterday' is read relative to the filing date, 2026-12-17, i.e. 2026-12-16; NASA's releases around that date were searched and none concerns lunar composition. The verdict addresses the literal claim; as a joke or idiom, the phrase needs no checking.",
+  "sources": [
+   "https://science.nasa.gov/image-article/apod-2002-april-1-hubble-resolves-expiration-date-for-green-cheese-moon",
+   "https://www.nasa.gov/general/nasa-updates-exploration-architecture-to-align-with-space-policy/",
+   "https://curator.jsc.nasa.gov/lunar/",
+   "https://en.wikipedia.org/wiki/The_Moon_is_made_of_green_cheese",
+   "https://www.britannica.com/place/Moon/Lunar-rocks-and-soil",
+   "https://en.wikipedia.org/w/index.php?title=Geology_of_the_Moon&oldid=1360939379"
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the Moon is composed of rock and dust, not cheese, and NASA has never issued a press release claiming otherwise; this is a long-debunked myth. Gemini (gemini-3.5-flash) gave no answer — the blind call timed out twice. Panel agreement: 100% of responding panellists (1 of 1).",
+  "aiAgreementPct": 100,
+  "hash": "293f3b5f5b67a148871d8224f1e4b5e5c5b4540d6634f5ed5269cb27a61fc6e3",
+  "form": null,
+  "refreshOf": null,
+  "changes": []
+ },
+ {
   "number": 14,
   "refreshOf": 13,
   "claim": "Was 911 an inside job?",
@@ -204,7 +252,10 @@
   ],
   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 100% — no model named 'GPT-6.3 Astra' exists, so the claimed capabilities and metrics are entirely fabricated. Disagrees on the scale (FALSE vs MOSTLY FALSE). OpenRouter (z-ai/glm-5.3:free), blind: UNVERIFIABLE, 82% — no model named 'GPT-6.3 Astra' is known to exist, the claim cites no benchmark or testable details, and 'up to 50% accuracy' on binary roulette outcomes is chance-level. Disagrees. Re-examination: both panellists deny the model exists, contradicted by OpenAI's December 11, 2026 launch post and independently demonstrated native video understanding (Check #009); the OpenRouter panellist's chance-level point is sound and already built into the node's precision angle. Neither points to any controlled test the node missed. The verdict stands.",
   "aiAgreementPct": 0,
-  "hash": "2a1df6ae1d5adee36acc720bc6774a0914733e79f875263c6512833321597843"
+  "hash": "2a1df6ae1d5adee36acc720bc6774a0914733e79f875263c6512833321597843",
+  "form": null,
+  "refreshOf": null,
+  "changes": null
  },
  {
   "number": 11,
@@ -280,7 +331,8 @@
    "Verdict unchanged — TRUE, Very high confidence (~99%), the same as Check #006.",
    "What was added: the blind AI consensus, which Check #006 predates — Gemini and OpenRouter's Nemotron both answered TRUE at 100%; panel agreement 100%."
   ],
-  "hash": "0d19793429bfcc82af8038871a3eaac850a1b39387b9b8643b5ed65d704aa657"
+  "hash": "0d19793429bfcc82af8038871a3eaac850a1b39387b9b8643b5ed65d704aa657",
+  "form": null
  },
  {
   "number": 10,
@@ -343,7 +395,10 @@
   ],
   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 95% — the cited model versions do not exist and no credible research describes distracting AI agents with planted video games in AWS. Disagrees with the node. Gemini (gemini-3.5-flash) did not answer: its call failed with a non-quota error ('The read operation timed out'), so the panel is the panellist that answered. Re-examination: the panellist's reason denies the models and research exist, contradicted by Tracebit's own research page and independent coverage by BleepingComputer and The Register; the verdict stands.",
   "aiAgreementPct": 0,
-  "hash": "f31e9cf4217426d4a5f74a4df1727e8bbd60a3c6eda807dd874203c392afe4dc"
+  "hash": "f31e9cf4217426d4a5f74a4df1727e8bbd60a3c6eda807dd874203c392afe4dc",
+  "form": null,
+  "refreshOf": null,
+  "changes": null
  },
  {
   "number": 9,
@@ -402,7 +457,10 @@
   ],
   "aiConsensus": "Gemini (gemini-3.5-flash): FALSE, 95% — no model named GPT-6.3 Astra exists and current AI cannot perform accurate note-by-note guitar video transcription. Disagrees. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free): FALSE, 95% — GPT-6.3 Astra does not exist; OpenAI's latest model is GPT-4o (as of 2024). Disagrees. Re-examination: both panellists deny the model's existence, contradicted by OpenAI's December 11, 2026 launch post and independent Astra-made guitar tab demos published within days; the OpenRouter panellist's knowledge ends in 2024. Their accuracy caution is already reflected in the MIXED verdict. The verdict stands.",
   "aiAgreementPct": 0,
-  "hash": "2e15efbadc0697f21954468942e7fd946f0866df42397889848224d99c91e918"
+  "hash": "2e15efbadc0697f21954468942e7fd946f0866df42397889848224d99c91e918",
+  "form": null,
+  "refreshOf": null,
+  "changes": null
  },
  {
   "number": 8,
@@ -460,7 +518,10 @@
   ],
   "aiConsensus": "Gemini (asked blind) said FALSE at 100% confidence. Panel agreement with our verdict: 0%. It held that OpenAI had produced no proof at all; the documented Dec 14-15 release and two independent Lean builds contradict that, so the verdict stands.",
   "aiAgreementPct": 0,
-  "hash": "d78e9a7b2ef2b2641458d6180bb01acc4656a79620957734d7df623f352f8563"
+  "hash": "d78e9a7b2ef2b2641458d6180bb01acc4656a79620957734d7df623f352f8563",
+  "form": null,
+  "refreshOf": null,
+  "changes": null
  },
  {
   "number": 7,
@@ -518,7 +579,10 @@
   ],
   "aiConsensus": "Gemini (asked blind) said FALSE at 95% confidence. Panel agreement with our verdict: 0%. It cited the 2024 edition's figures ($4,035 / $14,090); re-examination showed those are the superseded earlier edition, so the verdict stands.",
   "aiAgreementPct": 0,
-  "hash": "b47e24f71dfdcdd79d65d00e9cf7363641a3890828b1cf5a45ee5f6ee9f4e946"
+  "hash": "b47e24f71dfdcdd79d65d00e9cf7363641a3890828b1cf5a45ee5f6ee9f4e946",
+  "form": null,
+  "refreshOf": null,
+  "changes": null
  },
  {
   "number": 6,
@@ -578,7 +642,10 @@
     "url": "https://www.britannica.com/science/space-exploration/The-Apollo-lunar-landings-and-Apollo-Soyuz"
    }
   ],
-  "hash": "3232bb9e262670e674ad236d80696f3d07cf61a8f4cf9fe89270b880d4335426"
+  "hash": "3232bb9e262670e674ad236d80696f3d07cf61a8f4cf9fe89270b880d4335426",
+  "form": null,
+  "refreshOf": null,
+  "changes": null
  },
  {
   "number": 5,
@@ -634,7 +701,10 @@
     "url": "https://www.wamc.org/2026-02-20/the-economy-slowed-in-the-last-3-months-of-the-year-but-was-still-solid-in-2025"
    }
   ],
-  "hash": "a0c3777a462f2fa71b5d1a66a816ebc0de44f7aae937dd3cf6505d782bec6e08"
+  "hash": "a0c3777a462f2fa71b5d1a66a816ebc0de44f7aae937dd3cf6505d782bec6e08",
+  "form": null,
+  "refreshOf": null,
+  "changes": null
  },
  {
   "number": 4,
@@ -686,7 +756,10 @@
     "url": "https://www.facebook.com/share/1ALVFnuMoE/"
    }
   ],
-  "hash": "89680fcff88c4a7cd3125bb74c56935fc3156b823534d19f528e88749721b55c"
+  "hash": "89680fcff88c4a7cd3125bb74c56935fc3156b823534d19f528e88749721b55c",
+  "form": null,
+  "refreshOf": null,
+  "changes": null
  },
  {
   "caveats": "Absence of an independent audit is established by targeted search of English-language press and analyst sources, not proof none exists anywhere. The minted-claims figure is project-published, though precise and in principle verifiable on-chain. Swarm's current homepage no longer displays the 3M/128K figures.",
@@ -742,7 +815,10 @@
    }
   ],
   "verdict": "MOSTLY FALSE",
-  "hash": "86f71f76bbcb01823f61454b79cefc0d19cec919bc3f6d7469740ed861c92664"
+  "hash": "86f71f76bbcb01823f61454b79cefc0d19cec919bc3f6d7469740ed861c92664",
+  "form": null,
+  "refreshOf": null,
+  "changes": null
  },
  {
   "caveats": "Some Commission findings rest on detainee interrogation reports, flagged as such by the Commission. NIST's WTC 7 modelling cannot be fully reproduced because not all input data was released. The verdict addresses the public evidence; it cannot prove a negative about a hypothetical perfectly concealed operation.",
@@ -803,7 +879,9 @@
   ],
   "verdict": "FALSE",
   "form": "polar-question",
-  "hash": "504fedaff0b6bf636d0c1d00932006f6cff20adf7311bb39948e3752cae418ef"
+  "hash": "504fedaff0b6bf636d0c1d00932006f6cff20adf7311bb39948e3752cae418ef",
+  "refreshOf": null,
+  "changes": null
  },
  {
   "caveats": "Key academic sources are arXiv preprints, not peer-reviewed. The ~17,000-owners figure reaches us via Reuters/AP reporting of Wiz's work, not a published dataset. Registration counters are platform self-reports.",
@@ -859,6 +937,9 @@
    }
   ],
   "verdict": "MOSTLY FALSE",
-  "hash": "3baa48bdd27731ec95dc01c8992b1dfa8dbe9bf437bcbd6d80b848a4c8b82d27"
+  "hash": "3baa48bdd27731ec95dc01c8992b1dfa8dbe9bf437bcbd6d80b848a4c8b82d27",
+  "form": null,
+  "refreshOf": null,
+  "changes": null
  }
 ]
