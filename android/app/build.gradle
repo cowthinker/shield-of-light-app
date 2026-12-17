@@ -49,6 +49,14 @@ android {
             shrinkResources = false
         }
     }
+
+    // AGP 9.3.1's lint crashes (NoSuchMethodError in its own JavaDoc parser)
+    // while analysing the image_picker_android library — an AGP/lint internal
+    // bug, not a code finding. Release lint is off; the release gates are
+    // flutter analyze and the post-build binary audit.
+    lint {
+        checkReleaseBuilds = false
+    }
 }
 
 flutter {
