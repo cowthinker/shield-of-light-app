@@ -1,26 +1,34 @@
 [
-  {
-    "id": 1,
-    "headline": "8 minutes ago, King Charles made a SAD Announcement! Prince William has… See more",
-    "source": "dreamstory-usa.com",
-    "date": "2026-12-03",
-    "verdict": "EMPTY",
-    "comment": "Saved you the click: there is no announcement. The article itself admits it found no credible evidence King Charles made any \"sad announcement\" about Prince William — the rest is 1,500 words about why royal clickbait spreads. No palace statement, no named source, nothing happened \"8 minutes ago.\"\n\n🔍 Bait verdict: EMPTY — the headline promises news the article says doesn't exist.\n— Summarised by Shield of Light, so you don't have to click."
-  },
-  {
-    "id": 2,
-    "headline": "A Chernobyl Fungus Appears to Have Evolved an Incredible Ability",
-    "source": "ScienceAlert via wikinews.live",
-    "date": "2026-12-11",
-    "verdict": "REAL, BUT INFLATED",
-    "comment": "The ability: a black fungus, Cladosporium sphaerospermum, grows on the walls inside Chernobyl's reactor building and seems to grow better under ionizing radiation. Its melanin may harvest radiation for energy (\"radiosynthesis,\" proposed 2008), and on the ISS in 2022 it measurably blocked radiation — so it might one day shield astronauts. Honest catch the headline skips: nobody has actually proven it converts radiation into energy. That part is still a theory.\n\n🔍 Bait verdict: REAL, BUT INFLATED — fascinating fungus, unproven superpower.\n— Summarised by Shield of Light, so you don't have to click."
-  },
-  {
-    "id": 3,
-    "headline": "Scientists Discover a Vegetarian Spider, Upending a Longstanding Assumption",
-    "source": "Boston.com via all-creatures.org",
-    "date": "",
-    "verdict": "DELIVERS",
-    "comment": "It's real: Bagheera kiplingi, a jumping spider in Costa Rica and Mexico, eats the nutritious Beltian bodies on ant-acacia trees instead of prey — the first known mostly-vegetarian spider among ~40,000 species scientists assumed were all meat-eaters. It dodges the tree's stinging guard ants with sharp eyesight and agility (and occasionally steals ant larvae, so \"mostly\" vegetarian). Published in Current Biology.\n\n🔍 Bait verdict: DELIVERS — the headline's promise is exactly what the article proves.\n— Summarised by Shield of Light, so you don't have to click."
-  }
+ {
+  "id": 4,
+  "headline": "Evidence from scaling agents at Anthropic",
+  "source": "anthropic.com",
+  "date": "",
+  "verdict": "DELIVERS",
+  "comment": "The headline isn't hiding a trick: Anthropic says its Claude agents now outnumber its employees by about eight to one — about 43,000 agents running at any one time in October 2026, compared with about 5,300 employees — and larger agent teams reach the same result much faster for only a little more computing power, measured by a “team scaling factor” of 0.38 to 0.91 across 14 tests. A 100-agent team reached 95% of its final score about 10 times faster than a 10-agent team, and in a drug-design test, 100 agents matched a 10-agent team's predicted antibody design quality in about half the time. Honest catch the headline omits: with enough time, smaller teams eventually match larger ones, each added agent helps less than the one before, and this is Anthropic's own internal evidence, not independent replication.\n\n🔍 Bait verdict: DELIVERS — the title promises evidence from scaling agents, and the article provides it, with numbers.\n— Summarised by Shield of Light, so you don't have to click."
+ },
+ {
+  "id": 1,
+  "headline": "8 minutes ago, King Charles made a SAD Announcement! Prince William has… See more",
+  "source": "dreamstory-usa.com",
+  "date": "2026-12-03",
+  "verdict": "EMPTY",
+  "comment": "Saved you the click: there is no announcement. The article itself admits it found no credible evidence King Charles made any \"sad announcement\" about Prince William — the rest is 1,500 words about why royal clickbait spreads. No palace statement, no named source, nothing happened \"8 minutes ago.\"\n\n🔍 Bait verdict: EMPTY — the headline promises news the article says doesn't exist.\n— Summarised by Shield of Light, so you don't have to click."
+ },
+ {
+  "id": 2,
+  "headline": "A Chernobyl Fungus Appears to Have Evolved an Incredible Ability",
+  "source": "ScienceAlert via wikinews.live",
+  "date": "2026-12-11",
+  "verdict": "REAL, BUT INFLATED",
+  "comment": "The ability: a black fungus, Cladosporium sphaerospermum, grows on the walls inside Chernobyl's reactor building and seems to grow better under ionizing radiation. Its melanin may harvest radiation for energy (\"radiosynthesis,\" proposed 2008), and on the ISS in 2022 it measurably blocked radiation — so it might one day shield astronauts. Honest catch the headline skips: nobody has actually proven it converts radiation into energy. That part is still a theory.\n\n🔍 Bait verdict: REAL, BUT INFLATED — fascinating fungus, unproven superpower.\n— Summarised by Shield of Light, so you don't have to click."
+ },
+ {
+  "id": 3,
+  "headline": "Scientists Discover a Vegetarian Spider, Upending a Longstanding Assumption",
+  "source": "Boston.com via all-creatures.org",
+  "date": "",
+  "verdict": "DELIVERS",
+  "comment": "It's real: Bagheera kiplingi, a jumping spider in Costa Rica and Mexico, eats the nutritious Beltian bodies on ant-acacia trees instead of prey — the first known mostly-vegetarian spider among ~40,000 species scientists assumed were all meat-eaters. It dodges the tree's stinging guard ants with sharp eyesight and agility (and occasionally steals ant larvae, so \"mostly\" vegetarian). Published in Current Biology.\n\n🔍 Bait verdict: DELIVERS — the headline's promise is exactly what the article proves.\n— Summarised by Shield of Light, so you don't have to click."
+ }
 ]
