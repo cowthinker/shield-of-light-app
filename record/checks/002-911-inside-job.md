@@ -1,0 +1,29 @@
+# Fact-Check #002 — 2026-12-15 (filed via the Shield of Light front door, request #1)
+
+**Claim:** "9/11 was an inside job" — as filed: "Was 911 an inside job?"
+
+**Verdict: FALSE** — Confidence: Very high (~97%)
+
+## Five-angle findings
+
+1. **Original source:** The claim has no single originator; it assembled in layers 2001–2005 — day-of false-flag assertions by radio hosts, Thierry Meyssan's 2002 bestseller *9/11: The Big Lie* (Pentagon missile, remote-controlled planes), the 2002–04 book wave (Griffin's *The New Pearl Harbor*, Ruppert's stand-down thesis), and the 2005 film *Loose Change*, which bundled controlled demolition, a Pentagon missile, and a Flight 93 switch into the viral package. The wording later drifted from specific, falsifiable mechanisms toward the vague umbrella slogan.
+2. **Primary sources:** The bipartisan 9/11 Commission (2.5M+ pages, 1,200+ interviews) attributed the attacks to 19 al-Qaeda hijackers in an operation conceived by Khalid Sheikh Mohammed and authorised/financed by bin Laden; it found no evidence of US government orchestration. NIST's engineering investigation concluded the towers fell from impact damage plus dislodged fireproofing plus fires, and WTC 7 from ~7 hours of uncontrolled fires causing thermal expansion that unseated a girder at Column 79; NIST explicitly tested and rejected controlled demolition ("no corroborating evidence"). Bin Laden publicly claimed responsibility in his October 2004 videotape.
+3. **Reputable secondary sources:** Popular Mechanics' "Debunking 9/11 Myths" (70+ experts) addressed each major sub-claim — melted steel (collapse never required melting; steel loses ~half its strength by ~600 °C), dust "squibs" (pancaking floors ejecting air), the Pentagon hole (ASCE: ~75-ft breach; wreckage and remains recovered and DNA-identified), and NORAD (only 14 alert jets in the continental US; transponders off; 4,500 radar blips). Snopes has refuted ~20 related rumours; AP and Full Fact rate the recurring sub-claims false. No reputable outlet credits the claim.
+4. **Contradictions (both directions):** Proponents' strongest points, fairly stated: WTC 7's conceded ~2.25 s free-fall interval and the University of Alaska Fairbanks study concluding fire alone didn't cause its collapse; 118 FDNY witnesses describing explosions; genuinely anomalous pre-9/11 put-option volume on the hijacked airlines; NIST's refusal to release full modelling data. Rebuttals: NIST's internal-progressive-collapse mechanism (penthouse sank first — the opposite order from demolition); no seismic blast signature, no blast hardware recovered, collapses initiated at impact floors; the put options were traced 95% to one institutional investor running a paired strategy (it also bought 115,000 American Airlines shares) with no al-Qaeda ties; steel-frame fire collapses have precedents and successors (Kader 1993, Plasco 2017).
+5. **Precision:** "Inside job" conflates four claims. (1) The government planned/executed it (MIHOP) — unsupported and contradicted by the physical and documentary record. (2) Officials knew the specific plot and let it happen (LIHOP) — unsupported: warnings were fragmentary, no specific date/targets/method, no stand-down order documented. (3) The government had warnings and failed to connect them — **strongly supported**: the Commission documented failures of "imagination, policy, capabilities, and management," including the CIA's 18-month failure to watchlist two known hijackers inside the US. (4) The government exploited the attacks afterward — partly supported (PATRIOT Act, DHS, and an Iraq case the Senate Intelligence Committee found included unsupported al-Qaeda claims) — but post-attack opportunism is not evidence of pre-attack authorship.
+
+**Precise restatement:** The US government received general warnings and several relevant fragments before 9/11, failed across multiple agencies to connect or act on them, and afterward used the crisis to enact sweeping policies. The public evidence does not establish that it planned, executed, or deliberately permitted the attacks.
+
+## Strongest evidence against this verdict
+The genuine anomalies and gaps proponents cite are real: WTC 7's free-fall interval (conceded by NIST itself), the UAF study dissenting from NIST's WTC 7 conclusion, the put-option anomaly flagged by regulators, NIST's non-release of full model data, and the 9/11 Commission Report's silence on WTC 7. These justify continued scrutiny of the official investigations' completeness. None of them, individually or together, supplies the affirmative evidence an inside job requires — no orders, no hardware, no whistleblower, no blast record — after 24 years.
+
+## Caveats
+Some Commission findings rest on detainee interrogation reports (flagged as such by the Commission itself). NIST's WTC 7 modelling cannot be fully reproduced because not all input data was released. This verdict addresses the public evidence; it cannot prove a negative about a hypothetical perfectly concealed operation — it records that the required evidence has never appeared while a detailed alternative attribution has.
+
+## Sources
+- 9/11 Commission Report (executive summary & Ch. 5) — https://www.9-11commission.gov/report/911Report_Exec.htm
+- NIST WTC investigation — https://www.nist.gov/world-trade-center-investigation/about-investigation
+- Popular Mechanics, Debunking 9/11 Myths — https://southerncrossreview.org/41/9-11.htm
+- CFR, Ten Resources Debunking September 11 Conspiracy Theories — https://www.cfr.org/articles/ten-resources-debunking-september-11-conspiracy-theories
+- FBI PENTTBOM investigation — https://www.fbi.gov/history/famous-cases/911-investigation
+- Poynter, How Sept. 11 helped shape modern misinformation — https://www.poynter.org/fact-checking/2021/how-sept-11-helped-shape-modern-misinformation-and-conspiracy-theories/
