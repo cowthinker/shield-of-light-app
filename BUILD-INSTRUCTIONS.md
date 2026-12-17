@@ -2,7 +2,7 @@
 
 Flutter source for the Shield of Light fact-check node app
 (Library + search, file-a-claim with on-device screenshot OCR,
-Android Share To target, My requests, Support/donations).
+Android Share To target, Your requests, Support/donations).
 
 ## Cloud build (GitHub Actions)
 1. Create a GitHub repository and upload ALL files in this folder
