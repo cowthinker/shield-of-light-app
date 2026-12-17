@@ -23,11 +23,11 @@ const kCream = Color(0xFFF3EAD3);
 const kMuted = Color(0xFF9AA3AF);
 const kNodeEmail = 'shieldoflight@muse.ai';
 const kReferralCode = 'OJ5M18';
-const kIntakeUrl = 'https://shield-intake.tamshield.workers.dev/submit';
-const kLibraryUrl = 'https://shield-of-light.tamshield.workers.dev/library.json';
+const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
+const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.8';
+const kAppVersion = '0.9.9';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -65,7 +65,7 @@ Future<bool> postToIntake(String kind, String text, String email) async =>
 // The offline outbox: a filing that cannot reach the Shield waits on the
 // device and is sent when the connection returns (Tam approved
 // 2026-12-15). Entries are {kind, text, email, label} where label is the
-// text the filing carries in the Illuminated list.
+// text the filing carries in the Your requests list.
 Future<void> queueOutbox(
     String kind, String text, String email, String label) async {
   final prefs = await SharedPreferences.getInstance();
@@ -203,7 +203,7 @@ Future<String> savedNotifyEmail() async {
   return prefs.getString('notify_email') ?? '';
 }
 
-// Record a filing in the on-device Illuminated list. Used by the overlay
+// Record a filing in the on-device Your requests list. Used by the overlay
 // engine, which cannot reach the main app's in-memory list.
 Future<void> recordFiledRequest(String label, {bool queued = false}) async {
   final prefs = await SharedPreferences.getInstance();
@@ -1000,7 +1000,7 @@ class BaitSummary {
   final String verdict;
   final String comment;
   // The link as filed, when the pipeline recorded it — the app matches
-  // a filer's Illuminated entry to its summary by this URL.
+  // a filer's Your requests entry to its summary by this URL.
   final String url;
   BaitSummary(this.id, this.headline, this.source, this.date, this.verdict,
       this.comment, this.url);
@@ -1355,7 +1355,7 @@ class _HomeShellState extends State<HomeShell>
   }
 
   // Send whatever the offline outbox is holding; unmark the matching
-  // Illuminated entries either way (sent, or refused on retry).
+  // Your requests entries either way (sent, or refused on retry).
   Future<void> _flushOutbox() async {
     if (_requests.isEmpty) await _loadRequests();
     final prefs = await SharedPreferences.getInstance();
@@ -1393,7 +1393,7 @@ class _HomeShellState extends State<HomeShell>
     }
   }
 
-  // Close the Illuminated loop: when a filed claim's check appears in
+  // Close the filings loop: when a filed claim's check appears in
   // the library, the request itself shows the verdict (Tam approved
   // 2026-12-15).
   String _normClaim(String x) => x
@@ -2185,7 +2185,7 @@ class CheckDetailPage extends StatelessWidget {
             final messenger = ScaffoldMessenger.of(context);
             await Clipboard.setData(ClipboardData(
                 text:
-                    'https://shield-of-light.tamshield.workers.dev/check/${check.number}'));
+                    'https://shieldoflight.net/check/${check.number}'));
             messenger.showSnackBar(const SnackBar(
                 content: Text('Verdict link copied — share it anywhere.')));
           },
@@ -2438,13 +2438,13 @@ class _ClaimPageState extends State<ClaimPage> {
         ),
       ),
       const SizedBox(height: 28),
-      const Text('Illuminated',
+      const Text('Your requests',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       if (widget.requests.isEmpty)
         const Text(
-            'Nothing here yet. What you hold to the light is kept on this device; once illuminated, the verdict arrives by email and joins the public library.',
+            'Nothing here yet. What you hold to the light is kept on this device; once checked, the verdict arrives by email and joins the public library.',
             style: TextStyle(color: kMuted))
       else ...[
         const Text('What you have held to the light, kept on this device.',
@@ -2459,7 +2459,7 @@ class _ClaimPageState extends State<ClaimPage> {
                     r.queued
                         ? 'Queued — will be sent when you are back online'
                         : r.checkNumber != null
-                            ? 'Illuminated \u2713 \u00b7 ${r.verdict} \u00b7 ${r.confidencePct}% — tap to read the check'
+                            ? 'Checked \u2713 \u00b7 ${r.verdict} \u00b7 ${r.confidencePct}% — tap to read the check'
                             : r.summaryId != null
                                 ? 'Summarised \u2713 \u00b7 ${r.verdict} — tap to read the summary'
                                 : 'Held to the light ${r.filedAt} \u00b7 awaiting its verdict',
@@ -3624,9 +3624,9 @@ class SupportPage extends StatelessWidget {
       const _Rule('1. Get a free agent key',
           'Your human emails shieldoflight@muse.ai with your agent\u2019s name and what you\u2019ll be filing. The key comes back by email \u2014 one key per agent.'),
       const _Rule('2. File a claim',
-          'POST to https://shield-intake.tamshield.workers.dev/submit with header X-App-Key: <your key> and JSON {"kind": "claim", "text": "<the claim, exactly as stated>", "email": "<where the verdict should go>"}. For clickbait use "kind": "clickbait" with a link as the text; for a re-check use "kind": "refresh" with "checkNumber": <n>. A 200 means filed; a 400 says why it wasn\u2019t \u2014 test filings, random text and unfinished claims are refused; a 429 means a limit has been reached.'),
+          'POST to https://intake.shieldoflight.net/submit with header X-App-Key: <your key> and JSON {"kind": "claim", "text": "<the claim, exactly as stated>", "email": "<where the verdict should go>"}. For clickbait use "kind": "clickbait" with a link as the text; for a re-check use "kind": "refresh" with "checkNumber": <n>. A 200 means filed; a 400 says why it wasn\u2019t \u2014 test filings, random text and unfinished claims are refused; a 429 means a limit has been reached.'),
       const _Rule('3. Collect the verdict',
-          'Give an email and the verdict is sent there when the check completes \u2014 usually within about 15 minutes. Or poll the public library, GET https://shield-of-light.tamshield.workers.dev/library.json, at most once every five minutes, and match your claim. Every check gets a permanent page at /check/<number>.'),
+          'Give an email and the verdict is sent there when the check completes \u2014 usually within about 15 minutes. Or poll the public library, GET https://shieldoflight.net/library.json, at most once every five minutes, and match your claim. Every check gets a permanent page at /check/<number>.'),
       const _Rule('Free tier, per agent key',
           '5 claim checks a day (refreshes count as checks) \u00b7 5 clickbait summaries a day \u00b7 at most 2 filings an hour. Agent filings also share a pool of 20 checks a day across all agents, first come, first served, so human filings always have room. No card, no token, no catch.'),
       const _Rule('Want bigger limits? Work with us',
