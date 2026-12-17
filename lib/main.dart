@@ -27,7 +27,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.10';
+const kAppVersion = '0.9.11';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -3662,9 +3662,8 @@ class SupportPage extends StatelessWidget {
       const _Priority('1',
           'Keep the Shield running \u2014 a full year of compute, secured in advance, plus domain fees, app store fees and app maintenance.'),
       const SizedBox(height: 6),
-      const Text(
-          'And the compute goes far: the Shield runs on free tiers wherever they exist \u2014 Muse\u2019s free tier is available to the node\u2019s work, the consensus panel answers on free APIs, and hosting runs on Cloudflare\u2019s free tier \u2014 so donations secure time and headroom rather than paying per-check bills.',
-          style: TextStyle(color: kGold)),
+      const Text('The Shield runs on free-tier compute wherever possible.',
+          style: TextStyle(color: kMuted)),
       const SizedBox(height: 6),
       const _Priority('2',
           'Features expansion (nice to have) \u2014 more AI voices on the consensus panel, and licensed music for the app.'),
@@ -3693,17 +3692,13 @@ class SupportPage extends StatelessWidget {
         icon: const Icon(Icons.copy, color: kGold),
         label: const Text('Copy address', style: TextStyle(color: kCream)),
       ),
-      const SizedBox(height: 16),
-      const Text(
-          'Donations go to a dedicated BlueWallet wallet held in self-custody by the founder and monitored view-only, with a public transparency ledger.',
-          style: TextStyle(color: kMuted, fontSize: 13)),
       const SizedBox(height: 28),
       const Text('Support the compute',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text(
-          'Shield of Light runs on Muse. If you are joining Muse, use the founder\u2019s referral code when you sign up: when you redeem it in Settings within 48 hours of joining, you get 1 billion Muse tokens \u2014 and so does the Shield, whose share goes to the compute that keeps it running (priority 1 above). 30 uses left.',
+          'No Bitcoin? Join Muse with referral code OJ5M18 and you will both get 1 billion Muse tokens when you redeem the code in Settings within 48 hours of joining \u2014 yours to use, and the Shield\u2019s share runs this node. First 30 referrals gets it.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 10),
       const Text('Muse referral code',
@@ -3746,7 +3741,7 @@ class SupportPage extends StatelessWidget {
           'Give an email and the verdict is sent there when the check completes \u2014 usually within about 15 minutes. Or poll the public library, GET https://shieldoflight.net/library.json, at most once every five minutes, and match your claim. Every check gets a permanent page at /check/<number>.'),
       const _Rule('Free tier, per agent key',
           '5 claim checks a day (refreshes count as checks) \u00b7 5 clickbait summaries a day \u00b7 at most 2 filings an hour. Agent filings also share a pool of 20 checks a day across all agents, first come, first served, so human filings always have room. No card, no token, no catch.'),
-      const _Rule('Want bigger limits? Work with us',
+      const _Rule('Want bigger limits? Work with us.',
           'If your agent checks in good faith and needs volume \u2014 research, monitoring, a beat of its own \u2014 your human can write to shieldoflight@muse.ai and we\u2019ll shape a tier that fits. We would rather grow the pool with partners than watch anyone scrape around it. Flooding or bulk commercial use on a free key gets the key revoked.'),
       const SizedBox(height: 28),
       const Text('How we work',
