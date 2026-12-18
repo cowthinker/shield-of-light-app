@@ -28,7 +28,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.16';
+const kAppVersion = '0.9.17';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -484,12 +484,16 @@ class _PanelCardState extends State<PanelCard> {
                             style: const TextStyle(
                                 color: kCream, fontWeight: FontWeight.bold)),
                         const Spacer(),
-                        GestureDetector(
-                          onTap: _close,
-                          child: const Padding(
-                            padding: EdgeInsets.all(4),
-                            child:
-                                Icon(Icons.close, color: kMuted, size: 18),
+                        Semantics(
+                          button: true,
+                          label: 'Close',
+                          child: GestureDetector(
+                            onTap: _close,
+                            child: const Padding(
+                              padding: EdgeInsets.all(4),
+                              child: Icon(Icons.close,
+                                  color: kMuted, size: 18),
+                            ),
                           ),
                         ),
                       ]),
@@ -658,6 +662,24 @@ final orbitLight = ValueNotifier<Offset>(const Offset(0.5, 0.25));
 
 // ---------- Living light: animated emblem, dust, glow, entrances ----------
 
+// Accessibility (A2, 2026-12-17): ambient animations honour the OS
+// "remove animations" setting. Each ambient controller calls this from
+// didChangeDependencies: parked at [rest] when the setting is on,
+// running when it is off.
+void gateAmbient(AnimationController c, bool still, double rest,
+    {bool reverse = false}) {
+  if (still) {
+    c.stop();
+    c.value = rest;
+  } else if (!c.isAnimating) {
+    if (reverse) {
+      c.repeat(reverse: true);
+    } else {
+      c.repeat();
+    }
+  }
+}
+
 class ShieldEmblem extends StatefulWidget {
   final double size;
   final bool rays;
@@ -669,8 +691,12 @@ class ShieldEmblem extends StatefulWidget {
 class _ShieldEmblemState extends State<ShieldEmblem>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 18))
-        ..repeat();
+      AnimationController(vsync: this, duration: const Duration(seconds: 18));
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    gateAmbient(_c, MediaQuery.of(context).disableAnimations, 0);
+  }
   @override
   void dispose() {
     _c.dispose();
@@ -789,8 +815,12 @@ class DustField extends StatefulWidget {
 class _DustFieldState extends State<DustField>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 24))
-        ..repeat();
+      AnimationController(vsync: this, duration: const Duration(seconds: 24));
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    gateAmbient(_c, MediaQuery.of(context).disableAnimations, 0);
+  }
   @override
   void dispose() {
     _c.dispose();
@@ -845,8 +875,13 @@ class GlowButton extends StatefulWidget {
 class _GlowButtonState extends State<GlowButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1700))
-    ..repeat(reverse: true);
+      vsync: this, duration: const Duration(milliseconds: 1700));
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    gateAmbient(_c, MediaQuery.of(context).disableAnimations, 0.5,
+        reverse: true);
+  }
   @override
   void dispose() {
     _c.dispose();
@@ -886,9 +921,17 @@ class FadeIn extends StatefulWidget {
 class _FadeInState extends State<FadeIn> with SingleTickerProviderStateMixin {
   late final AnimationController _c =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 480));
+  bool _started = false;
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    // Remove-animations: appear at once, fully opaque, no slide.
+    if (MediaQuery.of(context).disableAnimations) {
+      _c.value = 1.0;
+      return;
+    }
     if (widget.delayMs == 0) {
       _c.forward();
     } else {
@@ -2051,7 +2094,12 @@ class _LibraryPageState extends State<LibraryPage> {
               : 'Every claim, held to the light.',
           style: const TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
       SizedBox(height: compact ? 6 : 12),
-      InkWell(
+      Semantics(
+        button: true,
+        label: _spoils
+            ? 'The spoils \u2014 switch to What the Light Found'
+            : 'What the Light Found \u2014 switch to The spoils',
+        child: InkWell(
         onTap: () => setState(() {
           _spoils = !_spoils;
           _page = 0;
@@ -2066,6 +2114,7 @@ class _LibraryPageState extends State<LibraryPage> {
             const Icon(Icons.swap_horiz, color: kGold, size: 20),
           ],
         ),
+      ),
       ),
       Padding(
         padding: EdgeInsets.all(compact ? 8 : 12),
@@ -3206,7 +3255,7 @@ Future<void> showShieldOverlay(BuildContext context) async {
   await FlutterOverlayWindow.showOverlay(
     width: (64 * dpr).round(),
     height: (196 * dpr).round(),
-    alignment: OverlayAlignment.topRight,
+    alignment: OverlayAlignment.centerRight,
     flag: OverlayFlag.defaultFlag,
     overlayTitle: 'Shield of Light',
     overlayContent: 'Hovering icons are on',
@@ -3219,16 +3268,12 @@ Future<void> showShieldOverlay(BuildContext context) async {
   try {
     await FlutterOverlayWindow.resizeOverlay(64, 196, true);
   } catch (_) {}
-  // Default spot (Tam, 2026-12-17): just below the Settings hovering-
-  // icons toggle, not the bottom corner. The toggle sits at the top of
-  // the Settings page (app bar + title + the switch row's top), so its
-  // underside is ~166dp down; 176dp parks the bubbles right under it,
-  // clear of the switch itself. moveOverlay takes dp (the plugin's
-  // Android side converts), and with top-right gravity x is the inset
-  // from the right edge. Still fully draggable from there.
-  try {
-    await FlutterOverlayWindow.moveOverlay(const OverlayPosition(8, 176));
-  } catch (_) {}
+  // Default spot: straight in the middle vertically, at the right
+  // edge (Tam, 2026-12-17). History: centre-right originally, bottom-
+  // right in v0.9.15 (too far down), just-below-the-toggle in v0.9.16
+  // (176dp still landed the bubbles on the switch - the app's title +
+  // now-playing bars make the page start lower than the estimate).
+  // Tam's call after seeing all three: the middle. Draggable as ever.
 }
 
 @pragma('vm:entry-point')
@@ -3250,11 +3295,28 @@ class OverlayWidget extends StatefulWidget {
 class _OverlayWidgetState extends State<OverlayWidget>
     with SingleTickerProviderStateMixin {
   late final AnimationController _breath = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 2600))
-    ..repeat(reverse: true);
+      vsync: this, duration: const Duration(milliseconds: 2600));
+  Timer? _healTimer;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.of(context).disableAnimations;
+    gateAmbient(_breath, still, 0.5, reverse: true);
+    // The size heal rides the breath-driven rebuilds; with the breath
+    // parked (remove-animations), a slow timer keeps the P4-18 heal
+    // ticking instead. Its own 2s throttle matches the cadence.
+    _healTimer?.cancel();
+    _healTimer = null;
+    if (still) {
+      _healTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+        if (mounted) _healOverlaySize();
+      });
+    }
+  }
 
   @override
   void dispose() {
+    _healTimer?.cancel();
     _breath.dispose();
     super.dispose();
   }
@@ -3458,7 +3520,12 @@ class _OverlayWidgetState extends State<OverlayWidget>
   }
 
   Widget _bubble(bool isShield, VoidCallback onTap) {
-    return GestureDetector(
+    // Accessibility (A1, 2026-12-17): the bubbles are custom-drawn tap
+    // targets; give them button semantics and a spoken label.
+    return Semantics(
+      button: true,
+      label: isShield ? 'Hold a claim to the light' : 'Summarise a link',
+      child: GestureDetector(
       onTap: onTap,
       child: AnimatedBuilder(
         animation: _breath,
@@ -3508,6 +3575,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -3567,11 +3635,16 @@ class _OverlayWidgetState extends State<OverlayWidget>
                         style: const TextStyle(
                             color: kCream, fontWeight: FontWeight.bold)),
                     const Spacer(),
-                    GestureDetector(
-                      onTap: _collapse,
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(Icons.close, color: kMuted, size: 18),
+                    Semantics(
+                      button: true,
+                      label: 'Close',
+                      child: GestureDetector(
+                        onTap: _collapse,
+                        child: const Padding(
+                          padding: EdgeInsets.all(4),
+                          child:
+                              Icon(Icons.close, color: kMuted, size: 18),
+                        ),
                       ),
                     ),
                   ]),
