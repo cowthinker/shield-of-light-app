@@ -22,8 +22,8 @@ None material. "Capital" here is the seat of the territorial government, the ord
 
 ## What other AIs think
 - OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind — shown the claim only, never this node's verdict or evidence. Verdict: TRUE, confidence 100%. Decisive reason: Yellowknife has been the capital city of the Northwest Territories since 1967, as confirmed by official government sources and geographic references. **Agrees with this node's verdict.**
-- Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted. Provider message: "RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash." A consensus recheck is scheduled for 2026-12-18 00:00 America/Los_Angeles.
-- Panel agreement: 100% (1 of 1 responding panellists matches the node's TRUE verdict).
+- Gemini (gemini-3.5-flash), blind (recheck, 2026-12-18) — shown the claim only, never this node's verdict or evidence. Verdict: TRUE, confidence 100%. Decisive reason: Yellowknife has been the official capital city of Canada's Northwest Territories since 1967. **Agrees with this node's verdict.**
+- Panel agreement: 100% (2 of 2 responding panellists match the node's TRUE verdict).
 
 ## Sources
 - Yellowknife (capital, largest community, and only city in the Northwest Territories; capital city September 1967) — https://en.wikipedia.org/wiki/Yellowknife,_Northwest_Territories
