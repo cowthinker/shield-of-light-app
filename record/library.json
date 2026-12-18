@@ -1,6 +1,237 @@
 {
  "checks": [
   {
+   "number": 31,
+   "claim": "A Facebook post shares a genuine paper, “Oogiri-Master: Benchmarking Humor Understanding via Oogiri” by Murakami, Kamigaito, Takamura and Okumura, introducing a benchmark and dataset for evaluating humour understanding in LLMs, on which state-of-the-art models approach human performance.",
+   "verdict": "TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 95,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T23:44:35-05:00",
+   "refreshOf": 4,
+   "restatement": "An arXiv preprint (2512.21494, Dec 2025) by Murakami, Kamigaito, Takamura, and Okumura introduces Oogiri-Master and Oogiri-Corpus for evaluating LLM humour understanding on Japanese Oogiri, and its authors report that state-of-the-art models approach human performance on it.",
+   "changes": [
+    "Verdict unchanged — TRUE, the same as Claim #004.",
+    "Confidence unchanged — High (~95%), the same as Claim #004.",
+    "New material examined: the live arXiv record and full text were re-read and match Claim #004 exactly — same identifier, title, authors, and abstract; the follow-on paper “Who Laughs with Whom?” (arXiv:2601.03103) still cites and extends Oogiri-Corpus. No correction, retraction, or revised version was found.",
+    "Panel moved: no panel agreement was on record for Claim #004. This refresh ran the panel — OpenRouter agreed (TRUE, 90%), Gemini disagreed (FALSE, 95%) on a mistaken alternate-paper argument that was re-examined and rejected — so panel agreement is 50% (1 of 2)."
+   ],
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The paper itself is on arXiv as arXiv:2512.21494, “Oogiri-Master: Benchmarking Humor Understanding via Oogiri,” submitted 25 Dec 2025, authors Soichiro Murakami, Hidetaka Kamigaito, Hiroya Takamura, and Manabu Okumura — exactly the title, author list, and affiliations shown in the Facebook screenshot in Claim #004."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The arXiv record and full text confirm the abstract as screenshotted: each Oogiri prompt is paired with approximately 100 diverse candidate responses, rated independently by approximately 100 human judges without access to others' ratings; the authors analyse linguistic factors associated with funniness, benchmark a range of LLMs against human baselines, and report that state-of-the-art models approach human performance and that insight-augmented prompting improves performance. DOI: 10.48550/arXiv.2512.21494."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Independent indexes and follow-on work corroborate the paper rather than merely repeating the post: arXiv search, SciRate, and alphaXiv list the same paper, authors, and date, and the later paper by the same authors, “Who Laughs with Whom?” (arXiv:2601.03103), cites and extends Oogiri-Corpus (908 prompts, 82,536 responses). No source disputes the paper's existence or attribution."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "None found against existence or presentation: no retraction, no corrected author list, no claim of a fabricated paper. The Gemini panellist's dissent was treated as an angle-4 challenge and re-examined: it asserted the relevant benchmark paper is a different work by different authors and that models perform significantly below humans — the live arXiv record for 2512.21494 shows the exact title and authors in the claim, and its abstract states the “approach human performance” finding in terms, so the challenge fails and the verdict stands."
+    },
+    {
+     "angle": "Precision",
+     "text": "The post itself adds no caption, exaggeration, or gloss — it presents the paper's first page unaltered, and the screenshot matches the original. The claim as restated in the library is precise about what is certified: the paper is genuine and accurately presented, and “approach human performance” is the authors' reported result."
+    }
+   ],
+   "counterEvidence": "The verdict certifies that the paper is real and accurately presented — it cannot certify that the paper's conclusions are correct. It is a non-peer-reviewed preprint, the benchmark and dataset are the authors' own, and no independent team has yet reproduced the headline result. If a reader takes the post as proof that “LLMs nearly match humans at humour,” that stronger claim remains UNVERIFIABLE on current evidence.",
+   "caveats": "arXiv listing is not peer review. Dates and metadata are as recorded by arXiv. The Facebook post carried no text claim of its own, so this check covers the claim the shared screenshot presents.",
+   "sources": [
+    {
+     "label": "The paper — arXiv abstract page",
+     "url": "https://arxiv.org/abs/2512.21494"
+    },
+    {
+     "label": "The paper — arXiv full text",
+     "url": "https://arxiv.org/html/2512.21494"
+    },
+    {
+     "label": "Follow-on paper citing Oogiri-Corpus",
+     "url": "https://arxiv.org/pdf/2601.03103v2"
+    },
+    {
+     "label": "The Facebook post as filed",
+     "url": "https://www.facebook.com/share/1ALVFnuMoE/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 95% — it held that the claim misidentifies the paper's title and authors and that models perform significantly below human levels. Disagrees; treated as an angle-4 challenge and re-examined — the arXiv record for 2512.21494 gives exactly the title and four authors named, and its abstract reports that state-of-the-art models approach human performance, so the verdict stands. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 90% — the named paper by the named authors is genuine and its results show state-of-the-art LLMs approaching human-level performance. Agrees with this node's verdict.",
+   "aiAgreementPct": 50,
+   "hash": "2691270c31623ad8b14f33b2119ec328e60da856b0ffac8a0eba52fa0cc70edc"
+  },
+  {
+   "number": 30,
+   "claim": "The St. Lawrence River flows northeast from Lake Ontario to the Gulf of St. Lawrence.",
+   "verdict": "TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 98,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T23:44:35-05:00",
+   "restatement": "The St. Lawrence River begins at the outflow of Lake Ontario and flows in a generally northeasterly direction, through Ontario and Quebec and along the New York border, before draining into the Gulf of St. Lawrence.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "Encyclopaedia Britannica's account of the river states it in almost these words: beginning at Lake Ontario's outflow, \"the river flows northeastward into the Gulf of St. Lawrence, a large estuary that opens into the Atlantic.\""
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The U.S. Coast Pilot (NOAA's official navigation publication for these waters) describes the St. Lawrence as flowing northeast from its head at Lake Ontario, along the United States–Canada border and then through Quebec past Montreal and Quebec City, before emptying into the Gulf of St. Lawrence. The river's listed source is Lake Ontario (at Kingston, Ontario / Cape Vincent, New York) and its mouth is the Gulf of St. Lawrence."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Reference works agree exactly: the river is described as \"flowing northeast from Lake Ontario, forming part of the boundary between New York and Ontario, and emptying into the Gulf of St. Lawrence,\" and its waters are summarised as flowing \"in a northeasterly direction from Lake Ontario to the Gulf of St. Lawrence, traversing Ontario and Quebec in Canada and New York in the United States.\""
+    },
+    {
+     "angle": "Contradictions",
+     "text": "None found. No source gives a different overall direction, a different source lake, or a different mouth. The only qualifications are local: individual reaches bend, the river widens into lakes along its course, and below Quebec City it becomes a tidal estuary — none of that changes the overall direction of flow."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim is precise as a statement of the river's overall course. \"Northeast\" describes the general direction from source to mouth, not the compass bearing of every segment, and the claim does not overstate it as one."
+    }
+   ],
+   "counterEvidence": "The strongest point against a literal reading is that the river does not point northeast along its whole length: some reaches run east or bend locally, and the lower river is an estuary rather than a narrow channel. That qualifies the geometry of individual segments; it does not touch the claim as stated, which is the standard description of the river's overall flow.",
+   "caveats": "Checked as a statement of overall course and endpoints, the reading every source uses. Segment-by-segment bearings, and where the river ends and its estuary or the gulf begins, are matters of convention and vary slightly between sources.",
+   "sources": [
+    {
+     "label": "Encyclopaedia Britannica, Saint Lawrence River",
+     "url": "https://www.britannica.com/place/Saint-Lawrence-River"
+    },
+    {
+     "label": "NOAA, U.S. Coast Pilot 6, Chapter 4 (St. Lawrence River)",
+     "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp6/CPB6_C04_WEB.pdf"
+    },
+    {
+     "label": "St. Lawrence River (source, mouth, and northeasterly course)",
+     "url": "https://en.wikipedia.org/wiki/St._Lawrence_River"
+    },
+    {
+     "label": "Dictionary.com, St. Lawrence (flowing northeast from Lake Ontario)",
+     "url": "https://www.dictionary.com/browse/st-lawrence"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-18 00:00 America/Los_Angeles. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — the river originates at the northeastern end of Lake Ontario and flows generally northeast for about 1,197 km before emptying into the Gulf of St. Lawrence. Agrees with this node's verdict.",
+   "aiAgreementPct": 100,
+   "hash": "3955f34a185c6c76d5c3a931e25e899fdb83017de1a9fec96ea76a39188b424a"
+  },
+  {
+   "number": 29,
+   "claim": "3000 stars are visible from earth",
+   "verdict": "MOSTLY TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T23:31:10-05:00",
+   "restatement": "About 3,000 stars are visible to the unaided eye at one time from one place on Earth, on a clear, dark night — the reading the claim plainly intends. The claim omits those qualifiers: across the whole sky about 9,000 stars are bright enough for the naked eye, and under ordinary light-polluted skies the number visible at once falls to a few hundred or fewer.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim is the standard popular figure for naked-eye stars at one time. Sky & Telescope states it in almost these words: about 9,000 stars are brighter than magnitude 6.5, the traditional naked-eye criterion; half lie below the horizon at any moment and low-lying stars suffer heavy atmospheric extinction, \"so it's estimated that 3,000 stars are visible on a typical clear, dark night.\" The European Space Agency likewise says that on a clear night, with the naked eye, \"we can see about 3000 stars.\""
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The count behind the figure is the Yale Bright Star Catalogue, which lists 9,110 objects (9,096 of them stars) down to about magnitude 6.5, the usual naked-eye limit, across the whole celestial sphere. Halving that for the horizon gives roughly 4,500 above the horizon at once; atmospheric dimming near the horizon brings the practical dark-sky figure down to roughly 2,500–3,000. OpenStax's Astronomy textbook gives the same headline number: on an unobstructed flat plain \"we could see about 3000 stars with the unaided eye.\""
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "EarthSky, working from the same catalogue counts (9,096 naked-eye stars across both hemispheres), lands lower for a single moment — about 2,500 from Earth's night side, falling to around 2,000 once horizon murk is counted. The U.S. National Park Service gives about 9,000 bright enough for average human vision in the whole sky and roughly 1,500 actually seen at once even under Bryce Canyon's pristine skies. The reputable range for \"at one time, dark sky\" is therefore about 1,500–3,000, with 2,500–3,000 the commonly quoted band."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Read literally as the total visible from Earth, the claim understates by a factor of about three: some 9,000 stars are naked-eye bright across the whole sky, and far more are visible with binoculars or a telescope — the claim never says \"naked eye\" or \"at one time.\" Read as a typical experience, it overstates: most people live under light-polluted skies where only a few hundred stars, or a few dozen in a city centre, are visible at once. Sharp-eyed observers under ideal conditions can also exceed it, reaching 7th-magnitude stars."
+    },
+    {
+     "angle": "Precision",
+     "text": "\"3000\" is a rounded estimate, not a count: the result depends on the limiting magnitude adopted (about 5,000 whole-sky stars brighter than magnitude 6.0 against about 9,000 brighter than 6.5), the observer's eyesight and latitude, and sky conditions. The claim is accurate as the conventional shorthand for one observer, unaided, at one moment under a dark sky, and imprecise in every qualifier it leaves out."
+    }
+   ],
+   "counterEvidence": "The strongest point against the claim as worded is the whole-sky catalogue count itself: if \"visible from earth\" means every star the unaided eye can ever see from Earth, the number is about 9,000, not 3,000 — and nothing in the claim supplies the \"at one time, from one place\" restriction that makes 3,000 right.",
+   "caveats": "Checked as the conventional reading — naked eye, one observer, one moment, clear dark sky. The figure is an estimate with a wide honest range (roughly 1,500–3,000 at once under dark skies in the sources above), not a measured constant; conditions most people actually observe under give far fewer.",
+   "sources": [
+    {
+     "label": "Sky & Telescope, \"If you combine the magnitudes of all visible stars…\" (Tony Flanders)",
+     "url": "https://skyandtelescope.org/astronomy-resources/astronomy-questions-answers/if-you-combine-the-magnitudes-of-all-visible-stars-how-bright-a-star-will-you-come-up-with/"
+    },
+    {
+     "label": "OpenStax Astronomy, Constellations (about 3,000 stars with the unaided eye)",
+     "url": "https://phys.libretexts.org/Workbench/De_Anza_-_ASTR10/02%3A_Night_Sky_Navigation/2.07%3A_Constellations"
+    },
+    {
+     "label": "EarthSky, \"How many stars can you see on a moonless night?\"",
+     "url": "https://earthsky.org/astronomy-essentials/how-many-stars-could-you-see-on-a-clear-moonless-night/"
+    },
+    {
+     "label": "U.S. National Park Service, Gateway Arch — Sky Ranger (about 9,000 naked-eye stars in the whole sky)",
+     "url": "https://www.nps.gov/jeff/blogs/june-2022.htm"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: MOSTLY TRUE, 90% — from any given location on Earth under ideal conditions, approximately 2,500 to 3,000 stars are visible to the naked eye at one time, though about 9,000 total are visible across both hemispheres combined. Agrees. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: MOSTLY TRUE, 85% — under ideal dark-sky conditions, approximately 3,000 stars are visible to the naked eye at any given time, though actual numbers vary with light pollution, eyesight, and atmospheric conditions. Agrees. Panel agreement: 100% (2 of 2).",
+   "aiAgreementPct": 100,
+   "hash": "ce8c05a09600b77fc93305746b44f724bba1867bde3bd4656723844e81f2b860"
+  },
+  {
+   "number": 28,
+   "claim": "A Facebook post shares a screenshot of an arXiv preprint titled 'Recirculation' (arXiv:2608.17981v3, dated 28 Sep 2026) by Michael C. Mozer, Shoaib Ahmed Siddiqui, Danny Sawyer, Sunny Sanyal, and Rosanne Liu of Google DeepMind and UT Austin, describing an inference-time architectural enhancement that lets frozen transformer models revisit earlier layers to reduce perplexity and improve accuracy, with a 21% increase in relative accuracy on GSM8k on the Gemma3 family.",
+   "verdict": "MOSTLY TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T23:18:04-05:00",
+   "restatement": "The post's screenshot is genuine: 'Recirculation' is a real arXiv preprint (arXiv:2608.17981), submitted 18 Aug 2026 and last revised 28 Sep 2026 (v3), by exactly the authors and affiliations shown, and its abstract says what the screenshot shows. What the screenshot cannot show is that the paper's headline perplexity gains carry an alert from the authors themselves about a confound, and that its results are author-reported, unreplicated, and not yet peer-reviewed.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The Facebook post by Md Ismail Sojal (@0xSojalSec), posted 2026-12-17 19:54, adds no text of its own; it shares a screenshot of the paper's first page. Every bibliographic detail in the screenshot — title, arXiv identifier 2608.17981v3, the 28 Sep 2026 date, the five authors, the Google DeepMind and University of Texas, Austin affiliations, and the 'Preprint. Under review.' footer — matches the live arXiv record exactly."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The arXiv listing for 2608.17981 (cs.LG) confirms the paper: submitted 18 Aug 2026 (v1), last revised 28 Sep 2026 (v3). Its abstract matches the screenshot: an inference-time architectural enhancement that 'systematically reduces perplexity and boosts accuracy,' incurs essentially no additional latency during generation but requires serial processing in prefill, and freezes the original model weights in its adaptive variant, reporting 'a 21% increase in relative accuracy on GSM8k' on the Gemma3 family."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Independent write-ups of the same paper (PaperLens, explainx.ai, Paper Feed) corroborate its existence and content with consistent detail: adaptive recirculation cuts perplexity 23.0% on Gemma 3 1B against 8.5% for the basic training-free variant. None is an independent replication — all are commentary on the authors' own reported results."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "(a) The authors inserted an alert into the paper itself (v2/v3): a confound 'renders [the perplexity reductions] much less impressive than they appear to be'; they are re-running experiments and will update the paper. (b) The '21%' GSM8k figure is a relative error reduction at pass@128 (20.9%); pass@1 error falls 8.8% — not a 21-point accuracy jump. (c) 'Training-free' holds strictly only for the basic variant; the adaptive variant trains a small token-conditioned MLP, though the base model's weights stay frozen."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim checked is the one the post makes by sharing the screenshot: that this paper exists, from these authors, saying these things. That is accurate in every checkable detail. The paper's own claims are author-reported results in an unreviewed preprint, and the perplexity headline is under the authors' own confound alert, so the post earns MOSTLY TRUE rather than TRUE."
+    }
+   ],
+   "counterEvidence": "A reader could argue MOSTLY TRUE is generous while the paper's most eye-catching numbers — its perplexity reductions — are under an author-issued confound alert and none of its results has been independently replicated. If the filing were read as claiming the results are established, the verdict would be MIXED. The verdict credits what the post actually presents — a real paper, accurately reproduced — and marks it down for the qualifications the screenshot omits.",
+   "caveats": "Checked 2026-12-17, the day the post was filed and about eleven weeks after v3. The paper is a preprint under review; the authors have said an updated version is coming after they re-run the confounded experiments, and that update could move this verdict. No independent replication of any of the paper's results was found.",
+   "sources": [
+    {
+     "label": "The Facebook post as filed",
+     "url": "https://www.facebook.com/share/1R4jMTUE3c/"
+    },
+    {
+     "label": "arXiv, Recirculation (arXiv:2608.17981) — abstract and submission history",
+     "url": "https://arxiv.org/abs/2608.17981"
+    },
+    {
+     "label": "arXiv, Recirculation v3 (full text, including the authors' confound alert)",
+     "url": "http://arxiv.org/pdf/2608.17981v3.pdf"
+    },
+    {
+     "label": "PaperLens, Recirculation: How a Frozen Transformer Learns to Think Twice",
+     "url": "https://paperlens.io/idea/recirculation-inference-time-recurrence/"
+    },
+    {
+     "label": "explainx.ai, DeepMind Recirculation: The 21% GSM8K Claim Explained",
+     "url": "https://www.explainx.ai/blog/deepmind-recirculation-gemma-3-gsm8k-inference-2026"
+    }
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the preprint's September 2026 date is 'in the future relative to the current date' and a 'Gemma3 family' does not exist as of its knowledge cutoff. That was treated as an angle-4 challenge and re-examined: both reasons are knowledge-cutoff errors contradicted by the live arXiv listing for 2608.17981 (exact title, authors, and revision dates) and by Gemma 3 being Google's released model family, so MOSTLY TRUE stands. Gemini (gemini-3.5-flash) did not answer — quota_exhausted (RESOURCE_EXHAUSTED) and a retry timed out; a blind recheck is scheduled for the next renewal, 2026-12-18 00:00 America/Los_Angeles. Panel agreement: 0% of responding panellists (0 of 1).",
+   "aiAgreementPct": 0,
+   "hash": "a8207c23d20581c098634d2d4e3490ca6087e1ca54a35482f6d0ff669d424c3c"
+  },
+  {
    "number": 27,
    "claim": "The Amazon River discharges more water than the next seven largest rivers combined.",
    "verdict": "MOSTLY TRUE",
