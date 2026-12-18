@@ -1,5 +1,9 @@
 name: Build Shield of Light APK
 
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [ main ]
@@ -23,12 +27,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.3'
           channel: stable
+          cache: true
 
       - name: Install dependencies
         run: flutter pub get
@@ -51,6 +57,18 @@ jobs:
         with:
           name: shield-of-light-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Build release APK (arm64, for the S25)
+        env:
+          KEYSTORE_PATH: shield-release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+      - name: Upload APK (arm64)
+        uses: actions/upload-artifact@v4
+        with:
+          name: shield-of-light-apk-arm64
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
       - name: Build release AAB
         env:
           KEYSTORE_PATH: shield-release.keystore
