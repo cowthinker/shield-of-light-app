@@ -1,5 +1,15 @@
 [
  {
+  "id": 7,
+  "headline": "W5: The Soul Nebula",
+  "source": "apod.nasa.gov",
+  "date": "2025-12-17",
+  "verdict": "DELIVERS",
+  "comment": "The picture, answered straight: W5 is the Soul Nebula, a large star-forming region in the constellation Cassiopeia, about 6,500 light-years away and about 100 light-years across. It holds several open star clusters, ridges and pillars darkened by cosmic dust, and huge bubbles blown out by the winds of young massive stars — and it is usually pictured next to its neighbour, the Heart Nebula (IC 1805). The featured image, by Jeffrey Horne from near Nashville, Tennessee, is a composite of 234 hours of exposures in three colours: red for hydrogen gas, yellow for sulfur, and blue for oxygen. The honest catch: there is barely a tease to deflate — APOD's title names its subject outright, and the page is a caption, not a story, so everything it has to give is the image itself and the paragraph above.\n\n🔍 Bait verdict: DELIVERS — the title names the nebula, and the page delivers exactly that: the image, what it shows, and how it was made.\n— Summarised by Shield of Light, so you don't have to click.",
+  "summarisedAt": "2026-12-18T01:44:00-05:00",
+  "url": "https://apod.nasa.gov/apod/ap251217.html"
+ },
+ {
   "id": 6,
   "headline": "NASA and SpaceX news week 50: Starship, Roman, Mercury",
   "source": "melaniemattsson.org",
