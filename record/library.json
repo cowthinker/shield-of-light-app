@@ -1,6 +1,112 @@
 {
  "checks": [
   {
+   "number": 35,
+   "claim": "Halifax is the capital of Nova Scotia.",
+   "verdict": "TRUE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 99,
+   "checkedDate": "2026-12-18",
+   "checkedAt": "2026-12-18T01:02:00-05:00",
+   "restatement": "Halifax, officially the Halifax Regional Municipality, has been the capital of Nova Scotia since its founding in 1749 and remains the provincial capital and seat of the Nova Scotia House of Assembly today.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim is the standard statement in every reference work on the province. Reference lists for Nova Scotia give \"Capital (and largest city): Halifax.\""
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Tourism Nova Scotia, the province's tourism agency, answers its own FAQ \"What is the capital city of Nova Scotia?\" with \"Halifax is the capital city.\" As capital, Halifax is the meeting place of the Nova Scotia House of Assembly at Province House."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Britannica Kids states the same plainly: \"Halifax is the capital and largest city of the Canadian province of Nova Scotia.\" Provincial summaries agree that Nova Scotia's capital and largest city is Halifax."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "None found. No source names any other current capital. The historical record shows an earlier capital — Annapolis Royal served as the capital until the founding of Halifax in 1749 — which confirms when Halifax's tenure began rather than contradicting the claim."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim is precise as stated. Since the 1996 amalgamation the municipality's official name is the Halifax Regional Municipality, but \"Halifax\" remains its name in common and official use, and its capital status is unchanged."
+    }
+   ],
+   "counterEvidence": "The strongest point that could be raised is historical: Annapolis Royal was Nova Scotia's capital before 1749. That is a fact about the period before Halifax was founded, not about the present day.",
+   "caveats": "None material. \"Capital\" here is the seat of the provincial government, the ordinary meaning, and Halifax is also the province's largest municipality.",
+   "sources": [
+    {
+     "label": "Halifax, Nova Scotia (capital and most populous municipality of Nova Scotia; seat of the Nova Scotia House of Assembly)",
+     "url": "https://en.wikipedia.org/wiki/Halifax%2C_Nova_Scotia"
+    },
+    {
+     "label": "Nova Scotia (Capital (and largest city): Halifax; Annapolis Royal was capital until the founding of Halifax in 1749)",
+     "url": "https://en.wikipedia.org/wiki/Nova_Scotia,_Canada"
+    },
+    {
+     "label": "Tourism Nova Scotia FAQ (\"What is the capital city of Nova Scotia? Halifax is the capital city.\")",
+     "url": "https://novascotia.com/travel-trade/about-nova-scotia/faq/"
+    },
+    {
+     "label": "Britannica Kids, Halifax (capital and largest city of Nova Scotia)",
+     "url": "https://kids.britannica.com/kids/article/Halifax/346138"
+    }
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Halifax has been the capital city of Nova Scotia since 1749 and is the seat of its provincial government. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-19 00:00 America/Los_Angeles. Panel agreement: 100% (1 of 1).",
+   "aiAgreementPct": 100,
+   "hash": "45649e2fe9c6086c17edb385c86985341799d51b3c38b3964dbdddbcef76f58f"
+  },
+  {
+   "number": 34,
+   "claim": "Lake Superior is the largest freshwater lake in the world by surface area.",
+   "verdict": "TRUE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 99,
+   "checkedDate": "2026-12-18",
+   "checkedAt": "2026-12-18T01:02:00-05:00",
+   "restatement": "Lake Superior covers about 82,100 km² (31,700 sq mi), the largest surface area of any freshwater lake in the world; it is third among freshwater lakes by volume, behind Lake Baikal and Lake Tanganyika.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim is the standard statement in reference works on the lake. Encyclopaedia Britannica gives Lake Superior's surface area as 31,700 square miles (82,100 square km) and ranks it second in the world among all lakes — behind only the saline Caspian Sea."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The Great Lakes Commission, the binational agency for the lakes, calls Lake Superior \"the largest surface area of any freshwater lake in the world,\" and the U.S. EPA figures used by state agencies give the same 31,700 square miles."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Reference summaries agree word for word: \"It is the largest freshwater lake in the world by surface area and the third-largest freshwater lake by volume.\""
+    },
+    {
+     "angle": "Contradictions",
+     "text": "None found for surface area. The apparent rivals are about a different measure: Lake Baikal holds more water by volume, and the Caspian Sea is larger in area but is saline, so it is not a freshwater lake."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim is precise as stated — it says \"by surface area,\" which is exactly the measure Superior leads. Read as a claim about volume it would be false, but that is not what it says."
+    }
+   ],
+   "counterEvidence": "The strongest point against it is the Caspian Sea: at roughly 371,000 km² it is far larger, and some lists call it the world's largest lake. It is brackish-to-saline, however, so it does not displace Superior among freshwater lakes — the claim's own qualifier answers the challenge.",
+   "caveats": "None material. Surface-area figures vary slightly by source (about 82,000–82,400 km²) without affecting the ranking.",
+   "sources": [
+    {
+     "label": "Lake Superior (largest freshwater lake in the world by surface area; 82,103 km²)",
+     "url": "https://en.m.wikipedia.org/wiki/Lake_Superior"
+    },
+    {
+     "label": "Encyclopaedia Britannica, Lake Superior (surface area 31,700 sq mi / 82,100 sq km, world rank 2nd among all lakes)",
+     "url": "https://www.britannica.com/place/Lake-Superior-lake-North-America"
+    },
+    {
+     "label": "WorldAtlas, Lake Superior (world's largest freshwater lake by surface area, about 82,000 km²; second-largest lake overall after the Caspian Sea)",
+     "url": "https://www.worldatlas.com/lakes/lake-superior.html"
+    }
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 99% — Lake Superior has a surface area of approximately 82,100 km², making it the largest freshwater lake by surface area globally; the larger Caspian Sea is saline. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: call_failed (UNAVAILABLE, HTTP 503, model experiencing high demand); a non-quota failure, so no consensus recheck is queued. Panel agreement: 100% (1 of 1).",
+   "aiAgreementPct": 100,
+   "hash": "c19dbbbf3654cf1f356ccc600ff7c9ed15bc73ae832dd75607ff8fb82c839cd0"
+  },
+  {
    "number": 33,
    "claim": "Yellowknife is the capital of the Northwest Territories.",
    "verdict": "TRUE",
