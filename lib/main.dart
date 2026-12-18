@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:clipboard_bridge/clipboard_bridge.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -28,7 +29,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.17';
+const kAppVersion = '0.9.18';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -2261,9 +2262,14 @@ class _SpoilCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(b.comment, style: const TextStyle(color: kCream, height: 1.4)),
           const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            TextButton.icon(
+              onPressed: () => shareSummaryCard(b),
+              icon: const Icon(Icons.share, color: kGold, size: 18),
+              label:
+                  const Text('Share card', style: TextStyle(color: kGold)),
+            ),
+            TextButton.icon(
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: b.comment));
                 if (context.mounted) {
@@ -2274,7 +2280,7 @@ class _SpoilCard extends StatelessWidget {
               icon: const Icon(Icons.copy, color: kGold, size: 18),
               label: const Text('Copy', style: TextStyle(color: kGold)),
             ),
-          ),
+          ]),
         ]),
       ),
     );
@@ -2331,6 +2337,47 @@ class _CheckCard extends StatelessWidget {
       ),
     );
   }
+}
+
+// Verdict cards (2026-12-18): share the published card PNG from the
+// front door; if it cannot be fetched (offline, not yet rendered),
+// fall back to sharing the words and the link.
+Future<void> shareCheckCard(Check c) async {
+  final text = 'Claim #${c.number.toString().padLeft(3, '0')} \u2014 '
+      '${displayVerdict(c.verdict, c.form)} (${c.confidencePct}%) \u00b7 '
+      'shieldoflight.net/check/${c.number}';
+  try {
+    final r = await http
+        .get(Uri.parse('https://shieldoflight.net/cards/check-${c.number}.png'))
+        .timeout(const Duration(seconds: 10));
+    if (r.statusCode == 200) {
+      await Share.shareXFiles(
+          [XFile.fromData(r.bodyBytes,
+              name: 'shield-claim-${c.number}.png', mimeType: 'image/png')],
+          text: text);
+      return;
+    }
+  } catch (_) {}
+  await Share.share(text);
+}
+
+Future<void> shareSummaryCard(BaitSummary s) async {
+  final text = 'Clickbait Summary \u2014 ${s.verdict}: ${s.headline} \u00b7 '
+      'shieldoflight.net';
+  try {
+    final r = await http
+        .get(Uri.parse(
+            'https://shieldoflight.net/cards/summary-${s.id}.png'))
+        .timeout(const Duration(seconds: 10));
+    if (r.statusCode == 200) {
+      await Share.shareXFiles(
+          [XFile.fromData(r.bodyBytes,
+              name: 'shield-summary-${s.id}.png', mimeType: 'image/png')],
+          text: text);
+      return;
+    }
+  } catch (_) {}
+  await Share.share(text);
 }
 
 // "Watch this" toggle on the check detail page (Tam, 2026-12-17). The
@@ -2518,6 +2565,17 @@ class CheckDetailPage extends StatelessWidget {
         const SizedBox(height: 12),
         _WatchButton(checkNumber: check.number),
         const SizedBox(height: 4),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: kGold)),
+            onPressed: () => shareCheckCard(check),
+            icon: const Icon(Icons.share, color: kGold, size: 18),
+            label: const Text('Share verdict card',
+                style: TextStyle(color: kGold)),
+          ),
+        ),
         if (check.refreshOf != null) ...[
           const SizedBox(height: 6),
           Text(
