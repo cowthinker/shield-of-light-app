@@ -6,11 +6,15 @@
 
 **Refresh of:** Claim #015 (2026-12-17). This refresh was run fresh through the full protocol on 2026-12-17, at the filer's request, to see whether anything had changed since Claim #015 was checked earlier the same day. The verdict is unchanged: FALSE, Very high (~99%). The original record is unchanged.
 
+## Correction — December 18, 2026
+This refresh was published twice on December 17, 2026, when two pipeline runs processed it seconds apart (21:19:35 and 21:19:44 EST). The duplicate record has been removed and the record consolidated to this single Claim #022; the consolidation is disclosed on the corrections shelf. The verdict — FALSE, Very high (~99%) — is unchanged, and a duplicate-number guard has been added to the publish path and the daily integrity check.
+
 ## What changed
 - Verdict unchanged — FALSE, Very high confidence (~99%), the same as Claim #015.
 - Confidence unchanged — no movement; nothing examined in this refresh weakens the original evidence, and the new material reinforces it.
 - New material examined that Claim #015 did not cite: NASA's actual output since Claim #015 was checked. Its 2026-12-17 release, "NASA Updates Exploration Architecture to Align with Space Policy", covers Moon Base and Artemis architecture documents and says nothing about cheese or lunar composition changing. NASA's 2026-12-10 science report, "Rock Patterns on Moon Reveal Hidden History, NASA Scientists Find", describes a study published 2026-12-07 in Geophysical Research Letters (Nypaver & Morgan) that maps rock abundance across the Moon's lava plains from Lunar Reconnaissance Orbiter temperature measurements — one more current, NASA-reported line of evidence that the surface is rock. No NASA press release confirming a green-cheese Moon exists on 2026-12-16, on 2026-12-17, or on any other date.
 - Panel moved from one responding panellist in Claim #015 to two in this refresh: Gemini answered FALSE at 100% this time (its call timed out twice in Claim #015), and OpenRouter's Nemotron again answered FALSE at 100%. Panel agreement is 100% of responding panellists (2 of 2), against 100% (1 of 1) in Claim #015.
+- Correction, December 18, 2026: this refresh was published twice when two pipeline runs processed it seconds apart; the duplicate record was removed and the consolidation disclosed on the corrections shelf. The verdict is unchanged.
 
 ## Five-angle findings
 
