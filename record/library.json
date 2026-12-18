@@ -1,6 +1,83 @@
 {
  "checks": [
   {
+   "number": 19,
+   "claim": "Humans really walked on the moon",
+   "verdict": "TRUE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 99,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T20:08:54-05:00",
+   "refreshOf": 6,
+   "restatement": "Between July 1969 and December 1972, twelve NASA astronauts — two on each of Apollo 11, 12, 14, 15, 16, and 17 — landed on and walked on the Moon; no human has walked on the Moon since Apollo 17.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim is the Apollo programme's own record, re-verified today. NASA's Apollo 11 mission page records the first crewed lunar landing on July 20, 1969, with Neil Armstrong and Buzz Aldrin walking on the surface; NASA's Moon Walkers page records 12 human beings walked on the Moon across six landing missions (Apollo 11, 12, 14, 15, 16, 17) between 1969 and 1972."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The six missions returned 382 kg of lunar rock and soil in some 2,200 samples, still curated and loaned to laboratories worldwide. The Apollo 11, 14 and 15 retroreflector arrays are still ranged by observatories outside NASA: the Paris Observatory compilation now runs to 21 December 2024, logging 30,304 measurements to the three Apollo arrays, 787 of them in 2024 alone. The Lunar Reconnaissance Orbiter's camera team was still publishing new orbital images of the sites in September 2026, showing descent stages, rover tracks and footpaths where the record places them; the Apollo arrays' successor, NGLR-1, reached the Moon in March 2025."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Britannica's Apollo account independently records the July 20, 1969 landing and the 12 moonwalkers. An independent synthesis re-checked on 7 December 2026 reaches the same conclusion from evidence held outside NASA, and fresh December 2026 examinations of the hoax claims reach the same conclusion from the same record. No reputable scientific or news source disputes that the landings occurred."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "The faked-landings claim (Kaysing, 1976) was actively re-examined: the flag moves only when handled and hangs from a rod; stars don't register in exposures set for a sunlit surface; shadows follow terrain and perspective; Apollo crossed the Van Allen belts in hours on a skirting trajectory, and James Van Allen himself called the lethal-radiation claim nonsense. The 2015 'Kubrick confession' video is a fabrication, an extract from a mockumentary. Decisively, the USSR — Apollo's rival, with every incentive to expose a fraud — tracked the missions and never disputed them. Non-NASA orbiters photographed the sites: Japan's SELENE (2008), India's Chandrayaan-2 (2021), South Korea's Danuri (2023)."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim as stated is exact and needs no narrowing."
+    }
+   ],
+   "counterEvidence": "Strictly, retroreflectors and hardware alone would also be consistent with uncrewed delivery, and the core mission record originates with NASA, an interested party. That framing still fails to explain the conjunction: 382 kg of samples with lunar geochemistry studied for five decades by laboratories worldwide (including in the USSR), independent and rival tracking of transmissions from lunar distance, and footpaths in orbital imagery taken decades later by three other nations' spacecraft.",
+   "caveats": "Some of the most convenient modern syntheses are recent secondary pages rather than primary archives; this check rests on the NASA curator and mission records, the Paris Observatory ranging compilation as reported, and the documented SELENE, Chandrayaan-2, Danuri, and LRO imagery. Sample counts are given as 2,200 by NASA's curator and 2,196 in one NASA technical summary — an immaterial cataloguing difference.",
+   "sources": [
+    {
+     "label": "NASA, Apollo 11 mission page",
+     "url": "https://www.nasa.gov/mission/apollo-11"
+    },
+    {
+     "label": "NASA Science, Moon Walkers",
+     "url": "https://science.nasa.gov/moon/moon-walkers"
+    },
+    {
+     "label": "NASA Johnson Space Center, Lunar Rocks and Soils from Apollo Missions",
+     "url": "https://curator.jsc.nasa.gov/lunar/"
+    },
+    {
+     "label": "Lunar Reconnaissance Orbiter Camera, Apollo site images",
+     "url": "https://lroc.im-ldi.com/images?query=Descent+stage"
+    },
+    {
+     "label": "How We Know Apollo Landed on the Moon (independent synthesis, checked 2026-12-07)",
+     "url": "https://azmth.space/moon/learn/how-we-know-apollo-landed"
+    },
+    {
+     "label": "Third-party evidence for Apollo Moon landings (Wikipedia synthesis)",
+     "url": "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings"
+    },
+    {
+     "label": "BBC Science Focus, How to argue with a Moon landing denier",
+     "url": "https://www.sciencefocus.com/space/how-to-argue-with-a-moon-landing-denier"
+    },
+    {
+     "label": "Britannica, Space exploration — the Apollo lunar landings",
+     "url": "https://www.britannica.com/science/space-exploration/The-Apollo-lunar-landings-and-Apollo-Soyuz"
+    }
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — twelve astronauts landed on the Moon during six Apollo missions (1969–1972), confirmed by moon rocks analysed globally, retroreflectors still used for laser ranging, independent tracking by multiple nations, and extensive photographic and telemetry evidence. Gemini (gemini-3.5-flash) gave no answer this run: its blind call failed with a read timeout (a non-quota failure, so no recheck is queued). The responding panellist agrees with the node; no re-examination was triggered.",
+   "aiAgreementPct": 100,
+   "changes": [
+    "Verdict unchanged — TRUE, Very high confidence (~99%), the same as Claim #006 and Claim #011.",
+    "New material examined: fresh December 2026 syntheses re-ran the standard hoax objections against the same physical evidence and reached the same conclusion; the April 2026 Artemis II flyby prompted a fresh wave of studio claims but no new evidence about Apollo.",
+    "Panel moved from two responding panellists in Claim #011 to one: OpenRouter's Nemotron answered TRUE at 100%; the Gemini call failed with a read timeout (non-quota). Panel agreement 100% of responding panellists (1 of 1)."
+   ],
+   "hash": "9d8606ee854f6326bb5ff75d838712f807962515a11ba7710ea0bad49912a902"
+  },
+  {
    "number": 18,
    "claim": "carrots are good for your eyes",
    "verdict": "MOSTLY TRUE",
@@ -1118,6 +1195,16 @@
   }
  ],
  "summaries": [
+  {
+   "id": 5,
+   "headline": "NASA Reveals Roman Space Telescope's First Images",
+   "source": "scibeat.com",
+   "date": "2026-12-08",
+   "verdict": "DELIVERS",
+   "comment": "The first images are seven: NASA released seven first-light images from the Nancy Grace Roman Space Telescope on Dec. 7, and the standout is a mosaic of 28 fields at the Milky Way's centre — more than 10 billion pixels holding some 300 million stars around the supermassive black hole. The other six: the Carina Nebula (about 2.5 million stars in 1.3 billion pixels), a 4,600-light-year stretch of the Large Magellanic Cloud captured in about 24 hours, the coronagraph's \"digging the dark hole\" sequence on Beta Carinae, the galaxy pair Fornax A and NGC 1317 resolved into individual stars, the galaxy cluster Abell 3128, and the whole Orion Nebula in eight pointings. Roman launched Aug. 30, arrived ahead of schedule and under budget, and its nearly 300-megapixel Wide Field Instrument covers 100 times Hubble's patch of sky per shot. The honest catch: these are commissioning and calibration images — the team itself calls them \"just waypoints,\" modest by Roman's standards, with about a week and a half of calibration left before science operations begin in early January — and Roman cannot directly find an Earth-like planet; its coronagraph is a proof of concept for a future telescope that might.\n\n🔍 Bait verdict: DELIVERS — the headline promises the first images, and the article describes all seven of them, with the numbers.\n— Summarised by Shield of Light, so you don't have to click.",
+   "summarisedAt": "2026-12-17T20:08:54-05:00",
+   "url": "https://scibeat.com/articles/nasa-unveils-first-images-from-roman-space-telescope"
+  },
   {
    "id": 4,
    "headline": "Evidence from scaling agents at Anthropic",
