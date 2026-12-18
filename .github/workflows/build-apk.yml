@@ -50,6 +50,7 @@ jobs:
         run: echo "$KEYSTORE_BASE64" | base64 -d > android/app/shield-release.keystore
 
       - name: Build release APK
+        if: ${{ inputs.universal }}
         env:
           KEYSTORE_PATH: shield-release.keystore
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -58,6 +59,7 @@ jobs:
         run: flutter build apk --release
 
       - name: Upload APK
+        if: ${{ inputs.universal }}
         uses: actions/upload-artifact@v4
         with:
           name: shield-of-light-apk
