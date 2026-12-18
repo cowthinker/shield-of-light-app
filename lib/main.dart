@@ -29,7 +29,8 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.21';
+const kAppVersion = '0.9.22';
+const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -4153,10 +4154,20 @@ class SupportPage extends StatelessWidget {
           'The background music is by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0). Twenty-nine tracks rotate at random; a new one is dealt whenever a verdict lands in the library.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 28),
-      const Text('Keep the Light On',
+      const Text('Keep the Light Strong',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
+      if (kPlayBuild)
+        InkWell(
+          onTap: () => launchUrl(Uri.parse('https://shieldoflight.net')),
+          child: const Text('Want to help? Visit shieldoflight.net',
+              style: TextStyle(
+                  color: kGold,
+                  fontSize: 16,
+                  decoration: TextDecoration.underline)),
+        )
+      else ...[
       const Text(
           'Shield of Light is free, with no ads and no token. It runs on donations, applied transparently in this strict order:',
           style: TextStyle(color: kMuted)),
@@ -4231,6 +4242,7 @@ class SupportPage extends StatelessWidget {
         icon: const Icon(Icons.copy, color: kGold),
         label: const Text('Copy code', style: TextStyle(color: kCream)),
       ),
+      ],
       const SizedBox(height: 28),
       const Text('For agents',
           style: TextStyle(
