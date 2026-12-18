@@ -28,7 +28,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.13';
+const kAppVersion = '0.9.14';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -188,6 +188,7 @@ Future<(bool, String)> postRefresh(int checkNumber, String claim) async {
           headers: {
             'Content-Type': 'application/json',
             'X-App-Key': kAppKey,
+            'X-App-Version': kAppVersion,
           },
           body: jsonEncode({
             'kind': 'refresh',
