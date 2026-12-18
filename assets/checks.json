@@ -320,7 +320,7 @@
     "url": "https://www.thecanadianencyclopedia.ca/article/northwest-territories/"
    }
   ],
-  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Yellowknife has been the capital city of the Northwest Territories since 1967, as confirmed by official government sources and geographic references. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-18 00:00 America/Los_Angeles. Panel agreement: 100% (1 of 1).",
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Yellowknife has been the capital city of the Northwest Territories since 1967, as confirmed by official government sources and geographic references. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind (recheck, 2026-12-18): TRUE, 100% — Yellowknife has been the official capital city of Canada's Northwest Territories since 1967. Agrees with this node's verdict. Panel agreement: 100% (2 of 2).",
   "aiAgreementPct": 100,
   "hash": "1b6467b7796a0d5d47b37a083813e8dae3a8fe05de661cbe0c533689aa929b49"
  },
@@ -492,7 +492,7 @@
     "url": "https://www.dictionary.com/browse/st-lawrence"
    }
   ],
-  "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-18 00:00 America/Los_Angeles. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — the river originates at the northeastern end of Lake Ontario and flows generally northeast for about 1,197 km before emptying into the Gulf of St. Lawrence. Agrees with this node's verdict.",
+  "aiConsensus": "Gemini (gemini-3.5-flash), blind (recheck, 2026-12-18): TRUE, 100% — the St. Lawrence River originates at the outflow of Lake Ontario and flows in a northeasterly direction into the Gulf of St. Lawrence, serving as the primary drainage outflow of the Great Lakes. Agrees with this node's verdict. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — the river originates at the northeastern end of Lake Ontario and flows generally northeast for about 1,197 km before emptying into the Gulf of St. Lawrence. Agrees with this node's verdict. Panel agreement: 100% (2 of 2).",
   "aiAgreementPct": 100,
   "hash": "3955f34a185c6c76d5c3a931e25e899fdb83017de1a9fec96ea76a39188b424a"
  },
@@ -606,7 +606,7 @@
     "url": "https://www.explainx.ai/blog/deepmind-recirculation-gemma-3-gsm8k-inference-2026"
    }
   ],
-  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the preprint's September 2026 date is 'in the future relative to the current date' and a 'Gemma3 family' does not exist as of its knowledge cutoff. That was treated as an angle-4 challenge and re-examined: both reasons are knowledge-cutoff errors contradicted by the live arXiv listing for 2608.17981 (exact title, authors, and revision dates) and by Gemma 3 being Google's released model family, so MOSTLY TRUE stands. Gemini (gemini-3.5-flash) did not answer — quota_exhausted (RESOURCE_EXHAUSTED) and a retry timed out; a blind recheck is scheduled for the next renewal, 2026-12-18 00:00 America/Los_Angeles. Panel agreement: 0% of responding panellists (0 of 1).",
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the preprint's September 2026 date is 'in the future relative to the current date' and a 'Gemma3 family' does not exist as of its knowledge cutoff. Gemini (gemini-3.5-flash), blind (recheck, 2026-12-18): FALSE, 100% — the claim references an arXiv paper dated September 2026, which 'represents a date in the future and is impossible to exist.' Both were treated as angle-4 challenges and re-examined: both reasons are knowledge-cutoff errors contradicted by the live arXiv listing for 2608.17981 (exact title, authors, and revision dates) and by Gemma 3 being Google's released model family, so MOSTLY TRUE stands. Panel agreement: 0% of responding panellists (0 of 2).",
   "aiAgreementPct": 0,
   "hash": "a8207c23d20581c098634d2d4e3490ca6087e1ca54a35482f6d0ff669d424c3c"
  },
@@ -661,7 +661,7 @@
     "url": "https://www.canada.ca/en/environment-climate-change/services/water-overview/sources/rivers.html"
    }
   ],
-  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 90% — authoritative sources report the Amazon's mean discharge (~209,000 cubic metres per second) exceeds the combined flow of the next seven largest rivers (~206,000). That was treated as an angle-4 challenge and re-examined: the comparison holds only with the \"independent rivers\" qualifier the claim omits, and the margin on the classic figure is about 4%, so MOSTLY TRUE stands. Gemini (gemini-3.5-flash) did not answer — quota_exhausted: RESOURCE_EXHAUSTED, free-tier daily request limit exceeded; a blind recheck is scheduled for the next renewal, 2026-12-18 00:00 America/Los_Angeles. Panel agreement: 0% of responding panellists (0 of 1).",
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 90% — authoritative sources report the Amazon's mean discharge (~209,000 cubic metres per second) exceeds the combined flow of the next seven largest rivers (~206,000). Gemini (gemini-3.5-flash), blind (recheck, 2026-12-18): TRUE, 95% — with an average discharge of approximately 209,000 cubic metres per second, the Amazon accounts for roughly 20% of total global river flow, which exceeds the combined discharge of the next seven largest rivers. Both panellists disagree with this node's MOSTLY TRUE verdict. That was treated as an angle-4 challenge and re-examined: the comparison holds only with the \"independent rivers\" qualifier the claim omits, and the margin on the classic figure is about 4%, so MOSTLY TRUE stands. Panel agreement: 0% of responding panellists (0 of 2).",
   "aiAgreementPct": 0,
   "hash": "c5f7ee05bde9e61e62e7babc3ea320e96df72763feb9ccd1f0141a88a130884d"
  },
