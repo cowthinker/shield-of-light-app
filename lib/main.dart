@@ -28,7 +28,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.14';
+const kAppVersion = '0.9.15';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -2694,7 +2694,13 @@ class _ClaimPageState extends State<ClaimPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    // The submit button is pinned below the scroll area (D4-04): at
+    // maximum font size the enlarged form pushes it below the fold if
+    // it rides in the scroll — pinned under a SafeArea, it stays
+    // reachable at any text scale and clear of the nav bar.
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.all(16), children: [
       const Text('Into the light',
           style: TextStyle(
               color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
@@ -2756,18 +2762,6 @@ class _ClaimPageState extends State<ClaimPage> {
             ),
           ),
         ),
-      const SizedBox(height: 8),
-      GlowButton(
-        child: FilledButton(
-          style: FilledButton.styleFrom(
-              backgroundColor: kGold,
-              foregroundColor: kInk,
-              padding: const EdgeInsets.symmetric(vertical: 14)),
-          onPressed: _sending ? null : _submit,
-          child: Text(_sending ? 'Holding to the light\u2026' : 'Hold it to the light',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        ),
-      ),
       const SizedBox(height: 28),
       const Text('Your requests',
           style: TextStyle(
@@ -2868,6 +2862,27 @@ class _ClaimPageState extends State<ClaimPage> {
               ),
             )),
       ],
+        ]),
+      ),
+      SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: GlowButton(
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: kGold,
+                  foregroundColor: kInk,
+                  padding: const EdgeInsets.symmetric(vertical: 14)),
+              onPressed: _sending ? null : _submit,
+              child: Text(
+                  _sending ? 'Holding to the light\u2026' : 'Hold it to the light',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 16)),
+            ),
+          ),
+        ),
+      ),
     ]);
   }
 }
@@ -3148,7 +3163,7 @@ Future<void> showShieldOverlay(BuildContext context) async {
   await FlutterOverlayWindow.showOverlay(
     width: (64 * dpr).round(),
     height: (196 * dpr).round(),
-    alignment: OverlayAlignment.centerRight,
+    alignment: OverlayAlignment.bottomRight,
     flag: OverlayFlag.defaultFlag,
     overlayTitle: 'Shield of Light',
     overlayContent: 'Hovering icons are on',
@@ -3196,14 +3211,24 @@ class _OverlayWidgetState extends State<OverlayWidget>
   // The overlay service can restart under us (Samsung's overnight
   // device-care restart is the known trigger) and recreate the window
   // with the pixel and dp sizes crossed — the bubbles come back tiny
-  // and clipped. The overlay's own logical size betrays the crush, so
-  // every build checks it and re-asserts the mode's dp size.
+  // and clipped. The crossing cuts both ways: an install-over or a
+  // resume can also bring the window back INFLATED (~dpr x too large),
+  // and the unpainted part of an oversized overlay surface renders as
+  // a hard black band over the app (P4-18, 2026-12-17). The overlay's
+  // own logical size betrays both failures, so every build checks it
+  // in both directions and re-asserts the mode's dp size.
   void _healOverlaySize() {
     final logical = MediaQuery.sizeOf(context);
     final bubbles = _mode == 'bubbles';
     final bad = bubbles
-        ? (logical.width < 48 || logical.height < 150)
-        : (logical.width < 250 || logical.height < 250);
+        ? (logical.width < 48 ||
+            logical.height < 150 ||
+            logical.width > 80 ||
+            logical.height > 220)
+        : (logical.width < 250 ||
+            logical.height < 250 ||
+            logical.width > 340 ||
+            logical.height > 340);
     if (!bad) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     if (now - _lastHealMs < 2000) return;
