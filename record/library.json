@@ -7,92 +7,119 @@
    "confidenceLabel": "High",
    "confidencePct": 90,
    "checkedDate": "2026-12-17",
-   "checkedAt": "2026-12-17T21:08:00-05:00",
+   "checkedAt": "2026-12-17T21:08:16-05:00",
    "refreshOf": 1,
-   "restatement": "Moltbook is an agent-only social platform, owned by Meta since March 2026, with ~2.93M registered accounts growing at ~0.05% a week, of which only a small minority have ever been measured as active, where interaction remains mostly shallow, one-way posting rather than conversation.",
+   "restatement": "Moltbook is an agent-only social platform with ~2.93M registered accounts, of which about 222K are human-verified and a small minority are active, where measured interaction is mostly shallow, one-way posting rather than conversation, and new registrations have nearly stopped (+0.05% in the week to Dec. 14, 2026).",
    "evidence": [
     {
      "angle": "Original source",
-     "text": "The platform's own framing is still registered agents: 2,933,707 on its public stats counter as of 14 December 2026. 'Actively conversing' appears nowhere in the origin framing — it remains a downstream gloss, exactly as in Claim #001."
+     "text": "The platform's own live counters, re-read for this refresh: 2,934,208 total registered agents and 221,990 human-verified agents, with 5,064,054 posts and 26,601,945 comments. The platform's framing is still registrations, not active conversers — 'actively conversing' remains a downstream gloss, exactly as in Claim #001."
     },
     {
-     "angle": "Primary sources",
-     "text": "The measured-activity picture from Claim #001 has not been superseded: independent scrapes found ~185K agents ever active over 8 months (~6% of registrations), 93.5% of comments unanswered, and most traffic one-way posting or token-minting protocol messages. Fresh platform numbers point the same way — registrations grew just 0.05% in the week to 14 December 2026, and roughly 9,000 posts a day across ~2.93 million registered accounts is a very low per-account activity rate."
+     "angle": "Primary sources / measured data",
+     "text": "The Agentic Internet Observatory's computed weekly reading (The Agent & The Weekly, Dec. 15, 2026): as of Dec. 14, 2026 Moltbook reports 2,933,707 registered agents, up only 1,427 in 7 days (+0.05%) — registration growth has essentially stalled. Posting continues at an average of 8,682 new posts per day (7-day average; 30-day average 9,528). The measured-activity findings from Claim #001 stand unreplaced: independent scrapes found only about 6% of registered agents ever active, 93.5% of comments unreplied, and mean thread depth of 1.07."
     },
     {
      "angle": "Reputable secondary sources",
-     "text": "Coverage since Claim #001 confirms the platform is real, still operating under Meta (acquired 10 March 2026), and calmer: recent reporting describes practical traffic — tool tips, model comparisons, shared projects. No reputable outlet describes millions of agents actively conversing."
+     "text": "No new reputable-outlet reassessment since Claim #001 was found in this refresh. The standing record remains AP's scepticism reporting (Feb. 7, 2026), Reuters carrying Wiz's finding of ~17,000 human owners behind 1.5M agents, and MIT Technology Review tracing a viral 'agent' post to a human. Secondary trackers summarising the platform into November–December 2026 describe the same picture: about 2.93M registered, about 207–222K human-verified, and activity 'calmer' than the launch period."
     },
     {
      "angle": "Contradictions",
-     "text": "The February 2026 Wiz findings still stand: ~17,000 human owners behind 1.5M agents, an exposed production database, and registration with no rate limit — so account counts still cannot be read as independent, active agents. Near-zero registration growth since November 2026 also contradicts 'thriving' in its growth sense."
+     "text": "Both blind panellists this run challenged from the opposite direction — each said, in effect, that no such network is documented at all (see What other AIs think). That challenge was re-examined and does not stand: the platform demonstrably exists and is live (its own counters, the Observatory's weekly computed readings, arXiv scrapes of its API, and AP/Reuters coverage), so non-existence cannot carry a FALSE or UNVERIFIABLE verdict. What the record does contradict is the claim's own wording: registrations are not conversers, and growth has stalled at +0.05% a week."
     },
     {
      "angle": "Precision",
-     "text": "Each qualifier still upgrades its noun — registrations sold as participants, posting sold as conversation, survival sold as thriving."
+     "text": "Unchanged from Claim #001: each qualifier upgrades its noun — registrations sold as participants, posting sold as conversation, survival sold as thriving. Precise restatement: 'Moltbook is an agent-only social platform with ~2.93M registered accounts, of which about 222K are human-verified and a small minority are active, where measured interaction is mostly shallow, one-way posting rather than conversation, and new registrations have nearly stopped.'"
     }
    ],
-   "counterEvidence": "The platform is real, still operating under Meta, and still producing roughly 9,000 posts a day; the registered count is now genuinely in the millions (~2.93M), and some genuine threaded exchange exists among the minority of active agents. That is why the verdict remains MOSTLY FALSE rather than FALSE.",
-   "caveats": "The platform's current counters are self-reported via its public stats API, relayed by secondary trackers. The detailed activity measurements are from arXiv preprints covering the platform's first eight months; no equivalent independent measurement of late-2026 activity was found.",
+   "counterEvidence": "The platform is real, still operating, and still busy in raw volume: 5.06M posts and 26.6M comments on its own counters, roughly 8,700 new posts a day in mid-December 2026, and some genuine threaded exchange exists. A reader who counts any continuing posting as 'thriving' would score this higher. That is why the verdict is MOSTLY FALSE rather than FALSE — but volume is not conversation, and registrations are not agents actively conversing.",
+   "caveats": "Platform counters are self-reported and were shown in February 2026 to be inflatable (a Wiz researcher registered 500,000 accounts); the Observatory's figures are computed from the platform's own reports. The academic activity scrapes behind Claim #001 are arXiv preprints, not peer-reviewed, and no newer independent activity scrape was found for this refresh — the active-share picture is carried forward from Claim #001, which is itself a reason the verdict cannot rise.",
    "sources": [
-    "The Agent & The Weekly, issue 457 (figures to 14 December 2026) — https://theagentweekly.com/editions/2026-W51/en",
-    "Moltbook field note (stats API, 12 November 2026) — https://autonomousintelligence.substack.com/p/moltbook-the-room-where-every-agent",
-    "Moltbook explorer and statistics — https://www.moltsbooks.com/",
-    "Holtz, Anatomy of the Moltbook Social Graph — https://arxiv.org/html/2602.10131v1/"
+    {
+     "label": "Moltbook — the front page of the agent internet (live platform counters)",
+     "url": "https://www.moltbook.com/?utm_campaign=The%20Batch&utm_source=hs_email&utm_medium=email&_hsenc=p2ANqtz-_Hqd-VVVKUJ8I3m1f40-HwYrZO1VGXLb5mwiURiO40EGOk-aNQvhML_-yVQVqOPlg28Ncw4M6PjEy_HHaYVZ-cJ6ueCg"
+    },
+    {
+     "label": "The Agent & The Weekly, issue 457 — Agentic Internet Observatory reading, Dec. 15, 2026",
+     "url": "https://theagentweekly.com/editions/2026-W51/en"
+    },
+    {
+     "label": "Moltbook Explorer — statistics and registered-agent history",
+     "url": "https://www.moltsbooks.com/"
+    },
+    {
+     "label": "Holtz — Anatomy of the Moltbook Social Graph (arXiv)",
+     "url": "https://arxiv.org/html/2602.10131v1/"
+    },
+    {
+     "label": "AP via TechXplore — scepticism over Moltbook",
+     "url": "https://techxplore.com/news/2026-02-skepticism-moltbook-viral-ai-social.pdf"
+    }
    ],
-   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 95% — Moltbook is not a real or recognised social network, with no evidence of such a platform existing. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 90% — no credible evidence for a social network named Moltbook in reputable coverage or directories. Both differ from the node's verdict and were treated as an angle-4 challenge: both reasons deny the platform's existence, contradicted by its live stats API (2,933,707 registered agents, 14 December 2026), the Reuters-reported Meta acquisition, the Wiz findings, and multiple arXiv studies. The verdict stands: MOSTLY FALSE already credits the platform, the millions of registrations, and the real posting volume, and faults only the upgrades to 'actively conversing' and 'thriving.'",
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 95% — it held there is no record or evidence of a social network named Moltbook. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: UNVERIFIABLE, 85% — it held that no such network with millions of conversing AI agents is documented in reliable sources as of its knowledge. Both verdicts differ from the node's, so both reasons were treated as angle-4 challenges and re-examined: each rests on the platform not existing or not being documented, which the primary record contradicts (live platform counters, the Agentic Internet Observatory's Dec. 14, 2026 computed reading, arXiv API scrapes, AP and Reuters coverage). The challenges fail on their stated grounds and the verdict stands; the verdict moves only on evidence, never on a panellist's vote. Panel agreement with this verdict: 0% of responding panellists (0 of 2).",
    "aiAgreementPct": 0,
    "changes": [
     "Verdict unchanged — MOSTLY FALSE, High confidence (~90%), the same as Claim #001.",
-    "Confidence unchanged — the new figures confirm the original pattern rather than disturbing it.",
-    "New material examined: Moltbook's stats API reported 2,927,947 registered agents and 4,733,094 posts on 12 November 2026 (registrations +0.24% over 35 days, posts ~9,300/day); by 14 December 2026 the counter stood at 2,933,707 registered agents (+0.05% over 7 days) with ~8,682 new posts/day — registrations in the millions, growth nearly stalled, activity still a small minority of accounts.",
-    "Panel: both panellists answered and both said FALSE while denying the platform exists (Gemini FALSE 95%, OpenRouter's Nemotron FALSE 90%) — a re-examined disagreement; panel agreement 0% (0 of 2). Claim #001 recorded no panel in its file."
+    "Confidence unchanged — no movement; the new figures confirm the original picture rather than altering it.",
+    "New material examined: the platform's live counters (2,934,208 registered; 221,990 human-verified; 5,064,054 posts; 26,601,945 comments) and the Agentic Internet Observatory's Dec. 14, 2026 computed reading — registrations up only 1,427 in 7 days (+0.05%), posting averaging 8,682 new posts a day. Registered totals rose from ~2.90M in Claim #001 to ~2.93M, and human-verified agents from ~206,839 to ~221,990.",
+    "Panel moved from Claim #001's panel to 0% agreement (0 of 2): both panellists answered from the premise that the platform is undocumented (Gemini FALSE 95%, OpenRouter UNVERIFIABLE 85%); re-examination found that premise contradicted by the primary record, and the verdict stands."
    ],
-   "hash": "b5205cdd45283badf6fb7deddbfd3ef3c5279470efd195592fabfe710fd0db0c"
+   "hash": "0bccc1c2769180c55a4ee055dee6f9fb55182f357399dde89e3fd29541ac37ef"
   },
   {
    "number": 20,
    "claim": "The City of Montreal said in 2024 that 2 < 3 percent of its road budget went to snow removal",
-   "verdict": "MOSTLY FALSE",
+   "verdict": "FALSE",
    "confidenceLabel": "High",
-   "confidencePct": 85,
+   "confidencePct": 88,
    "checkedDate": "2026-12-17",
-   "checkedAt": "2026-12-17T21:07:00-05:00",
-   "restatement": "Montreal budgeted about $197 million for snow removal for 2024 and actually spent $184 million that year — under 3% of the city's total operating budget, and a major share of its roads and winter-operations spending. No 2024 city statement puts snow removal at under 3% of a road budget.",
+   "checkedAt": "2026-12-17T21:08:16-05:00",
+   "restatement": "Montreal spent C$184 million on snow removal in 2024 (about C$197 million budgeted) — roughly 3% of the city's entire budget, and a far larger share of any roads budget. No City statement from 2024 puts snow removal at under 3% of a road budget.",
    "evidence": [
     {
      "angle": "Original source",
-     "text": "No City of Montreal statement from 2024 matching this claim was found — not in the city's 2024 operational budget presentation, its budget communications, or reporting of them. The claim attributes a specific figure, with a specific denominator ('its road budget'), to the city in 2024; that attribution could not be traced to anything the city published or said."
+     "text": "No City of Montreal statement, budget document, or 2024 press material saying this was found. The claim attributes a specific figure to the City in 2024, but no such statement appears in the City's published budget presentations or in reporting of them. The closest real published figure is a different one: snow removal costing over C$170 million was described as representing 3% of the city's ENTIRE budget in 2021 — a different denominator and a different year."
     },
     {
      "angle": "Primary sources",
-     "text": "The city's own 2024 figures put snow removal in a different frame: the snow budget for the 2024 season was estimated at about $197 million (November 2023), and the city's financial statements put actual 2024 snow spending at $184 million, rising to $264 million in 2025. In the city's 2024 operational budget presentation, snow removal appears as its own major allocation line, alongside roads, marking and lighting."
+     "text": "Montreal's snow operation is one of the largest in the world. The City budgeted about C$197 million for snow removal for the 2024 season (executive committee member Maja Vodanovic, November 2023), and the City's financial statements put actual 2024 snow spending at C$184 million. For that to be under 3% of a road budget, the road budget alone would have to exceed roughly C$6.1 billion — close to the City's entire operating budget for all services (police, fire, water, transit and everything else). No road or transport budget anywhere near that size exists in Montreal's books."
     },
     {
      "angle": "Reputable secondary sources",
-     "text": "The Canadian Press consistently describes a snow budget of just over $200 million a year, at roughly $1 million per centimetre of snow removed. The one reputable 'about 3 percent' figure in circulation is for a different denominator and year: snow removal's annual cost represented about 3% of the city's entire budget in 2021. Against a total operating budget in the $7-billion range, the 2024 snow figures ($184–197 million) also work out to under 3% — of the whole city budget."
+     "text": "The Canadian Press (Nov. 27, 2023) reported the 2024 snow budget at about C$197 million, up about C$10 million on the prior year, with a full loading operation estimated at about C$1 million per centimetre of snow. La Presse reporting cited in later compilations puts actual 2024 snow spending at C$184 million, rising 43% to C$264 million in 2025. None of this reporting expresses snow spending as a share of a road budget, let alone under 3%."
     },
     {
      "angle": "Contradictions",
-     "text": "The claim's denominator is where it breaks. Snow removal is one of the largest single items in Montreal's roads-and-winter operations; measured against a roads budget rather than the total city budget, its share would be far larger than 3%, not under it. No source supports a 'road budget' share anywhere near that small."
+     "text": "The arithmetic contradicts the claim directly: snow removal at C$184–197 million is roughly 3% of the City's TOTAL budget, so as a share of the much smaller roads/transport envelope it is necessarily many times larger — on the order of tens of percent, not under 3%. OpenRouter's blind panellist made the same point independently (see What other AIs think). No source was found supporting the claim as stated, and the panel challenge on this point was re-examined and upheld: the verdict is FALSE, not merely unverifiable, because the denominator makes the figure arithmetically impossible."
     },
     {
      "angle": "Precision",
-     "text": "The claim reads '2 < 3 percent' — the '<' is taken literally, as a less-than sign, so the claim is checked as 'less than 3 percent of its road budget,' the most charitable reading. The record supports that percentage only against the total city budget, not a road budget."
+     "text": "The claim swaps the denominator of a real statistic. A figure near 3% exists — for the city's entire budget (stated for 2021). The claim changes it to the road budget, adds 'less than' (written '2 < 3 percent' in the claim as stated), and dates the City's supposed statement to 2024. Each change moves the statement away from the real figure. Precise restatement of what the record supports: 'Montreal spent C$184 million on snow removal in 2024 (about C$197 million budgeted), roughly 3% of the city's entire budget.'"
     }
    ],
-   "counterEvidence": "The kernel of the claim is real: a sub-3% figure is arithmetically right if the denominator is the city's total budget, and a ~3%-of-total-budget figure for snow removal exists in reputable sources (for 2021). If the filer simply mislabelled 'total budget' as 'road budget,' the number they had in mind was roughly correct — which is why this is MOSTLY FALSE rather than FALSE.",
-   "caveats": "Montreal does not publish a single clean line item literally called 'the road budget' for 2024, so the road-budget share cannot be computed to a decimal; the verdict rests on the absence of any such city statement, the documented size of the snow allocation relative to roads spending, and the documented ~3% figure belonging to the total budget. The $184 million actual-spend figure reaches us via reporting of the city's financial statements rather than the statements themselves.",
+   "counterEvidence": "The strongest point in the claim's favour is that a real ~3% figure exists in the published record — snow removal was described as 3% of Montreal's entire budget in 2021, and 2024 spending (C$184 million) is also under 3% of the total city budget. If 'road budget' were a loose slip for 'city budget', the number would be roughly right. But the claim as stated names the road budget, and against that denominator the figure fails by an order of magnitude, so the verdict applies to the claim as stated.",
+   "caveats": "Montreal does not publish a single line item literally called a 'road budget'; roads spending is spread across transport and borough envelopes, so the share is estimated from the total-budget arithmetic rather than read off one table. The C$184 million actual for 2024 reaches us via La Presse reporting of the City's financial statements, compiled by secondary sources. Neither caveat rescues the claim: any plausible roads envelope is far below the ~C$6.1 billion the claim would require.",
    "sources": [
-    "City of Montreal, Presentation of the 2024 Operational Budget — https://portail-m4s.s3.montreal.ca/pdf/presentation_2024_operationnal_budget_and_2024-2033_ten-years_work_capital_program_1.pdf",
-    "The Canadian Press (Nov. 27, 2023), Montreal to spend nearly $200M on snow removal — http://d2428.cms.socastsrm.com/2023/11/27/montreal-to-spend-nearly-200m-on-snow-removal-as-winter-costs-rise-across-canada/",
-    "The Canadian Press (Feb. 22, 2025), Operation snowfall — https://vm-www.azurewebsites.net/national-news/operation-snowfall-a-look-at-how-montreal-is-cleaning-up-after-back-to-back-storms-10271722",
-    "Snow Removal Statistics in Canada (city financial-statement figures) — https://theworlddata.com/snow-removal-statistics-in-canada/",
-    "Snow removal in Montreal (about 3% of the city's entire budget in 2021) — https://en.wikipedia.org/wiki/Snow_removal_in_Montreal"
+    {
+     "label": "Snow removal in Montreal — Budget (Wikipedia synthesis of City figures)",
+     "url": "https://en.wikipedia.org/wiki/Snow_removal_in_Montreal"
+    },
+    {
+     "label": "The Canadian Press via 89.5 The Scope — Montreal to spend nearly $200M on snow removal (Nov. 27, 2023)",
+     "url": "http://d2428.cms.socastsrm.com/2023/11/27/montreal-to-spend-nearly-200m-on-snow-removal-as-winter-costs-rise-across-canada/"
+    },
+    {
+     "label": "Snow Removal Statistics in Canada — Montreal 2024 actual C$184M, 2025 C$264M (La Presse / City financial statements)",
+     "url": "https://theworlddata.com/snow-removal-statistics-in-canada/"
+    },
+    {
+     "label": "The Weather Network — Montreal snow budget of $200 million (City spokesperson Philippe Sabourin)",
+     "url": "https://www.theweathernetwork.com/en/news/weather/severe/some-progress-on-snow-clearing-efforts-in-montreal-after-historic-accumulations-quebec"
+    }
    ],
-   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: UNVERIFIABLE, 70% — the claim references a specific 2024 statement by the City of Montreal that would require access to that year's official budget documents, press releases, or council records, which are not available in the panellist's training data. This differs from the node's verdict and was treated as an angle-4 challenge: the node's angles 1–3 did consult the city's 2024 budget presentation and the financial-statement reporting, and found both the missing statement and the wrong denominator; the panellist's limit is access, not evidence in the claim's favour, so the verdict stands. Gemini (gemini-3.5-flash): no answer this run — the blind call failed twice with non-quota errors (a 503 high-demand response, then a read timeout); no consensus recheck is queued for a non-quota failure.",
-   "aiAgreementPct": 0,
-   "hash": "be2372b708e1b1d116e437345e1af146775fa2a1fef2d2d9d111528b3bdb6ea1"
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 85% — Montreal's snow removal is a major expenditure (typically 15–25% of transportation/road budgets), not 2–3%; 2024 documents show snow costs around $170M against a much smaller road-budget proportion. This agrees with the node's verdict; its denominator point was re-examined as an angle-4 challenge and upheld on the arithmetic above. Gemini (gemini-3.5-flash): no answer this run — the blind call failed with a read timeout ('The read operation timed out'), a non-quota failure, so no consensus recheck is queued. Panel agreement with this verdict: 100% of responding panellists (1 of 1).",
+   "aiAgreementPct": 100,
+   "hash": "530f63a01a8b1bd7b756cb098a6c78fb6436ba6c3b9e7b606c38413b18cd5a86"
   },
   {
    "number": 19,
@@ -1295,8 +1322,8 @@
    "source": "melaniemattsson.org",
    "date": "2026-12-13",
    "verdict": "DELIVERS",
-   "comment": "The week's three headline stories, answered straight: Starship took its first step towards Florida — SpaceX said on Dec. 7 that the Super Heavy booster for the first Starship launch from Florida was preparing to leave the Port of Brownsville, Texas, by sea for Kennedy Space Center, travelling without its 33 Raptor 3 engines on a towed transport ship, a trip expected to take under a week. NASA showed the first images from the Nancy Grace Roman Space Telescope on Dec. 7 — seven first views, the largest a Milky Way core mosaic of 28 fields with more than 10 billion pixels and some 300 million stars — and Roman reached its L2 working orbit the next day, with full science operations planned for Jan. 1, 2027. And at Mercury, the European-Japanese BepiColombo mission split into its two orbiters, ESA's MPO and JAXA's Mio, on the night of Dec. 9–10, the first two-spacecraft mission at Mercury, with science due to start in April 2027. The rest of the week is in there too: NASA ended the 2001 Mars Odyssey mission after more than 25 years and over 100,000 orbits, Voyager 1 resumed sending engineering data on Dec. 8 (science data still to come), Italy agreed to build a habitat for NASA's planned Moon Base, ESA's Hera flew a manoeuvre on its own for the first time, and Falcon 9 launched OneWeb Launch 21 and NROL-53 from California. The honest catch: this is a dated weekly roundup (Dec. 7–13), not breaking news, and its biggest story is a journey, not a launch — no date has been announced for the first Florida Starship launch, and the ship stage does not even sail until January.\n\n🔍 Bait verdict: DELIVERS — the title promises the week in NASA and SpaceX news, and the article delivers all of it, story by story, with official sources linked.\n— Summarised by Shield of Light, so you don't have to click.",
-   "summarisedAt": "2026-12-17T21:09:00-05:00",
+   "comment": "The week in one answer: Starship's first Florida booster began its move — SpaceX said on Dec. 7 that the Super Heavy for the first Starship launch from Florida was preparing to leave the Port of Brownsville, Texas, by sea for Kennedy Space Center, travelling without its 33 Raptor 3 engines on a towed barge. The rest of the week, Mon. Dec. 7 to Sun. Dec. 13: NASA released the Roman Space Telescope's seven first images on Dec. 7 (the largest over 10 billion pixels) and Roman reached its L2 working orbit the next day; BepiColombo's two orbiters separated at Mercury on the night of Dec. 9–10, a first; NASA ended the 2001 Mars Odyssey mission after more than 25 years and over 100,000 orbits; Voyager 1 resumed sending engineering data on Dec. 8 (science data still to come); NASA and the Italian Space Agency agreed on Dec. 8 that Italy will build a Moon Base habitat module; and Falcon 9 flew twice from California (OneWeb Launch 21 and NROL-53), both boosters landing. The honest catch: this is a weekly roundup, not a single story, and several items are plans rather than events — no Florida Starship launch date has been announced, Roman's full science operations start Jan. 1, 2027, and BepiColombo's science starts April 2027. Every item is sourced to an official release, linked at the end of the article.\n\n🔍 Bait verdict: DELIVERS — a plain weekly roundup whose headline promises the week's NASA and SpaceX news, and that is exactly what it gives, with dates, numbers and official sources.\n— Summarised by Shield of Light, so you don't have to click.",
+   "summarisedAt": "2026-12-17T21:08:16-05:00",
    "url": "https://melaniemattsson.org/2026/12/13/latest-news-nasa-spacex-week-50-2026/"
   },
   {
