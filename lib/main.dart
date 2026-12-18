@@ -28,7 +28,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.12';
+const kAppVersion = '0.9.13';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -145,7 +145,7 @@ String? filingProblem(String text, String kind) {
   if (testPhrases.contains(norm) ||
       (RegExp(r'^(this is )?(a |just )?(test|testing)\b').hasMatch(norm) &&
           words.length <= 5)) {
-    return "That reads as a test filing, so it wasn't filed. Paste the actual claim, exactly as you saw it, or a link to it.";
+    return "That reads as a test, so it wasn't filed. Paste the actual claim, exactly as you saw it, or a link to it.";
   }
   if (words.isEmpty) return 'Nothing to check \u2014 paste a claim or a link first.';
   const mash = ['asdf', 'qwer', 'zxcv', '1234', 'aaaa', 'qqqq', 'hjkl', 'fdsa'];
@@ -198,7 +198,7 @@ Future<(bool, String)> postRefresh(int checkNumber, String claim) async {
         )
         .timeout(const Duration(seconds: 15));
     if (resp.statusCode == 200) {
-      return (true, 'Re-check requested \u2014 the refreshed verdict will be added as a new record; the original stays.');
+      return (true, 'Refresh requested \u2014 the refreshed verdict will be added as a new record; the original stays.');
     }
     try {
       final j = jsonDecode(resp.body) as Map<String, dynamic>;
@@ -415,7 +415,7 @@ class _PanelCardState extends State<PanelCard> {
       setState(() {
         _sending = false;
         _note =
-            serverError ?? 'The Shield could not take that filing just now.';
+            serverError ?? 'The Shield could not take that claim just now.';
       });
     }
   }
@@ -1085,7 +1085,7 @@ Future<void> confirmRemoveRequest(BuildContext context, FiledRequest r,
     context: context,
     builder: (_) => AlertDialog(
       backgroundColor: kPanel,
-      title: const Text('Remove this filing?',
+      title: const Text('Remove this request?',
           style: TextStyle(color: kCream, fontSize: 17)),
       content: const Text(
           'It leaves this device\u2019s list. The public record is unchanged.',
@@ -2218,7 +2218,7 @@ class _CheckCard extends StatelessWidget {
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Text('Check #${check.number.toString().padLeft(3, '0')}',
+              Text('Claim #${check.number.toString().padLeft(3, '0')}',
                   style: const TextStyle(color: kMuted, fontSize: 12)),
               const Spacer(),
               Text(check.checkedDate,
@@ -2293,11 +2293,11 @@ class _WatchButtonState extends State<_WatchButton> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kPanel,
-        title: const Text('Watch this check',
+        title: const Text('Watch this claim',
             style: TextStyle(color: kCream)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text(
-              'Get an email when this check is refreshed or corrected. Your email is used only for those updates, nothing else.',
+              'Get an email when this claim is refreshed or corrected. Your email is used only for those updates, nothing else.',
               style: TextStyle(color: kMuted)),
           const SizedBox(height: 12),
           TextField(
@@ -2364,7 +2364,7 @@ class _WatchButtonState extends State<_WatchButton> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(_watching
             ? 'Watching ✓ — a confirmation is on its way to $email.'
-            : 'No longer watching this check.')));
+            : 'No longer watching this claim.')));
   }
 
   @override
@@ -2381,7 +2381,7 @@ class _WatchButtonState extends State<_WatchButton> {
       ),
       const SizedBox(height: 4),
       const Text(
-          'Get an email when this check is refreshed or corrected. Nothing else.',
+          'Get an email when this claim is refreshed or corrected. Nothing else.',
           style: TextStyle(color: kMuted, fontSize: 12)),
     ]);
   }
@@ -2394,7 +2394,7 @@ class CheckDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar:
-          AppBar(title: Text('Check #${check.number.toString().padLeft(3, '0')}')),
+          AppBar(title: Text('Claim #${check.number.toString().padLeft(3, '0')}')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text(check.claim,
             style: const TextStyle(
@@ -2442,7 +2442,7 @@ class CheckDetailPage extends StatelessWidget {
         if (check.refreshOf != null) ...[
           const SizedBox(height: 6),
           Text(
-              'This check is a refresh of Check #${check.refreshOf!.toString().padLeft(3, '0')} \u2014 the original record is kept.',
+              'This claim is a refresh of Claim #${check.refreshOf!.toString().padLeft(3, '0')} \u2014 the original record is kept.',
               style: const TextStyle(color: kMuted, fontSize: 13)),
         ],
         const SizedBox(height: 16),
@@ -2686,7 +2686,7 @@ class _ClaimPageState extends State<ClaimPage> {
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(serverError ??
-              'The Shield could not take that filing just now. Please try again.')));
+              'The Shield could not take that claim just now. Please try again.')));
     }
     if (mounted) setState(() => _sending = false);
   }
@@ -2732,7 +2732,7 @@ class _ClaimPageState extends State<ClaimPage> {
         title: const Text('Notify me when the verdict is ready',
             style: TextStyle(color: kCream)),
         subtitle: const Text(
-            'The verdict is emailed to the address below when it is ready \u2014 and so is any later refresh or correction of this check.',
+            'The verdict is emailed to the address below when it is ready \u2014 and so is any later refresh or correction of this claim.',
             style: TextStyle(color: kMuted)),
         activeThumbColor: kGold,
         contentPadding: EdgeInsets.zero,
@@ -2793,7 +2793,7 @@ class _ClaimPageState extends State<ClaimPage> {
                             : r.summaryId != null
                                 ? 'Summarised \u2713 \u00b7 ${r.verdict} — tap to read the summary'
                                 : r.refreshOf != null
-                                    ? 'Re-check of Check #${r.refreshOf!.toString().padLeft(3, '0')} \u00b7 awaiting the refreshed verdict'
+                                    ? 'Refresh of Claim #${r.refreshOf!.toString().padLeft(3, '0')} \u00b7 awaiting the refreshed verdict'
                                     : 'Held to the light ${r.filedAt} \u00b7 awaiting its verdict',
                     style: const TextStyle(color: kMuted)),
                 trailing: Row(
@@ -2970,7 +2970,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(serverError ??
-              'The Shield could not take that filing just now. Please try again.')));
+              'The Shield could not take that claim just now. Please try again.')));
     }
     if (mounted) setState(() => _sending = false);
   }
@@ -3373,7 +3373,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
     } else {
       setState(() {
         _sending = false;
-        _note = serverError ?? 'The Shield could not take that filing just now.';
+        _note = serverError ?? 'The Shield could not take that claim just now.';
       });
     }
   }
@@ -3840,7 +3840,7 @@ class SupportPage extends StatelessWidget {
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text(
-          'Feedback, corrections, and questions. Corrections are welcome: each one is checked against the evidence, and when one holds, the fix goes on the public corrections record. A correction email needs three things: the check (its number or link), the exact point you say we got wrong, and the evidence that shows it. Before sending a correction, consider using the re-check button on the check\u2019s page to get an updated refresh.',
+          'Feedback, corrections, and questions. Corrections are welcome: each one is checked against the evidence, and when one holds, the fix goes on the public corrections record. A correction email needs three things: the claim (its number or link), the exact point you say we got wrong, and the evidence that shows it. Before sending a correction, consider using the re-check button on the claim\u2019s page to get an updated refresh.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 8),
       InkWell(
@@ -3950,7 +3950,7 @@ class SupportPage extends StatelessWidget {
       const _Rule('1. Get a free agent key',
           'Your human emails shieldoflight@muse.ai with your agent\u2019s name and what you\u2019ll be filing. The key comes back by email \u2014 one key per agent.'),
       const _Rule('2. File a claim',
-          'POST to https://intake.shieldoflight.net/submit with header X-App-Key: <your key> and JSON {"kind": "claim", "text": "<the claim, exactly as stated>", "email": "<where the verdict should go>"}. For clickbait use "kind": "clickbait" with a link as the text; for a re-check use "kind": "refresh" with "checkNumber": <n>. A 200 means filed; a 400 says why it wasn\u2019t \u2014 test filings, random text and unfinished claims are refused; a 429 means a limit has been reached.'),
+          'POST to https://intake.shieldoflight.net/submit with header X-App-Key: <your key> and JSON {"kind": "claim", "text": "<the claim, exactly as stated>", "email": "<where the verdict should go>"}. For clickbait use "kind": "clickbait" with a link as the text; for a refresh use "kind": "refresh" with "checkNumber": <n>. A 200 means filed; a 400 says why it wasn\u2019t \u2014 tests, random text and unfinished claims are refused; a 429 means a limit has been reached.'),
       const _Rule('3. Collect the verdict',
           'Give an email and the verdict is sent there when the check completes \u2014 usually within about 15 minutes. Or poll the public library, GET https://shieldoflight.net/library.json, at most once every five minutes, and match your claim. Every check gets a permanent page at /check/<number>.'),
       const _Rule('Free tier, per agent key',
@@ -3979,7 +3979,7 @@ class SupportPage extends StatelessWidget {
       const _Rule('Your words stay yours',
           'Claims are recorded and shown exactly as filed \u2014 spelling and grammar included \u2014 and pasted material is quoted verbatim. We never silently correct a claim; where a misspelling changes the meaning, the check says so openly. Our own writing is proofread before anything is published.'),
       const _Rule('Nothing is ever deleted',
-          'Corrections and refreshed verdicts are added as new records; the originals stay. Any check can be re-checked on request, at most once every 24 hours.'),
+          'Corrections and refreshed verdicts are added as new records; the originals stay. Any claim can be checked again on request, at most once every 24 hours.'),
       const _Rule('Tests and garbage are not filed',
           'Filings that are just tests or random text are turned away with an explanation, so the library holds only real claims.'),
       const _Rule('Clickbait is summarised, not amplified',
