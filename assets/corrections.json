@@ -1,0 +1,7 @@
+[
+ {
+  "date": "2026-12-18",
+  "text": "Claim #022 was published twice on December 17, 2026, when two pipeline runs processed the same refresh of Claim #015 seconds apart. The duplicate has been removed and the record consolidated to a single Claim #022; the verdict — FALSE, at very high confidence (~99%) — is unchanged, and a duplicate-number guard has been added so it cannot recur.",
+  "checkNumber": 22
+ }
+]
