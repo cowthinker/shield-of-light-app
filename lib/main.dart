@@ -29,7 +29,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.18';
+const kAppVersion = '0.9.19';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -1157,6 +1157,20 @@ Future<void> confirmRemoveRequest(BuildContext context, FiledRequest r,
   if (ok == true) onRemove(r);
 }
 
+class CorrectionEntry {
+  final String date;
+  final String text;
+  final int? checkNumber;
+  const CorrectionEntry(
+      {required this.date, required this.text, this.checkNumber});
+  factory CorrectionEntry.fromJson(Map<String, dynamic> j) =>
+      CorrectionEntry(
+        date: (j['date'] ?? '').toString(),
+        text: (j['text'] ?? '').toString(),
+        checkNumber: (j['checkNumber'] as num?)?.toInt(),
+      );
+}
+
 class BaitSummary {
   final int id;
   final String headline;
@@ -1198,6 +1212,7 @@ class _HomeShellState extends State<HomeShell>
   bool _libraryPrimed = false;
   List<FiledRequest> _requests = [];
   List<BaitSummary> _summaries = [];
+  List<CorrectionEntry> _corrections = [];
   String? _sharedText;
   String? _sharedLink;
   StreamSubscription? _shareSub;
@@ -1212,6 +1227,7 @@ class _HomeShellState extends State<HomeShell>
     super.initState();
     _loadChecks();
     _loadSummaries();
+    _loadCorrections();
     _flushOutbox();
     _loadRequests();
     _lightTicker = createTicker(_tickLight)..start();
@@ -1302,6 +1318,16 @@ class _HomeShellState extends State<HomeShell>
     if (mounted) setState(() => _summaries = list);
   }
 
+  Future<void> _loadCorrections() async {
+    try {
+      final raw = await rootBundle.loadString('assets/corrections.json');
+      final list = (jsonDecode(raw) as List)
+          .map((j) => CorrectionEntry.fromJson(j as Map<String, dynamic>))
+          .toList();
+      if (mounted) setState(() => _corrections = list);
+    } catch (_) {}
+  }
+
   // The library lives on the Shield's public data feed: new checks and
   // refreshed verdicts appear in the app on their own. The bundled copy
   // (and the on-device cache) keep the app whole when offline.
@@ -1315,6 +1341,13 @@ class _HomeShellState extends State<HomeShell>
       final summaries = (j['summaries'] as List)
           .map((e) => BaitSummary.fromJson(e as Map<String, dynamic>))
           .toList();
+      final rawCorrections = j['corrections'];
+      final corrections = rawCorrections is List
+          ? rawCorrections
+              .map((e) =>
+                  CorrectionEntry.fromJson(e as Map<String, dynamic>))
+              .toList()
+          : null;
       var newVerdict = false;
       for (final c in checks) {
         if (c.number > _maxCheckSeen) {
@@ -1332,6 +1365,7 @@ class _HomeShellState extends State<HomeShell>
         setState(() {
           _checks = checks;
           _summaries = summaries;
+          if (corrections != null) _corrections = corrections;
         });
       }
       // A verdict landing is the music's cue — but never during the
@@ -1722,7 +1756,8 @@ class _HomeShellState extends State<HomeShell>
   @override
   Widget build(BuildContext context) {
     final pages = [
-      LibraryPage(checks: _checks, summaries: _summaries),
+      LibraryPage(
+          checks: _checks, summaries: _summaries, corrections: _corrections),
       ClaimPage(
         prefill: _sharedText,
         onPrefillConsumed: () => _sharedText = null,
@@ -1971,7 +2006,12 @@ class GameNavIcon extends StatelessWidget {
 class LibraryPage extends StatefulWidget {
   final List<Check> checks;
   final List<BaitSummary> summaries;
-  const LibraryPage({super.key, required this.checks, required this.summaries});
+  final List<CorrectionEntry> corrections;
+  const LibraryPage(
+      {super.key,
+      required this.checks,
+      required this.summaries,
+      this.corrections = const []});
   @override
   State<LibraryPage> createState() => _LibraryPageState();
 }
@@ -2065,6 +2105,43 @@ class _LibraryPageState extends State<LibraryPage> {
       ),
     );
   }
+  // The corrections shelf closes the claims list (Tam, 2026-12-18:
+  // corrections live in the Library, under the record they correct).
+  Widget _correctionsShelf() {
+    final corrections = widget.corrections;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 22),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Corrections \u2014 on the record',
+            style: TextStyle(
+                color: kCream, fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        if (corrections.isEmpty)
+          const Text(
+              'No corrections yet. When we get something wrong, the fix is published here \u2014 dated, linked to its check, and never quietly edited away.',
+              style: TextStyle(color: kMuted))
+        else
+          for (final c in corrections)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(c.text,
+                        style: const TextStyle(color: kCream, height: 1.35)),
+                    const SizedBox(height: 4),
+                    Text(
+                        c.checkNumber != null
+                            ? '${c.date} \u00b7 Claim #${c.checkNumber!.toString().padLeft(3, '0')}'
+                            : c.date,
+                        style:
+                            const TextStyle(color: kMuted, fontSize: 12.5)),
+                  ]),
+            ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final shown = widget.checks
@@ -2098,8 +2175,8 @@ class _LibraryPageState extends State<LibraryPage> {
       Semantics(
         button: true,
         label: _spoils
-            ? 'The spoils \u2014 switch to What the Light Found'
-            : 'What the Light Found \u2014 switch to The spoils',
+            ? 'The Spoils \u2014 switch to What the Light Found'
+            : 'What the Light Found \u2014 switch to The Spoils',
         child: InkWell(
         onTap: () => setState(() {
           _spoils = !_spoils;
@@ -2108,7 +2185,7 @@ class _LibraryPageState extends State<LibraryPage> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_spoils ? 'The spoils' : 'What the Light Found',
+            Text(_spoils ? 'The Spoils' : 'What the Light Found',
                 style: const TextStyle(
                     color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
             const SizedBox(width: 8),
@@ -2163,9 +2240,15 @@ class _LibraryPageState extends State<LibraryPage> {
                         style: TextStyle(color: kMuted)))
                 : ListView.builder(
                     itemCount: _pageOf(shown).length +
-                        (_navVisible(shown.length) ? 1 : 0),
+                        (_navVisible(shown.length) ? 1 : 0) +
+                        1,
                     itemBuilder: (_, i) {
                       final items = _pageOf(shown);
+                      if (i ==
+                          items.length +
+                              (_navVisible(shown.length) ? 1 : 0)) {
+                        return _correctionsShelf();
+                      }
                       if (i >= items.length) {
                         return _navBar(shown.length);
                       }
