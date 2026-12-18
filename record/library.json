@@ -1,6 +1,116 @@
 {
  "checks": [
   {
+   "number": 33,
+   "claim": "Yellowknife is the capital of the Northwest Territories.",
+   "verdict": "TRUE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 99,
+   "checkedDate": "2026-12-18",
+   "checkedAt": "2026-12-18T00:05:00-05:00",
+   "restatement": "Yellowknife has been the capital of the Northwest Territories since September 1967, when the territorial government moved there from Ottawa, and it remains the capital today.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim is the standard statement in every reference work on the territory. Encyclopaedia Britannica describes Yellowknife as \"city and capital (since 1967) of Northwest Territories, northwestern Canada.\""
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The City of Yellowknife's own history records that Yellowknife \"was formally established as the capital of the Northwest Territories in 1967.\" The Northwest Territories Timeline, the territory's official historical record, documents the decision: the federal government accepted the Carrothers Commission's proposal that Yellowknife become the capital, announced 18 January 1967, and on 18 September 1967 the Government of the Northwest Territories officially arrived in Yellowknife from Ottawa."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "The Canadian Encyclopedia agrees: Yellowknife, \"the capital, being the largest city… became the territorial capital in 1967,\" and \"in 1967 the seat of territorial government was moved to Yellowknife.\" Reference lists of the territory give \"Capital (and largest city): Yellowknife.\""
+    },
+    {
+     "angle": "Contradictions",
+     "text": "None found. No source names any other current capital. The historical record shows earlier seats of government — including Ottawa, which administered the territory until 1967 — but Yellowknife's tenure is listed as \"1967–present\" in the history of the territory's capitals."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim is precise as stated. One historical qualification does not touch it: on 1 April 1999 the territory of Nunavut was split from the Northwest Territories, which reduced the area Yellowknife governs as capital but did not change the capital itself."
+    }
+   ],
+   "counterEvidence": "The strongest point that could be raised against it is historical: for most of the territory's earlier existence its government sat outside the territory, in Ottawa, until 1967. That is a fact about the past, not the present — it confirms 1967 as the start of Yellowknife's tenure rather than contradicting the claim.",
+   "caveats": "None material. \"Capital\" here is the seat of the territorial government, the ordinary meaning, and Yellowknife is also the territory's largest community and only city.",
+   "sources": [
+    {
+     "label": "Yellowknife (capital, largest community, and only city in the Northwest Territories; capital city September 1967)",
+     "url": "https://en.wikipedia.org/wiki/Yellowknife,_Northwest_Territories"
+    },
+    {
+     "label": "City of Yellowknife, History and Heritage (capital formally established in 1967)",
+     "url": "https://www.yellowknife.ca/culture-and-heritage/history-and-heritage"
+    },
+    {
+     "label": "Northwest Territories Timeline, Territorial Government Moves to the Northwest Territories",
+     "url": "https://www.nwttimeline.ca/stories/territorial-government-moves-to-the-northwest-territories/"
+    },
+    {
+     "label": "The Canadian Encyclopedia, Northwest Territories (Yellowknife the capital, territorial capital in 1967)",
+     "url": "https://www.thecanadianencyclopedia.ca/article/northwest-territories/"
+    }
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Yellowknife has been the capital city of the Northwest Territories since 1967, as confirmed by official government sources and geographic references. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-18 00:00 America/Los_Angeles. Panel agreement: 100% (1 of 1).",
+   "aiAgreementPct": 100,
+   "hash": "1b6467b7796a0d5d47b37a083813e8dae3a8fe05de661cbe0c533689aa929b49"
+  },
+  {
+   "number": 32,
+   "claim": "The Mackenzie River is the longest river in Canada.",
+   "verdict": "TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 98,
+   "checkedDate": "2026-12-18",
+   "checkedAt": "2026-12-18T00:04:00-05:00",
+   "restatement": "The Mackenzie River system — measured from the headwaters of the Finlay River through the Peace and Slave rivers and the Mackenzie main stem to the Beaufort Sea — is 4,241 kilometres long, the longest river in Canada.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim is the standard formulation in Canadian reference works. The Canadian Encyclopedia's \"Rivers in Canada\" states it in almost these words: \"The Mackenzie River (to the head of the Finlay River in British Columbia) is the longest river in Canada (4,241 km),\" followed by the St. Lawrence at 3,058 km."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The Atlas of Canada figures behind the standard list of Canada's longest rivers give the Mackenzie 4,241 km from its mouth on the Beaufort Sea to the headwaters of the Finlay River, with a drainage area of 1,805,200 square kilometres and a mean discharge of 9,700 cubic metres per second — the longest entry on the list, more than 1,000 km longer than any other Canadian river system."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Encyclopaedia Britannica agrees: with the Finlay River, its farthest headstream, \"the entire system is 2,635 mi (4,241 km) long, making it the longest river system in Canada and the second longest in North America.\" Britannica Kids states the claim outright: \"The Mackenzie River is the longest river in Canada.\""
+    },
+    {
+     "angle": "Contradictions",
+     "text": "None found against the claim as conventionally measured. No source names a longer Canadian river. The only qualification is a measurement one: the Mackenzie's main stem alone, from Great Slave Lake to the Beaufort Sea, is 1,738 km (Britannica gives 1,650 km on its conventional measurement) — the 4,241 km figure, and the \"longest\" title, belong to the full river system including its headstreams."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim is precise under the standard convention for river length, which measures a river from its farthest headstream to its mouth — the same convention that gives the St. Lawrence 3,058 km and the Mississippi–Missouri its North American lead. Read as a claim about the main stem alone it would need that qualification, but no source uses the main-stem-only reading to deny the Mackenzie the title."
+    }
+   ],
+   "counterEvidence": "The strongest point against a literal reading is the main-stem figure itself: the water actually named \"Mackenzie\" runs 1,738 km from Great Slave Lake, and on a main-stem-only table other rivers' main stems run longer. That qualifies how the length is counted; it does not touch the claim as stated, because the longest-river title is conventionally awarded on the full system measurement, and every major reference work awards it to the Mackenzie.",
+   "caveats": "Checked under the standard farthest-headstream-to-mouth convention. Exact lengths vary slightly between sources and measurement methods (Britannica's main-stem figure, 1,650 km, differs from the Canadian Encyclopedia's 1,738 km), but the ranking does not: the Mackenzie system leads the next Canadian river by more than 1,000 km.",
+   "sources": [
+    {
+     "label": "The Canadian Encyclopedia, Rivers in Canada (Mackenzie longest, 4,241 km)",
+     "url": "https://thecanadianencyclopedia.ca/article/river/"
+    },
+    {
+     "label": "The Canadian Encyclopedia, Mackenzie River (main stem 1,738 km; system 4,241 km)",
+     "url": "https://thecanadianencyclopedia.ca/article/mackenzie-river/"
+    },
+    {
+     "label": "Encyclopaedia Britannica, Mackenzie River summary (longest river system in Canada, 4,241 km)",
+     "url": "https://www.britannica.com/summary/Mackenzie-River"
+    },
+    {
+     "label": "List of longest rivers of Canada (Atlas of Canada data; Mackenzie ranked first, 4,241 km)",
+     "url": "https://en.wikipedia.org/wiki/List_of_longest_rivers_of_Canada"
+    }
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 95% — the Mackenzie River system, measured from the headwaters of the Finlay River through the Peace, Slave, and Mackenzie rivers to the Arctic Ocean, spans approximately 4,241 km, making it the longest river system in Canada. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: its call timed out (\"The read operation timed out\"), a non-quota failure, so the panel is the panellist who answered. Panel agreement: 100% (1 of 1).",
+   "aiAgreementPct": 100,
+   "hash": "15d8ea2ce3bef4b03db01294169d20a4a842a4822d29e65182599f919618c3ab"
+  },
+  {
    "number": 31,
    "claim": "A Facebook post shares a genuine paper, “Oogiri-Master: Benchmarking Humor Understanding via Oogiri” by Murakami, Kamigaito, Takamura and Okumura, introducing a benchmark and dataset for evaluating humour understanding in LLMs, on which state-of-the-art models approach human performance.",
    "verdict": "TRUE",
