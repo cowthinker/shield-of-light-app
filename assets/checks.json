@@ -1,5 +1,169 @@
 [
  {
+  "number": 38,
+  "claim": "Victoria is the capital of British Columbia.",
+  "verdict": "TRUE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 99,
+  "checkedDate": "2026-12-18",
+  "checkedAt": "2026-12-18T01:44:00-05:00",
+  "restatement": "Victoria, on the southern tip of Vancouver Island, was proclaimed capital of the united Colony of British Columbia on May 25, 1868, and became the provincial capital when British Columbia joined Confederation in 1871. It remains the capital and seat of the Legislative Assembly of British Columbia today.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim is the standard statement in every reference work on the province. Reference entries describe Victoria as \"the capital city of the Canadian province of British Columbia, located on the southern tip of Vancouver Island.\""
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The Legislative Assembly of British Columbia's own historical record states that on May 25, 1868, Governor Seymour proclaimed Victoria as the capital of B.C., noting that Victoria was then B.C.'s largest city and its centre of commerce. The Legislative Buildings in Victoria remain the Assembly's seat."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Tourism Victoria states the same plainly: Victoria is the capital of the province of British Columbia and has held the title of capital city since 1871, despite Vancouver being a larger metropolitan centre. Reference summaries agree."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "None found. No source names any other current capital. The historical record shows an earlier mainland capital — New Westminster was the mainland colony's capital before the colonies united in 1866 — which confirms the sequence rather than contradicting the claim."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim is precise as stated. Victoria is not British Columbia's largest city — Vancouver is — but size is not the claim; capital status is, and that is Victoria's."
+   }
+  ],
+  "counterEvidence": "The strongest point that could be raised is that Vancouver is the province's largest and best-known city, which leads many to assume it is the capital. That is a common misconception, not evidence: the Legislative Assembly sits in Victoria, and every official source names Victoria as capital.",
+  "caveats": "None material. \"Capital\" here is the seat of the provincial government, the ordinary meaning.",
+  "sources": [
+   {
+    "label": "Victoria, British Columbia (capital city of the Canadian province of British Columbia; provincial capital when B.C. joined Confederation in 1871)",
+    "url": "https://en.wikipedia.org/wiki/Victoria,_BC"
+   },
+   {
+    "label": "Legislative Assembly of British Columbia, 1868 — Victoria is Named the Capital City (proclaimed capital May 25, 1868)",
+    "url": "https://www.leg.bc.ca/node/310"
+   },
+   {
+    "label": "Tourism Victoria, Things Victoria is the Capital of (capital of British Columbia since 1871)",
+    "url": "https://www.victoriabc.ca/fun-facts-victoria/"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Victoria has been the capital city of the Canadian province of British Columbia since 1868. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-19 00:00 America/Los_Angeles. Panel agreement: 100% (1 of 1).",
+  "aiAgreementPct": 100,
+  "hash": "b2a4e2ec41b3040904c38accf35ce4a74c25d9ebf6d7a072cfbfeddde28258e4"
+ },
+ {
+  "number": 37,
+  "claim": "Visual Capitalist infographic (Consumer Reports, 2026 Auto Surveys): 10-year car maintenance and repair costs rank Tesla cheapest and Porsche costliest — more than three times Tesla or Buick — and all six brands above $10K are European",
+  "verdict": "TRUE",
+  "confidenceLabel": "High",
+  "confidencePct": 92,
+  "checkedDate": "2026-12-18",
+  "checkedAt": "2026-12-18T01:44:00-05:00",
+  "refreshOf": 7,
+  "restatement": "On Consumer Reports' 2026 survey data, average owner-reported out-of-pocket maintenance and repair costs over a car's first 10 years ranged from $5,655 (Tesla) to $18,500 (Porsche) across 29 brands, with the six brands above $10,000 all European — unchanged from Check #007.",
+  "changes": [
+   "Verdict unchanged — TRUE, the same as Claim #007.",
+   "Confidence unchanged — High (~92%), the same as Claim #007.",
+   "New material examined: fresh coverage of the 2026 edition since the original check (TipRanks, Jalopnik, OctaneDaily's full re-tabulation) reports identical figures — Tesla $5,655, Buick $5,715, Porsche $18,500, all six brands above $10K European. No correction or retraction of the 2026 table was found.",
+   "Panel moved: Claim #007's panel was Gemini alone, dissenting on the superseded 2024 edition. This refresh ran OpenRouter, which dissented as UNVERIFIABLE on a knowledge-cutoff reason (its cutoff predates the 2026 surveys) that was re-examined and rejected, and Gemini, which did not answer (call_failed, timeout) — so panel agreement is 0% (0 of 1)."
+  ],
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "Visual Capitalist, \"Ranked: The Cheapest and Costliest Cars to Maintain\" (published December 13, 2026). Its table of 29 brands, built from Consumer Reports' 2026 Auto Surveys, lists Tesla first at $5,655 over 10 years, Buick second at $5,715, Lincoln third at $5,960, and Porsche last at $18,500. The full table as republished still shows exactly these figures, with the same years 1–5 / 6–10 splits."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The underlying data are Consumer Reports' own — its \"Car Brands Ranked by Maintenance and Repair Costs Over Time\" analysis, updated December 3, 2026, built from its 2026 Auto Surveys, in which members reported what they paid out of pocket for maintenance and repairs during the previous 12 months, excluding collision repairs. CR's full table remains behind its member paywall, so the primary figures were again verified through CR's own preview figures and the outlets CR's data was released to — the main reason confidence stays at ~92%."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Fresh coverage since the original check agrees exactly: TipRanks (reporting the Visual Capitalist chart) gives Tesla $5,655, Buick $5,715, Lincoln $5,960, Chevrolet $6,180, Toyota $6,225 and Porsche $18,500, with European brands in all six costliest spots; Jalopnik (December 12, 2026) gives Porsche $18,500, Mercedes-Benz $13,765, Audi $11,750 and BMW $11,465; OctaneDaily's full re-tabulation of the 2026 edition matches the same totals and splits. No outlet found reports different figures for the 2026 edition."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "Actively sought again. The apparent contradiction remains the earlier editions: CR's 2024 edition put Tesla at $4,035, Porsche at $14,090 and Land Rover highest at $19,250 — different survey years, not the 2026 figures. One genuine wrinkle, unchanged: CR's own page describes 28 brands while Visual Capitalist and other outlets count 29 — a counting discrepancy in the coverage that does not affect any figure in the claim. No retraction or correction of the 2026 table was found."
+   },
+   {
+    "angle": "Precision",
+    "text": "The two headline assertions remain arithmetically exact on the source table. Porsche $18,500 ÷ Tesla $5,655 = 3.27×, and ÷ Buick $5,715 = 3.24× — \"more than three times as much as Tesla or Buick\" holds for both. The six brands above $10,000 are MINI ($10,320, UK), Volvo ($11,175, Sweden), BMW ($11,465, Germany), Audi ($11,750, Germany), Mercedes-Benz ($13,765, Germany) and Porsche ($18,500, Germany) — all six European, as claimed."
+   }
+  ],
+  "counterEvidence": "The figures are self-reported by Consumer Reports members — a self-selected subscriber sample, not invoices or a representative owner census — and they are brand averages that blend a brand's cheapest and most expensive models, so they cannot predict any individual car's costs. The totals also moved sharply between editions (Tesla $4,035 in the 2024 edition vs $5,655 in 2026), showing how sensitive the ranking is to survey year and sample. As a report of what CR's 2026 survey found, however, the infographic remains accurate in every particular checked.",
+  "caveats": "CR's full 2026 table is paywalled; the check rests on Visual Capitalist's full published table plus multiple independent outlets reporting identical figures for the same edition. Costs are cumulative brand averages over a decade, include warranty-period years when out-of-pocket costs are low, and exclude collision repairs.",
+  "sources": [
+   {
+    "label": "Visual Capitalist article, full text as republished (29-brand table: Tesla $5,655, Buick $5,715, Porsche $18,500; all six most expensive brands European)",
+    "url": "https://www.egov.mn/en/article/ranked-the-cheapest-and-costliest-cars-to-maintain"
+   },
+   {
+    "label": "OctaneDaily, Car Brands Ranked by 10-Year Maintenance Cost (CR 2026)",
+    "url": "https://octanedaily.com/news/car-brands-maintenance-cost-10-years-ranked/"
+   },
+   {
+    "label": "Jalopnik, Consumer Reports Says Porsche Is Priciest German Brand To Maintain (Dec 12, 2026)",
+    "url": "https://www.jalopnik.com/2338422/not-mercedes-not-audi-consumer-reports-porsche-german-brand-most-expensive-maintenance/"
+   },
+   {
+    "label": "TipRanks, Consumer Reports Survey Ranks Tesla First for Lowest 10-Year Upkeep Costs (Visual Capitalist chart, Dec 13, 2026)",
+    "url": "https://www.tipranks.com/news/the-fly/palo-alto-networks-price-target-raised-to-385-from-375-at-barclays-thefly-news"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: UNVERIFIABLE, 95% — the cited 2026 Auto Surveys data does not exist as of its knowledge cutoff (April 2024) and cannot be verified. Disagrees; treated as an angle-4 challenge and re-examined — the 2026 Auto Surveys were published after that cutoff (CR analysis updated December 3, 2026; Visual Capitalist chart December 13, 2026) and TipRanks, Jalopnik and OctaneDaily independently report the same figures, so the verdict stands. Gemini (gemini-3.5-flash), blind — did not answer: call_failed (read operation timed out); non-quota failure, no recheck queued. Panel agreement: 0% (0 of 1).",
+  "aiAgreementPct": 0,
+  "hash": "db4d377907c684786412fffaf8db17e8542a042fb20b6e775f4faece7c9d9dfa"
+ },
+ {
+  "number": 36,
+  "claim": "Quebec is the largest province in Canada by area.",
+  "verdict": "TRUE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 99,
+  "checkedDate": "2026-12-18",
+  "checkedAt": "2026-12-18T01:44:00-05:00",
+  "restatement": "Quebec covers 1,542,056 km² in total area (1,365,129 km² of land), more than any other Canadian province — about 15.4% of Canada. Only the territory of Nunavut is a larger Canadian administrative division.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim is the standard statement in every reference work on the province. Reference entries for Quebec open with the same wording: \"Quebec is Canada's largest province by area.\""
+   },
+   {
+    "angle": "Primary sources",
+    "text": "Statistics Canada census area figures, as reproduced in provincial comparison tables, give Quebec an area of 1,542,056 km² — ahead of Ontario, the second-largest province, at about 1,076,395 km². Quebec's area rank among all Canadian divisions is 2nd, behind only Nunavut, a territory."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Britannica's Quebec entry states the same: Quebec is the largest of Canada's 10 provinces by area, covering 595,391 square miles (1,542,056 square km), nearly one-sixth of Canada's total area."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "None found. No source names any other province as larger. The only larger Canadian division is Nunavut (2,093,190 km²), which is a territory, not a province, so it does not contradict the claim as stated."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim is precise as stated — it says \"province,\" and among the ten provinces Quebec is first by both total area and land area. Read as \"largest division in Canada\" it would be false, but that is not what it says."
+   }
+  ],
+  "counterEvidence": "The strongest point that could be raised is Nunavut: at about 2.09 million km² it is considerably larger than Quebec. Nunavut is a territory, however, not a province — the claim's own wording answers the challenge.",
+  "caveats": "None material. Total-area and land-area figures differ (1,542,056 km² vs 1,365,129 km²) because of inland waters, but Quebec leads the provinces on either measure.",
+  "sources": [
+   {
+    "label": "Quebec (Canada's largest province by area; total area 1,542,057 km², land 1,365,129 km², rank 2nd among Canadian divisions)",
+    "url": "https://en.wikipedia.org/wiki/Quebec"
+   },
+   {
+    "label": "Britannica, Why is Quebec the largest Canadian province by area? (largest of Canada's 10 provinces, 1,542,056 square km; Nunavut is the largest division overall)",
+    "url": "https://mendel-preview.dev-ext.britannica.com/place/Why-is-Quebec-the-largest-Canadian-province-by-area"
+   },
+   {
+    "label": "Compare Canadian Provinces (population and area from Statistics Canada's 2021 Census: Quebec 1,542,056 km²; Nunavut 2,093,190 km² is the largest province or territory)",
+    "url": "https://inspiringcanadians.com/compare-provinces/"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 99% — Quebec is the largest of Canada's ten provinces by total area, covering approximately 1.54 million square kilometres, larger than any other province. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-19 00:00 America/Los_Angeles. Panel agreement: 100% (1 of 1).",
+  "aiAgreementPct": 100,
+  "hash": "a80e3cbba37dc7e7bd4e91b3b8008ab6a48291a0b1d35d9271cdbde790893a45"
+ },
+ {
   "number": 35,
   "claim": "Halifax is the capital of Nova Scotia.",
   "verdict": "TRUE",
