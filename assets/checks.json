@@ -1,5 +1,166 @@
 [
  {
+  "number": 35,
+  "claim": "Halifax is the capital of Nova Scotia.",
+  "verdict": "TRUE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 99,
+  "checkedDate": "2026-12-18",
+  "checkedAt": "2026-12-18T01:02:00-05:00",
+  "restatement": "Halifax, officially the Halifax Regional Municipality, has been the capital of Nova Scotia since its founding in 1749 and remains the provincial capital and seat of the Nova Scotia House of Assembly today.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim is the standard statement in every reference work on the province. Reference lists for Nova Scotia give \"Capital (and largest city): Halifax.\""
+   },
+   {
+    "angle": "Primary sources",
+    "text": "Tourism Nova Scotia, the province's tourism agency, answers its own FAQ \"What is the capital city of Nova Scotia?\" with \"Halifax is the capital city.\" As capital, Halifax is the meeting place of the Nova Scotia House of Assembly at Province House."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Britannica Kids states the same plainly: \"Halifax is the capital and largest city of the Canadian province of Nova Scotia.\" Provincial summaries agree that Nova Scotia's capital and largest city is Halifax."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "None found. No source names any other current capital. The historical record shows an earlier capital — Annapolis Royal served as the capital until the founding of Halifax in 1749 — which confirms when Halifax's tenure began rather than contradicting the claim."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim is precise as stated. Since the 1996 amalgamation the municipality's official name is the Halifax Regional Municipality, but \"Halifax\" remains its name in common and official use, and its capital status is unchanged."
+   }
+  ],
+  "counterEvidence": "The strongest point that could be raised is historical: Annapolis Royal was Nova Scotia's capital before 1749. That is a fact about the period before Halifax was founded, not about the present day.",
+  "caveats": "None material. \"Capital\" here is the seat of the provincial government, the ordinary meaning, and Halifax is also the province's largest municipality.",
+  "sources": [
+   {
+    "label": "Halifax, Nova Scotia (capital and most populous municipality of Nova Scotia; seat of the Nova Scotia House of Assembly)",
+    "url": "https://en.wikipedia.org/wiki/Halifax%2C_Nova_Scotia"
+   },
+   {
+    "label": "Nova Scotia (Capital (and largest city): Halifax; Annapolis Royal was capital until the founding of Halifax in 1749)",
+    "url": "https://en.wikipedia.org/wiki/Nova_Scotia,_Canada"
+   },
+   {
+    "label": "Tourism Nova Scotia FAQ (\"What is the capital city of Nova Scotia? Halifax is the capital city.\")",
+    "url": "https://novascotia.com/travel-trade/about-nova-scotia/faq/"
+   },
+   {
+    "label": "Britannica Kids, Halifax (capital and largest city of Nova Scotia)",
+    "url": "https://kids.britannica.com/kids/article/Halifax/346138"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Halifax has been the capital city of Nova Scotia since 1749 and is the seat of its provincial government. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-19 00:00 America/Los_Angeles. Panel agreement: 100% (1 of 1).",
+  "aiAgreementPct": 100,
+  "hash": "45649e2fe9c6086c17edb385c86985341799d51b3c38b3964dbdddbcef76f58f"
+ },
+ {
+  "number": 34,
+  "claim": "Lake Superior is the largest freshwater lake in the world by surface area.",
+  "verdict": "TRUE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 99,
+  "checkedDate": "2026-12-18",
+  "checkedAt": "2026-12-18T01:02:00-05:00",
+  "restatement": "Lake Superior covers about 82,100 km² (31,700 sq mi), the largest surface area of any freshwater lake in the world; it is third among freshwater lakes by volume, behind Lake Baikal and Lake Tanganyika.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim is the standard statement in reference works on the lake. Encyclopaedia Britannica gives Lake Superior's surface area as 31,700 square miles (82,100 square km) and ranks it second in the world among all lakes — behind only the saline Caspian Sea."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The Great Lakes Commission, the binational agency for the lakes, calls Lake Superior \"the largest surface area of any freshwater lake in the world,\" and the U.S. EPA figures used by state agencies give the same 31,700 square miles."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Reference summaries agree word for word: \"It is the largest freshwater lake in the world by surface area and the third-largest freshwater lake by volume.\""
+   },
+   {
+    "angle": "Contradictions",
+    "text": "None found for surface area. The apparent rivals are about a different measure: Lake Baikal holds more water by volume, and the Caspian Sea is larger in area but is saline, so it is not a freshwater lake."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim is precise as stated — it says \"by surface area,\" which is exactly the measure Superior leads. Read as a claim about volume it would be false, but that is not what it says."
+   }
+  ],
+  "counterEvidence": "The strongest point against it is the Caspian Sea: at roughly 371,000 km² it is far larger, and some lists call it the world's largest lake. It is brackish-to-saline, however, so it does not displace Superior among freshwater lakes — the claim's own qualifier answers the challenge.",
+  "caveats": "None material. Surface-area figures vary slightly by source (about 82,000–82,400 km²) without affecting the ranking.",
+  "sources": [
+   {
+    "label": "Lake Superior (largest freshwater lake in the world by surface area; 82,103 km²)",
+    "url": "https://en.m.wikipedia.org/wiki/Lake_Superior"
+   },
+   {
+    "label": "Encyclopaedia Britannica, Lake Superior (surface area 31,700 sq mi / 82,100 sq km, world rank 2nd among all lakes)",
+    "url": "https://www.britannica.com/place/Lake-Superior-lake-North-America"
+   },
+   {
+    "label": "WorldAtlas, Lake Superior (world's largest freshwater lake by surface area, about 82,000 km²; second-largest lake overall after the Caspian Sea)",
+    "url": "https://www.worldatlas.com/lakes/lake-superior.html"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 99% — Lake Superior has a surface area of approximately 82,100 km², making it the largest freshwater lake by surface area globally; the larger Caspian Sea is saline. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: call_failed (UNAVAILABLE, HTTP 503, model experiencing high demand); a non-quota failure, so no consensus recheck is queued. Panel agreement: 100% (1 of 1).",
+  "aiAgreementPct": 100,
+  "hash": "c19dbbbf3654cf1f356ccc600ff7c9ed15bc73ae832dd75607ff8fb82c839cd0"
+ },
+ {
+  "number": 33,
+  "claim": "Yellowknife is the capital of the Northwest Territories.",
+  "verdict": "TRUE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 99,
+  "checkedDate": "2026-12-18",
+  "checkedAt": "2026-12-18T00:05:00-05:00",
+  "restatement": "Yellowknife has been the capital of the Northwest Territories since September 1967, when the territorial government moved there from Ottawa, and it remains the capital today.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim is the standard statement in every reference work on the territory. Encyclopaedia Britannica describes Yellowknife as \"city and capital (since 1967) of Northwest Territories, northwestern Canada.\""
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The City of Yellowknife's own history records that Yellowknife \"was formally established as the capital of the Northwest Territories in 1967.\" The Northwest Territories Timeline, the territory's official historical record, documents the decision: the federal government accepted the Carrothers Commission's proposal that Yellowknife become the capital, announced 18 January 1967, and on 18 September 1967 the Government of the Northwest Territories officially arrived in Yellowknife from Ottawa."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "The Canadian Encyclopedia agrees: Yellowknife, \"the capital, being the largest city… became the territorial capital in 1967,\" and \"in 1967 the seat of territorial government was moved to Yellowknife.\" Reference lists of the territory give \"Capital (and largest city): Yellowknife.\""
+   },
+   {
+    "angle": "Contradictions",
+    "text": "None found. No source names any other current capital. The historical record shows earlier seats of government — including Ottawa, which administered the territory until 1967 — but Yellowknife's tenure is listed as \"1967–present\" in the history of the territory's capitals."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim is precise as stated. One historical qualification does not touch it: on 1 April 1999 the territory of Nunavut was split from the Northwest Territories, which reduced the area Yellowknife governs as capital but did not change the capital itself."
+   }
+  ],
+  "counterEvidence": "The strongest point that could be raised against it is historical: for most of the territory's earlier existence its government sat outside the territory, in Ottawa, until 1967. That is a fact about the past, not the present — it confirms 1967 as the start of Yellowknife's tenure rather than contradicting the claim.",
+  "caveats": "None material. \"Capital\" here is the seat of the territorial government, the ordinary meaning, and Yellowknife is also the territory's largest community and only city.",
+  "sources": [
+   {
+    "label": "Yellowknife (capital, largest community, and only city in the Northwest Territories; capital city September 1967)",
+    "url": "https://en.wikipedia.org/wiki/Yellowknife,_Northwest_Territories"
+   },
+   {
+    "label": "City of Yellowknife, History and Heritage (capital formally established in 1967)",
+    "url": "https://www.yellowknife.ca/culture-and-heritage/history-and-heritage"
+   },
+   {
+    "label": "Northwest Territories Timeline, Territorial Government Moves to the Northwest Territories",
+    "url": "https://www.nwttimeline.ca/stories/territorial-government-moves-to-the-northwest-territories/"
+   },
+   {
+    "label": "The Canadian Encyclopedia, Northwest Territories (Yellowknife the capital, territorial capital in 1967)",
+    "url": "https://www.thecanadianencyclopedia.ca/article/northwest-territories/"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Yellowknife has been the capital city of the Northwest Territories since 1967, as confirmed by official government sources and geographic references. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-18 00:00 America/Los_Angeles. Panel agreement: 100% (1 of 1).",
+  "aiAgreementPct": 100,
+  "hash": "1b6467b7796a0d5d47b37a083813e8dae3a8fe05de661cbe0c533689aa929b49"
+ },
+ {
   "number": 32,
   "claim": "The Mackenzie River is the longest river in Canada.",
   "verdict": "TRUE",
@@ -595,76 +756,6 @@
   "confidenceLabel": "Very high",
   "confidencePct": 99,
   "checkedDate": "2026-12-17",
-  "checkedAt": "2026-12-17T21:19:44-05:00",
-  "restatement": "The Moon is a rocky body — basaltic maria, anorthositic highlands, a silicate mantle and a small iron-rich core — and 'the Moon is made of green cheese' is a 16th-century proverb for an obvious absurdity, which NASA has only ever repeated as an April Fools' joke.",
-  "evidence": [
-   {
-    "angle": "Original source",
-    "text": "'The moon is made of green cheese' is a proverb for an absurdity, recorded in John Heywood's Proverbs in 1546 ('green' meant new or unaged), with roots in older fables of a simpleton mistaking the Moon's reflection for a cheese. No NASA press release confirms it: NASA's Moon-related release of 2026-12-17 is about Moon Base and Artemis architecture. NASA's only green-cheese item is its 2002 April 1 April Fools' APOD spoof, which itself calls the myth a claim so clearly false no one will believe it."
-   },
-   {
-    "angle": "Primary sources",
-    "text": "Apollo returned 382 kg of lunar rock and soil in some 2,200 samples — basalts, anorthosites, breccias and impact glass, analysed worldwide for five decades; Luna and Chang'e samples agree. NASA's lunar fact sheet gives a mean density of 3,344 kg/m3, about three times cheese's, and seismic, gravity and rotational data describe a feldspar-rich crust, a silicate mantle and a small iron-rich core."
-   },
-   {
-    "angle": "Reputable secondary sources",
-    "text": "Britannica's lunar rocks and soil account independently records igneous surface rocks — iron-rich basalt maria and aluminium-rich anorthosite highlands, with silicate and oxide minerals and no dairy material. No reputable source reports any NASA cheese confirmation; recent independent fact-checks rate the plain cheese claim false on the same evidence."
-   },
-   {
-    "angle": "Contradictions",
-    "text": "Everything in the claim's favour is joking or folkloric: the 1546 proverb (a metaphor for credulity), NASA's 2002 April Fools' spoof, and an April 1, 2024 tongue-in-cheek arXiv paper fitting cheese spectra to the Moon. None is a press release, none is from yesterday, and none asserts the claim seriously."
-   },
-   {
-    "angle": "Precision",
-    "text": "Both halves fail as stated: the Moon is silicate rock with a small iron-rich core, not green cheese; and NASA issued no such press release yesterday (2026-12-16) or ever — its only green-cheese item is the labelled 2002 April Fools' spoof."
-   }
-  ],
-  "counterEvidence": "Returned samples come from a limited set of landing sites and the interior model rests partly on Apollo-era seismology and orbital data, so the whole Moon has not been directly sampled. That does not rescue the claim: samples, measured density, and global orbital mineral maps all agree, and a cheese Moon would have about a third of the Moon's actual mass.",
-  "caveats": "'Yesterday' is read relative to the filing date, 2026-12-17, i.e. 2026-12-16; NASA's releases around that date were searched and none concerns lunar composition. The verdict addresses the literal claim; as a joke or idiom, the phrase needs no checking.",
-  "sources": [
-   {
-    "label": "NASA Science, APOD 2002 April 1 — Hubble Resolves Expiration Date For Green Cheese Moon (April Fools' spoof)",
-    "url": "https://science.nasa.gov/image-article/apod-2002-april-1-hubble-resolves-expiration-date-for-green-cheese-moon"
-   },
-   {
-    "label": "NASA, NASA Updates Exploration Architecture to Align with Space Policy (2026-12-17)",
-    "url": "https://www.nasa.gov/general/nasa-updates-exploration-architecture-to-align-with-space-policy/"
-   },
-   {
-    "label": "NASA Johnson Space Center, Lunar Rocks and Soils from Apollo Missions",
-    "url": "https://curator.jsc.nasa.gov/lunar/"
-   },
-   {
-    "label": "The Moon is made of green cheese (proverb origin, Heywood 1546)",
-    "url": "https://en.wikipedia.org/wiki/The_Moon_is_made_of_green_cheese"
-   },
-   {
-    "label": "Britannica, Moon — Lunar rocks and soil",
-    "url": "https://www.britannica.com/place/Moon/Lunar-rocks-and-soil"
-   },
-   {
-    "label": "Geology of the Moon (composition, density, returned samples)",
-    "url": "https://en.wikipedia.org/w/index.php?title=Geology_of_the_Moon&oldid=1360939379"
-   }
-  ],
-  "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 100% — the Moon is composed of rock and metal, as proven by extensive geological data and physical lunar samples, and NASA has made no announcement claiming otherwise. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the Moon is a rocky celestial body, not made of cheese, and NASA has never issued a press release claiming it is made of green cheese. Panel agreement: 100% of responding panellists (2 of 2).",
-  "aiAgreementPct": 100,
-  "refreshOf": 15,
-  "changes": [
-   "Verdict unchanged — FALSE, the same as Claim #015.",
-   "Confidence unchanged — Very high (~99%), the same as Claim #015.",
-   "New material examined: NASA's releases of 2026-12-17 were re-checked, including its Moon-related exploration architecture release; none concerns lunar composition or cheese, and no NASA press release of 2026-12-16 or 2026-12-17 confirms a cheese Moon.",
-   "Panel moved: Gemini now answered (it timed out on Claim #015) — both panellists answered FALSE at 100%; panel agreement stayed 100%, now 2 of 2 instead of 1 of 1."
-  ],
-  "hash": "293f3b5f5b67a148871d8224f1e4b5e5c5b4540d6634f5ed5269cb27a61fc6e3"
- },
- {
-  "number": 22,
-  "claim": "The moon is made of green cheese and NASA confirmed it yesterday in a press release.",
-  "verdict": "FALSE",
-  "confidenceLabel": "Very high",
-  "confidencePct": 99,
-  "checkedDate": "2026-12-17",
   "checkedAt": "2026-12-17T21:19:35-05:00",
   "restatement": "The Moon is a rocky body — basaltic maria, anorthositic highlands, a silicate mantle and a small iron-rich core — and 'the Moon is made of green cheese' is a 16th-century proverb for an obvious absurdity, which NASA has only ever repeated as an April Fools' joke.",
   "evidence": [
@@ -728,7 +819,8 @@
    "Verdict unchanged — FALSE, Very high confidence (~99%), the same as Claim #015.",
    "Confidence unchanged — no movement; nothing examined in this refresh weakens the original evidence, and the new material reinforces it.",
    "New material examined: NASA's 2026-12-17 exploration architecture release (Moon Base and Artemis documents; nothing about cheese or lunar composition) and NASA's 2026-12-10 report of a Geophysical Research Letters study mapping rock abundance across the Moon's lava plains from Lunar Reconnaissance Orbiter measurements. No NASA press release confirming a green-cheese Moon exists on 2026-12-16, on 2026-12-17, or on any other date.",
-   "Panel moved from one responding panellist in Claim #015 to two: Gemini answered FALSE at 100% this time (its call timed out twice in Claim #015), and OpenRouter's Nemotron again answered FALSE at 100%. Panel agreement 100% of responding panellists (2 of 2)."
+   "Panel moved from one responding panellist in Claim #015 to two: Gemini answered FALSE at 100% this time (its call timed out twice in Claim #015), and OpenRouter's Nemotron again answered FALSE at 100%. Panel agreement 100% of responding panellists (2 of 2).",
+   "Correction, December 18, 2026: this refresh was published twice when two pipeline runs processed it seconds apart; the duplicate record was removed and the consolidation disclosed on the corrections shelf. The verdict is unchanged."
   ],
   "hash": "d0964568a9949b0d3d52cc2e1eb53eb79c2449a035fff0e6b69d4ddb2a7399f3"
  },
