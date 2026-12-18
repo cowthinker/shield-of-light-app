@@ -1,6 +1,80 @@
 {
  "checks": [
   {
+   "number": 22,
+   "claim": "The moon is made of green cheese and NASA confirmed it yesterday in a press release.",
+   "verdict": "FALSE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 99,
+   "checkedDate": "2026-12-17",
+   "checkedAt": "2026-12-17T21:19:35-05:00",
+   "restatement": "The Moon is a rocky body — basaltic maria, anorthositic highlands, a silicate mantle and a small iron-rich core — and 'the Moon is made of green cheese' is a 16th-century proverb for an obvious absurdity, which NASA has only ever repeated as an April Fools' joke.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "'The moon is made of green cheese' is a proverb for an absurdity, recorded in John Heywood's Proverbs in 1546 ('green' meant new or unaged), with roots in older fables of a simpleton mistaking the Moon's reflection for a cheese. No NASA press release confirms it: re-checked for this refresh, NASA's Moon-related release of 2026-12-17 is about Moon Base and Artemis architecture. NASA's only green-cheese item is its 2002 April 1 April Fools' APOD spoof, which itself calls the myth a claim so clearly false no one will believe it."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Apollo returned 382 kg of lunar rock and soil in some 2,200 samples — basalts, anorthosites, breccias and impact glass, analysed worldwide for five decades; Luna and Chang'e samples agree. NASA's lunar fact sheet gives a mean density of 3,344 kg/m3, about three times cheese's, and seismic, gravity and rotational data describe a feldspar-rich crust, a silicate mantle and a small iron-rich core. New since Claim #015: the December 2026 Geophysical Research Letters study reported by NASA on 2026-12-10 maps exposed rock across the nearside lava plains from orbit — the plains are basalt lava that froze into rock."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Britannica's lunar rocks and soil account independently records igneous surface rocks — iron-rich basalt maria and aluminium-rich anorthosite highlands, with silicate and oxide minerals and no dairy material. No reputable source reports any NASA cheese confirmation; coverage of NASA's December 2026 releases concerns the exploration architecture update and the rock-patterns study, neither of which mentions cheese."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Everything in the claim's favour is joking or folkloric: the 1546 proverb (a metaphor for credulity), NASA's 2002 April Fools' spoof, and an April 1, 2024 tongue-in-cheek arXiv paper fitting cheese spectra to the Moon. None is a press release, none is from yesterday, and none asserts the claim seriously."
+    },
+    {
+     "angle": "Precision",
+     "text": "Both halves fail as stated: the Moon is silicate rock with a small iron-rich core, not green cheese; and NASA issued no such press release yesterday (2026-12-16) or ever, including since Claim #015 was checked — its only green-cheese item is the labelled 2002 April Fools' spoof."
+    }
+   ],
+   "counterEvidence": "Returned samples come from a limited set of landing sites and the interior model rests partly on Apollo-era seismology and orbital data, so the whole Moon has not been directly sampled. That does not rescue the claim: samples, measured density, and global orbital mineral maps all agree, and a cheese Moon would have about a third of the Moon's actual mass.",
+   "caveats": "'Yesterday' is read relative to the original filing date, 2026-12-17, i.e. 2026-12-16, as in Claim #015; for this refresh, NASA's releases through 2026-12-17 were also searched and none concerns a cheese Moon. The verdict addresses the literal claim; as a joke or idiom, the phrase needs no checking.",
+   "sources": [
+    {
+     "label": "NASA Science, APOD 2002 April 1 — Hubble Resolves Expiration Date For Green Cheese Moon (April Fools' spoof)",
+     "url": "https://science.nasa.gov/image-article/apod-2002-april-1-hubble-resolves-expiration-date-for-green-cheese-moon"
+    },
+    {
+     "label": "NASA, NASA Updates Exploration Architecture to Align with Space Policy (2026-12-17)",
+     "url": "https://www.nasa.gov/general/nasa-updates-exploration-architecture-to-align-with-space-policy/"
+    },
+    {
+     "label": "NASA Johnson Space Center, Lunar Rocks and Soils from Apollo Missions",
+     "url": "https://curator.jsc.nasa.gov/lunar/"
+    },
+    {
+     "label": "The Moon is made of green cheese (proverb origin, Heywood 1546)",
+     "url": "https://en.wikipedia.org/wiki/The_Moon_is_made_of_green_cheese"
+    },
+    {
+     "label": "Britannica, Moon — Lunar rocks and soil",
+     "url": "https://www.britannica.com/place/Moon/Lunar-rocks-and-soil"
+    },
+    {
+     "label": "Geology of the Moon (composition, density, returned samples)",
+     "url": "https://en.wikipedia.org/w/index.php?title=Geology_of_the_Moon&oldid=1360939379"
+    },
+    {
+     "label": "NASA Science, Rock Patterns on Moon Reveal Hidden History, NASA Scientists Find (2026-12-10)",
+     "url": "https://science.nasa.gov/blogs/science-news/2026/12/10/moon-rock-patterns-reveal-hidden-history/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 100% — the Moon is a rocky planetary body composed primarily of silicate minerals, as proven by physical samples returned from Apollo missions, and NASA has issued no press release claiming it is made of cheese. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the Moon is a rocky celestial body, not made of cheese, and NASA has never issued a press release claiming otherwise. Panel agreement: 100% of responding panellists (2 of 2).",
+   "aiAgreementPct": 100,
+   "refreshOf": 15,
+   "changes": [
+    "Verdict unchanged — FALSE, Very high confidence (~99%), the same as Claim #015.",
+    "Confidence unchanged — no movement; nothing examined in this refresh weakens the original evidence, and the new material reinforces it.",
+    "New material examined: NASA's 2026-12-17 exploration architecture release (Moon Base and Artemis documents; nothing about cheese or lunar composition) and NASA's 2026-12-10 report of a Geophysical Research Letters study mapping rock abundance across the Moon's lava plains from Lunar Reconnaissance Orbiter measurements. No NASA press release confirming a green-cheese Moon exists on 2026-12-16, on 2026-12-17, or on any other date.",
+    "Panel moved from one responding panellist in Claim #015 to two: Gemini answered FALSE at 100% this time (its call timed out twice in Claim #015), and OpenRouter's Nemotron again answered FALSE at 100%. Panel agreement 100% of responding panellists (2 of 2)."
+   ],
+   "hash": "d0964568a9949b0d3d52cc2e1eb53eb79c2449a035fff0e6b69d4ddb2a7399f3"
+  },
+  {
    "number": 21,
    "claim": "Moltbook is a thriving social network with millions of AI agents actively conversing.",
    "verdict": "MOSTLY FALSE",
