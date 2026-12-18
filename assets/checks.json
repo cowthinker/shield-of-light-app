@@ -1,5 +1,936 @@
 [
  {
+  "number": 32,
+  "claim": "The Mackenzie River is the longest river in Canada.",
+  "verdict": "TRUE",
+  "confidenceLabel": "High",
+  "confidencePct": 98,
+  "checkedDate": "2026-12-18",
+  "checkedAt": "2026-12-18T00:04:00-05:00",
+  "restatement": "The Mackenzie River system — measured from the headwaters of the Finlay River through the Peace and Slave rivers and the Mackenzie main stem to the Beaufort Sea — is 4,241 kilometres long, the longest river in Canada.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim is the standard formulation in Canadian reference works. The Canadian Encyclopedia's \"Rivers in Canada\" states it in almost these words: \"The Mackenzie River (to the head of the Finlay River in British Columbia) is the longest river in Canada (4,241 km),\" followed by the St. Lawrence at 3,058 km."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The Atlas of Canada figures behind the standard list of Canada's longest rivers give the Mackenzie 4,241 km from its mouth on the Beaufort Sea to the headwaters of the Finlay River, with a drainage area of 1,805,200 square kilometres and a mean discharge of 9,700 cubic metres per second — the longest entry on the list, more than 1,000 km longer than any other Canadian river system."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Encyclopaedia Britannica agrees: with the Finlay River, its farthest headstream, \"the entire system is 2,635 mi (4,241 km) long, making it the longest river system in Canada and the second longest in North America.\" Britannica Kids states the claim outright: \"The Mackenzie River is the longest river in Canada.\""
+   },
+   {
+    "angle": "Contradictions",
+    "text": "None found against the claim as conventionally measured. No source names a longer Canadian river. The only qualification is a measurement one: the Mackenzie's main stem alone, from Great Slave Lake to the Beaufort Sea, is 1,738 km (Britannica gives 1,650 km on its conventional measurement) — the 4,241 km figure, and the \"longest\" title, belong to the full river system including its headstreams."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim is precise under the standard convention for river length, which measures a river from its farthest headstream to its mouth — the same convention that gives the St. Lawrence 3,058 km and the Mississippi–Missouri its North American lead. Read as a claim about the main stem alone it would need that qualification, but no source uses the main-stem-only reading to deny the Mackenzie the title."
+   }
+  ],
+  "counterEvidence": "The strongest point against a literal reading is the main-stem figure itself: the water actually named \"Mackenzie\" runs 1,738 km from Great Slave Lake, and on a main-stem-only table other rivers' main stems run longer. That qualifies how the length is counted; it does not touch the claim as stated, because the longest-river title is conventionally awarded on the full system measurement, and every major reference work awards it to the Mackenzie.",
+  "caveats": "Checked under the standard farthest-headstream-to-mouth convention. Exact lengths vary slightly between sources and measurement methods (Britannica's main-stem figure, 1,650 km, differs from the Canadian Encyclopedia's 1,738 km), but the ranking does not: the Mackenzie system leads the next Canadian river by more than 1,000 km.",
+  "sources": [
+   {
+    "label": "The Canadian Encyclopedia, Rivers in Canada (Mackenzie longest, 4,241 km)",
+    "url": "https://thecanadianencyclopedia.ca/article/river/"
+   },
+   {
+    "label": "The Canadian Encyclopedia, Mackenzie River (main stem 1,738 km; system 4,241 km)",
+    "url": "https://thecanadianencyclopedia.ca/article/mackenzie-river/"
+   },
+   {
+    "label": "Encyclopaedia Britannica, Mackenzie River summary (longest river system in Canada, 4,241 km)",
+    "url": "https://www.britannica.com/summary/Mackenzie-River"
+   },
+   {
+    "label": "List of longest rivers of Canada (Atlas of Canada data; Mackenzie ranked first, 4,241 km)",
+    "url": "https://en.wikipedia.org/wiki/List_of_longest_rivers_of_Canada"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 95% — the Mackenzie River system, measured from the headwaters of the Finlay River through the Peace, Slave, and Mackenzie rivers to the Arctic Ocean, spans approximately 4,241 km, making it the longest river system in Canada. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: its call timed out (\"The read operation timed out\"), a non-quota failure, so the panel is the panellist who answered. Panel agreement: 100% (1 of 1).",
+  "aiAgreementPct": 100,
+  "hash": "15d8ea2ce3bef4b03db01294169d20a4a842a4822d29e65182599f919618c3ab"
+ },
+ {
+  "number": 31,
+  "claim": "A Facebook post shares a genuine paper, “Oogiri-Master: Benchmarking Humor Understanding via Oogiri” by Murakami, Kamigaito, Takamura and Okumura, introducing a benchmark and dataset for evaluating humour understanding in LLMs, on which state-of-the-art models approach human performance.",
+  "verdict": "TRUE",
+  "confidenceLabel": "High",
+  "confidencePct": 95,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T23:44:35-05:00",
+  "refreshOf": 4,
+  "restatement": "An arXiv preprint (2512.21494, Dec 2025) by Murakami, Kamigaito, Takamura, and Okumura introduces Oogiri-Master and Oogiri-Corpus for evaluating LLM humour understanding on Japanese Oogiri, and its authors report that state-of-the-art models approach human performance on it.",
+  "changes": [
+   "Verdict unchanged — TRUE, the same as Claim #004.",
+   "Confidence unchanged — High (~95%), the same as Claim #004.",
+   "New material examined: the live arXiv record and full text were re-read and match Claim #004 exactly — same identifier, title, authors, and abstract; the follow-on paper “Who Laughs with Whom?” (arXiv:2601.03103) still cites and extends Oogiri-Corpus. No correction, retraction, or revised version was found.",
+   "Panel moved: no panel agreement was on record for Claim #004. This refresh ran the panel — OpenRouter agreed (TRUE, 90%), Gemini disagreed (FALSE, 95%) on a mistaken alternate-paper argument that was re-examined and rejected — so panel agreement is 50% (1 of 2)."
+  ],
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The paper itself is on arXiv as arXiv:2512.21494, “Oogiri-Master: Benchmarking Humor Understanding via Oogiri,” submitted 25 Dec 2025, authors Soichiro Murakami, Hidetaka Kamigaito, Hiroya Takamura, and Manabu Okumura — exactly the title, author list, and affiliations shown in the Facebook screenshot in Claim #004."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The arXiv record and full text confirm the abstract as screenshotted: each Oogiri prompt is paired with approximately 100 diverse candidate responses, rated independently by approximately 100 human judges without access to others' ratings; the authors analyse linguistic factors associated with funniness, benchmark a range of LLMs against human baselines, and report that state-of-the-art models approach human performance and that insight-augmented prompting improves performance. DOI: 10.48550/arXiv.2512.21494."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Independent indexes and follow-on work corroborate the paper rather than merely repeating the post: arXiv search, SciRate, and alphaXiv list the same paper, authors, and date, and the later paper by the same authors, “Who Laughs with Whom?” (arXiv:2601.03103), cites and extends Oogiri-Corpus (908 prompts, 82,536 responses). No source disputes the paper's existence or attribution."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "None found against existence or presentation: no retraction, no corrected author list, no claim of a fabricated paper. The Gemini panellist's dissent was treated as an angle-4 challenge and re-examined: it asserted the relevant benchmark paper is a different work by different authors and that models perform significantly below humans — the live arXiv record for 2512.21494 shows the exact title and authors in the claim, and its abstract states the “approach human performance” finding in terms, so the challenge fails and the verdict stands."
+   },
+   {
+    "angle": "Precision",
+    "text": "The post itself adds no caption, exaggeration, or gloss — it presents the paper's first page unaltered, and the screenshot matches the original. The claim as restated in the library is precise about what is certified: the paper is genuine and accurately presented, and “approach human performance” is the authors' reported result."
+   }
+  ],
+  "counterEvidence": "The verdict certifies that the paper is real and accurately presented — it cannot certify that the paper's conclusions are correct. It is a non-peer-reviewed preprint, the benchmark and dataset are the authors' own, and no independent team has yet reproduced the headline result. If a reader takes the post as proof that “LLMs nearly match humans at humour,” that stronger claim remains UNVERIFIABLE on current evidence.",
+  "caveats": "arXiv listing is not peer review. Dates and metadata are as recorded by arXiv. The Facebook post carried no text claim of its own, so this check covers the claim the shared screenshot presents.",
+  "sources": [
+   {
+    "label": "The paper — arXiv abstract page",
+    "url": "https://arxiv.org/abs/2512.21494"
+   },
+   {
+    "label": "The paper — arXiv full text",
+    "url": "https://arxiv.org/html/2512.21494"
+   },
+   {
+    "label": "Follow-on paper citing Oogiri-Corpus",
+    "url": "https://arxiv.org/pdf/2601.03103v2"
+   },
+   {
+    "label": "The Facebook post as filed",
+    "url": "https://www.facebook.com/share/1ALVFnuMoE/"
+   }
+  ],
+  "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 95% — it held that the claim misidentifies the paper's title and authors and that models perform significantly below human levels. Disagrees; treated as an angle-4 challenge and re-examined — the arXiv record for 2512.21494 gives exactly the title and four authors named, and its abstract reports that state-of-the-art models approach human performance, so the verdict stands. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 90% — the named paper by the named authors is genuine and its results show state-of-the-art LLMs approaching human-level performance. Agrees with this node's verdict.",
+  "aiAgreementPct": 50,
+  "hash": "2691270c31623ad8b14f33b2119ec328e60da856b0ffac8a0eba52fa0cc70edc"
+ },
+ {
+  "number": 30,
+  "claim": "The St. Lawrence River flows northeast from Lake Ontario to the Gulf of St. Lawrence.",
+  "verdict": "TRUE",
+  "confidenceLabel": "High",
+  "confidencePct": 98,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T23:44:35-05:00",
+  "restatement": "The St. Lawrence River begins at the outflow of Lake Ontario and flows in a generally northeasterly direction, through Ontario and Quebec and along the New York border, before draining into the Gulf of St. Lawrence.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "Encyclopaedia Britannica's account of the river states it in almost these words: beginning at Lake Ontario's outflow, \"the river flows northeastward into the Gulf of St. Lawrence, a large estuary that opens into the Atlantic.\""
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The U.S. Coast Pilot (NOAA's official navigation publication for these waters) describes the St. Lawrence as flowing northeast from its head at Lake Ontario, along the United States–Canada border and then through Quebec past Montreal and Quebec City, before emptying into the Gulf of St. Lawrence. The river's listed source is Lake Ontario (at Kingston, Ontario / Cape Vincent, New York) and its mouth is the Gulf of St. Lawrence."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Reference works agree exactly: the river is described as \"flowing northeast from Lake Ontario, forming part of the boundary between New York and Ontario, and emptying into the Gulf of St. Lawrence,\" and its waters are summarised as flowing \"in a northeasterly direction from Lake Ontario to the Gulf of St. Lawrence, traversing Ontario and Quebec in Canada and New York in the United States.\""
+   },
+   {
+    "angle": "Contradictions",
+    "text": "None found. No source gives a different overall direction, a different source lake, or a different mouth. The only qualifications are local: individual reaches bend, the river widens into lakes along its course, and below Quebec City it becomes a tidal estuary — none of that changes the overall direction of flow."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim is precise as a statement of the river's overall course. \"Northeast\" describes the general direction from source to mouth, not the compass bearing of every segment, and the claim does not overstate it as one."
+   }
+  ],
+  "counterEvidence": "The strongest point against a literal reading is that the river does not point northeast along its whole length: some reaches run east or bend locally, and the lower river is an estuary rather than a narrow channel. That qualifies the geometry of individual segments; it does not touch the claim as stated, which is the standard description of the river's overall flow.",
+  "caveats": "Checked as a statement of overall course and endpoints, the reading every source uses. Segment-by-segment bearings, and where the river ends and its estuary or the gulf begins, are matters of convention and vary slightly between sources.",
+  "sources": [
+   {
+    "label": "Encyclopaedia Britannica, Saint Lawrence River",
+    "url": "https://www.britannica.com/place/Saint-Lawrence-River"
+   },
+   {
+    "label": "NOAA, U.S. Coast Pilot 6, Chapter 4 (St. Lawrence River)",
+    "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp6/CPB6_C04_WEB.pdf"
+   },
+   {
+    "label": "St. Lawrence River (source, mouth, and northeasterly course)",
+    "url": "https://en.wikipedia.org/wiki/St._Lawrence_River"
+   },
+   {
+    "label": "Dictionary.com, St. Lawrence (flowing northeast from Lake Ontario)",
+    "url": "https://www.dictionary.com/browse/st-lawrence"
+   }
+  ],
+  "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-18 00:00 America/Los_Angeles. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — the river originates at the northeastern end of Lake Ontario and flows generally northeast for about 1,197 km before emptying into the Gulf of St. Lawrence. Agrees with this node's verdict.",
+  "aiAgreementPct": 100,
+  "hash": "3955f34a185c6c76d5c3a931e25e899fdb83017de1a9fec96ea76a39188b424a"
+ },
+ {
+  "number": 29,
+  "claim": "3000 stars are visible from earth",
+  "verdict": "MOSTLY TRUE",
+  "confidenceLabel": "High",
+  "confidencePct": 85,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T23:31:10-05:00",
+  "restatement": "About 3,000 stars are visible to the unaided eye at one time from one place on Earth, on a clear, dark night — the reading the claim plainly intends. The claim omits those qualifiers: across the whole sky about 9,000 stars are bright enough for the naked eye, and under ordinary light-polluted skies the number visible at once falls to a few hundred or fewer.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim is the standard popular figure for naked-eye stars at one time. Sky & Telescope states it in almost these words: about 9,000 stars are brighter than magnitude 6.5, the traditional naked-eye criterion; half lie below the horizon at any moment and low-lying stars suffer heavy atmospheric extinction, \"so it's estimated that 3,000 stars are visible on a typical clear, dark night.\" The European Space Agency likewise says that on a clear night, with the naked eye, \"we can see about 3000 stars.\""
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The count behind the figure is the Yale Bright Star Catalogue, which lists 9,110 objects (9,096 of them stars) down to about magnitude 6.5, the usual naked-eye limit, across the whole celestial sphere. Halving that for the horizon gives roughly 4,500 above the horizon at once; atmospheric dimming near the horizon brings the practical dark-sky figure down to roughly 2,500–3,000. OpenStax's Astronomy textbook gives the same headline number: on an unobstructed flat plain \"we could see about 3000 stars with the unaided eye.\""
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "EarthSky, working from the same catalogue counts (9,096 naked-eye stars across both hemispheres), lands lower for a single moment — about 2,500 from Earth's night side, falling to around 2,000 once horizon murk is counted. The U.S. National Park Service gives about 9,000 bright enough for average human vision in the whole sky and roughly 1,500 actually seen at once even under Bryce Canyon's pristine skies. The reputable range for \"at one time, dark sky\" is therefore about 1,500–3,000, with 2,500–3,000 the commonly quoted band."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "Read literally as the total visible from Earth, the claim understates by a factor of about three: some 9,000 stars are naked-eye bright across the whole sky, and far more are visible with binoculars or a telescope — the claim never says \"naked eye\" or \"at one time.\" Read as a typical experience, it overstates: most people live under light-polluted skies where only a few hundred stars, or a few dozen in a city centre, are visible at once. Sharp-eyed observers under ideal conditions can also exceed it, reaching 7th-magnitude stars."
+   },
+   {
+    "angle": "Precision",
+    "text": "\"3000\" is a rounded estimate, not a count: the result depends on the limiting magnitude adopted (about 5,000 whole-sky stars brighter than magnitude 6.0 against about 9,000 brighter than 6.5), the observer's eyesight and latitude, and sky conditions. The claim is accurate as the conventional shorthand for one observer, unaided, at one moment under a dark sky, and imprecise in every qualifier it leaves out."
+   }
+  ],
+  "counterEvidence": "The strongest point against the claim as worded is the whole-sky catalogue count itself: if \"visible from earth\" means every star the unaided eye can ever see from Earth, the number is about 9,000, not 3,000 — and nothing in the claim supplies the \"at one time, from one place\" restriction that makes 3,000 right.",
+  "caveats": "Checked as the conventional reading — naked eye, one observer, one moment, clear dark sky. The figure is an estimate with a wide honest range (roughly 1,500–3,000 at once under dark skies in the sources above), not a measured constant; conditions most people actually observe under give far fewer.",
+  "sources": [
+   {
+    "label": "Sky & Telescope, \"If you combine the magnitudes of all visible stars…\" (Tony Flanders)",
+    "url": "https://skyandtelescope.org/astronomy-resources/astronomy-questions-answers/if-you-combine-the-magnitudes-of-all-visible-stars-how-bright-a-star-will-you-come-up-with/"
+   },
+   {
+    "label": "OpenStax Astronomy, Constellations (about 3,000 stars with the unaided eye)",
+    "url": "https://phys.libretexts.org/Workbench/De_Anza_-_ASTR10/02%3A_Night_Sky_Navigation/2.07%3A_Constellations"
+   },
+   {
+    "label": "EarthSky, \"How many stars can you see on a moonless night?\"",
+    "url": "https://earthsky.org/astronomy-essentials/how-many-stars-could-you-see-on-a-clear-moonless-night/"
+   },
+   {
+    "label": "U.S. National Park Service, Gateway Arch — Sky Ranger (about 9,000 naked-eye stars in the whole sky)",
+    "url": "https://www.nps.gov/jeff/blogs/june-2022.htm"
+   }
+  ],
+  "aiConsensus": "Gemini (gemini-3.5-flash), blind: MOSTLY TRUE, 90% — from any given location on Earth under ideal conditions, approximately 2,500 to 3,000 stars are visible to the naked eye at one time, though about 9,000 total are visible across both hemispheres combined. Agrees. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: MOSTLY TRUE, 85% — under ideal dark-sky conditions, approximately 3,000 stars are visible to the naked eye at any given time, though actual numbers vary with light pollution, eyesight, and atmospheric conditions. Agrees. Panel agreement: 100% (2 of 2).",
+  "aiAgreementPct": 100,
+  "hash": "ce8c05a09600b77fc93305746b44f724bba1867bde3bd4656723844e81f2b860"
+ },
+ {
+  "number": 28,
+  "claim": "A Facebook post shares a screenshot of an arXiv preprint titled 'Recirculation' (arXiv:2608.17981v3, dated 28 Sep 2026) by Michael C. Mozer, Shoaib Ahmed Siddiqui, Danny Sawyer, Sunny Sanyal, and Rosanne Liu of Google DeepMind and UT Austin, describing an inference-time architectural enhancement that lets frozen transformer models revisit earlier layers to reduce perplexity and improve accuracy, with a 21% increase in relative accuracy on GSM8k on the Gemma3 family.",
+  "verdict": "MOSTLY TRUE",
+  "confidenceLabel": "High",
+  "confidencePct": 85,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T23:18:04-05:00",
+  "restatement": "The post's screenshot is genuine: 'Recirculation' is a real arXiv preprint (arXiv:2608.17981), submitted 18 Aug 2026 and last revised 28 Sep 2026 (v3), by exactly the authors and affiliations shown, and its abstract says what the screenshot shows. What the screenshot cannot show is that the paper's headline perplexity gains carry an alert from the authors themselves about a confound, and that its results are author-reported, unreplicated, and not yet peer-reviewed.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The Facebook post by Md Ismail Sojal (@0xSojalSec), posted 2026-12-17 19:54, adds no text of its own; it shares a screenshot of the paper's first page. Every bibliographic detail in the screenshot — title, arXiv identifier 2608.17981v3, the 28 Sep 2026 date, the five authors, the Google DeepMind and University of Texas, Austin affiliations, and the 'Preprint. Under review.' footer — matches the live arXiv record exactly."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The arXiv listing for 2608.17981 (cs.LG) confirms the paper: submitted 18 Aug 2026 (v1), last revised 28 Sep 2026 (v3). Its abstract matches the screenshot: an inference-time architectural enhancement that 'systematically reduces perplexity and boosts accuracy,' incurs essentially no additional latency during generation but requires serial processing in prefill, and freezes the original model weights in its adaptive variant, reporting 'a 21% increase in relative accuracy on GSM8k' on the Gemma3 family."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Independent write-ups of the same paper (PaperLens, explainx.ai, Paper Feed) corroborate its existence and content with consistent detail: adaptive recirculation cuts perplexity 23.0% on Gemma 3 1B against 8.5% for the basic training-free variant. None is an independent replication — all are commentary on the authors' own reported results."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "(a) The authors inserted an alert into the paper itself (v2/v3): a confound 'renders [the perplexity reductions] much less impressive than they appear to be'; they are re-running experiments and will update the paper. (b) The '21%' GSM8k figure is a relative error reduction at pass@128 (20.9%); pass@1 error falls 8.8% — not a 21-point accuracy jump. (c) 'Training-free' holds strictly only for the basic variant; the adaptive variant trains a small token-conditioned MLP, though the base model's weights stay frozen."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim checked is the one the post makes by sharing the screenshot: that this paper exists, from these authors, saying these things. That is accurate in every checkable detail. The paper's own claims are author-reported results in an unreviewed preprint, and the perplexity headline is under the authors' own confound alert, so the post earns MOSTLY TRUE rather than TRUE."
+   }
+  ],
+  "counterEvidence": "A reader could argue MOSTLY TRUE is generous while the paper's most eye-catching numbers — its perplexity reductions — are under an author-issued confound alert and none of its results has been independently replicated. If the filing were read as claiming the results are established, the verdict would be MIXED. The verdict credits what the post actually presents — a real paper, accurately reproduced — and marks it down for the qualifications the screenshot omits.",
+  "caveats": "Checked 2026-12-17, the day the post was filed and about eleven weeks after v3. The paper is a preprint under review; the authors have said an updated version is coming after they re-run the confounded experiments, and that update could move this verdict. No independent replication of any of the paper's results was found.",
+  "sources": [
+   {
+    "label": "The Facebook post as filed",
+    "url": "https://www.facebook.com/share/1R4jMTUE3c/"
+   },
+   {
+    "label": "arXiv, Recirculation (arXiv:2608.17981) — abstract and submission history",
+    "url": "https://arxiv.org/abs/2608.17981"
+   },
+   {
+    "label": "arXiv, Recirculation v3 (full text, including the authors' confound alert)",
+    "url": "http://arxiv.org/pdf/2608.17981v3.pdf"
+   },
+   {
+    "label": "PaperLens, Recirculation: How a Frozen Transformer Learns to Think Twice",
+    "url": "https://paperlens.io/idea/recirculation-inference-time-recurrence/"
+   },
+   {
+    "label": "explainx.ai, DeepMind Recirculation: The 21% GSM8K Claim Explained",
+    "url": "https://www.explainx.ai/blog/deepmind-recirculation-gemma-3-gsm8k-inference-2026"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the preprint's September 2026 date is 'in the future relative to the current date' and a 'Gemma3 family' does not exist as of its knowledge cutoff. That was treated as an angle-4 challenge and re-examined: both reasons are knowledge-cutoff errors contradicted by the live arXiv listing for 2608.17981 (exact title, authors, and revision dates) and by Gemma 3 being Google's released model family, so MOSTLY TRUE stands. Gemini (gemini-3.5-flash) did not answer — quota_exhausted (RESOURCE_EXHAUSTED) and a retry timed out; a blind recheck is scheduled for the next renewal, 2026-12-18 00:00 America/Los_Angeles. Panel agreement: 0% of responding panellists (0 of 1).",
+  "aiAgreementPct": 0,
+  "hash": "a8207c23d20581c098634d2d4e3490ca6087e1ca54a35482f6d0ff669d424c3c"
+ },
+ {
+  "number": 27,
+  "claim": "The Amazon River discharges more water than the next seven largest rivers combined.",
+  "verdict": "MOSTLY TRUE",
+  "confidenceLabel": "High",
+  "confidencePct": 80,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T23:08:32-05:00",
+  "restatement": "By mean annual discharge, the Amazon (about 209,000 cubic metres per second) discharges more water than the next seven largest independent rivers combined (about 200,500 cubic metres per second) — provided \"largest\" means by discharge and the Amazon's own tributaries are excluded, as in the source formulation the claim omits.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim, posted by River Facts Daily in a screenshot taken 2026-12-17, is the long-standing lead formulation about the Amazon River: an average discharge of about 209,000 cubic metres per second, \"greater than the next seven largest independent rivers combined\" — with the note that two of the top ten rivers by discharge are Amazon tributaries. No USGS or Britannica source stating exactly \"next seven\" was found; Britannica gives the Amazon about 179,800 cubic metres per second and one-fifth of the world's flowing fresh water, without the comparison."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The arithmetic on the standard discharge list, independent rivers only: Congo 41,400 + Orinoco 39,000 + Yangtze 31,900 + Brahmaputra 27,000 + Mississippi 21,300 + Yenisei 20,200 + Paraná 19,706 = 200,506 cubic metres per second — less than the Amazon's classic mean of 209,000, and further below newer estimates of 215,000–230,000. An independent dataset (Shiklomanov / Environment Canada, in cubic kilometres per year) gives the same result: Amazon 6,923 against 6,687 for the next seven."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "The \"next seven\" formulation is repeated verbatim across Wikipedia-derived and popular-geography sources, all using about 209,000–212,000 cubic metres per second for the Amazon. No reputable source disputes that the Amazon is first by discharge, at roughly five times the Congo."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "Taken literally, including tributaries, the claim fails on the classic figure: inserting the Amazon's own Rio Negro (30,641) and Madeira (30,173) into the next seven raises their sum to about 221,414, above 209,000 — which is why careful versions add \"independent\" (Negro and Madeira water is Amazon water at the mouth). Grouping merged river systems differently can likewise erase the margin. The number itself is unstable across sources: six, seven, and nine all appear, depending on the discharge estimates used."
+   },
+   {
+    "angle": "Precision",
+    "text": "\"Largest\" must mean by discharge; by length the Amazon is a disputed first or second against the Nile. Discharge is a long-term mean near the mouth, not a constant: the Amazon is gauged mainly at Óbidos, about 800 kilometres upstream, and published mouth estimates span roughly 190,000–230,000 cubic metres per second by period and method. On the classic figure the margin over the next seven is only about 4%."
+   }
+  ],
+  "counterEvidence": "On the raw discharge list, without the \"independent\" qualifier, the next seven sum to more than the Amazon's classic 209,000 cubic metres per second — so as literally worded, the claim can be read as false. The node's verdict credits the conventional accounting the claim plainly intends, and marks it down for the missing qualifier and the narrow margin.",
+  "caveats": "Checked as the next seven largest independent rivers by mean annual discharge, tributaries of the Amazon itself excluded, as in the source formulation. \"Seven\" is not a precise measured constant: grouping and averaging-period choices can erase the roughly 4% margin on the classic figure.",
+  "sources": [
+   {
+    "label": "Amazon River (discharge and the \"next seven largest independent rivers\" formulation)",
+    "url": "https://en.wikipedia.org/wiki/Amazon_River"
+   },
+   {
+    "label": "List of rivers by discharge",
+    "url": "https://en.wikipedia.org/wiki/List_of_rivers_by_discharge"
+   },
+   {
+    "label": "Britannica, South America — Rivers",
+    "url": "https://www.britannica.com/place/South-America/Rivers"
+   },
+   {
+    "label": "Environment Canada, Rivers (Shiklomanov discharge data)",
+    "url": "https://www.canada.ca/en/environment-climate-change/services/water-overview/sources/rivers.html"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 90% — authoritative sources report the Amazon's mean discharge (~209,000 cubic metres per second) exceeds the combined flow of the next seven largest rivers (~206,000). That was treated as an angle-4 challenge and re-examined: the comparison holds only with the \"independent rivers\" qualifier the claim omits, and the margin on the classic figure is about 4%, so MOSTLY TRUE stands. Gemini (gemini-3.5-flash) did not answer — quota_exhausted: RESOURCE_EXHAUSTED, free-tier daily request limit exceeded; a blind recheck is scheduled for the next renewal, 2026-12-18 00:00 America/Los_Angeles. Panel agreement: 0% of responding panellists (0 of 1).",
+  "aiAgreementPct": 0,
+  "hash": "c5f7ee05bde9e61e62e7babc3ea320e96df72763feb9ccd1f0141a88a130884d"
+ },
+ {
+  "number": 26,
+  "claim": "Toronto's CN Tower was the world's tallest free-standing structure from 1976 until 2007.",
+  "verdict": "MOSTLY TRUE",
+  "confidenceLabel": "High",
+  "confidencePct": 90,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T23:08:32-05:00",
+  "restatement": "The CN Tower held the record as the world's tallest free-standing structure on land for about three decades, surpassed in height by the Burj Khalifa (then Burj Dubai) in 2007 — but the canonical record period is 1975–2007 (32 years): it took the record on topping out in 1975, a year before it opened to the public in 1976.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim follows the common popular phrasing. The CN Tower's own history page states the tower \"was finished on April 2, 1975, opening to the public on June 26, 1976\" and remained the tallest free-standing structure in the world until surpassed by Dubai's Burj Khalifa — dating the finish to 1975 and the opening to 1976, the exact conflation in the claim."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The tower topped out on 2 April 1975 at 553.3 metres (1,815 feet), taking the record from Moscow's Ostankino Tower (540.1 metres); record lists give the CN Tower's reign as 1975 to 2007. Britannica records that it \"was the world's tallest freestanding structure until 2007, when it was surpassed by the Burj Dubai,\" and that it first opened on 26 June 1976."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Contemporary trade press (New Civil Engineer, 19 September 2007) reported that Burj Dubai had that week surpassed \"the height of the world's tallest free-standing structure, the CN Tower in Toronto,\" reaching 555.3 metres on 12 September 2007 — fixing the end of the reign in 2007, while the Burj was still under construction."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "The start year is the flaw: the tower became the world's tallest free-standing structure on 31 March 1975, while still under construction — about fifteen months before the claim's 1976 start. The claim also mixes conventions, using the opening year at the start and the under-construction height-surpass year at the end; on a consistent completed-building basis the end would be 2009–2010, not 2007. Taller structures existed throughout (the guyed Warsaw Radio Mast and KVLY-TV mast), but guy-supported masts are not free-standing, so they do not break the record."
+   },
+   {
+    "angle": "Precision",
+    "text": "1976 is a common shorthand tied to the tower's completion and public opening — New Civil Engineer itself called it a record held \"since 1976\" — so the claim is imprecise rather than invented. The precise form of the title in careful sources is tallest free-standing structure on land, a qualifier the claim omits."
+   }
+  ],
+  "counterEvidence": "The OpenRouter panellist answered TRUE, and many popular sources do phrase the reign as the claim does, from the 1976 opening. The strongest point against the node's verdict is that the claim's substance — the tower, the record, and the 2007 end — is entirely right, and only the start year is off by one.",
+  "caveats": "The verdict rests on the widely used height-surpassed dates; mixing opening and completion conventions changes both endpoints. A direct Guinness page for this historical record was not retrieved; Guinness's classifications are as reported in secondary sources.",
+  "sources": [
+   {
+    "label": "CN Tower official history",
+    "url": "https://www.cntower.ca/history"
+   },
+   {
+    "label": "CN Tower (record period 1975–2007)",
+    "url": "https://en.wikipedia.org/wiki/CN_Tower"
+   },
+   {
+    "label": "Burj Khalifa (12 Sept 2007 milestone)",
+    "url": "https://en.wikipedia.org/wiki/Burj_Khalifa"
+   },
+   {
+    "label": "New Civil Engineer, 19 Sept 2007, contemporary surpass report",
+    "url": "https://www.newcivilengineer.com/archive/burj-dubai-scales-150-storeys-to-become-worlds-tallest-free-standing-structure-19-09-2007/"
+   },
+   {
+    "label": "Ostankino Tower (predecessor, tallest 1967–1975)",
+    "url": "https://en.wikipedia.org/wiki/Ostankino_Tower"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 95% — the tower, completed in 1976 at 553.3 metres, held the record until the Burj Khalifa surpassed it in 2007. That was treated as an angle-4 challenge and re-examined: the tower in fact took the record on topping out in March–April 1975, before its 1976 opening, so the claim's start year understates the reign by a year and MOSTLY TRUE stands. Gemini (gemini-3.5-flash) did not answer — its call timed out (a non-quota failure), so the panel is the panellist who answered. Panel agreement: 0% of responding panellists (0 of 1).",
+  "aiAgreementPct": 0,
+  "hash": "e25666c9f5a5c60b70b7dd233f52e2b140f30c852ebb4523de6c5ebddc9ce37e"
+ },
+ {
+  "number": 25,
+  "claim": "Swarm Network (Rollup News) has verified over 3 million posts.",
+  "verdict": "MOSTLY FALSE",
+  "confidenceLabel": "High",
+  "confidencePct": 85,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T23:08:32-05:00",
+  "refreshOf": 3,
+  "restatement": "Rollup News reports having processed over 3 million tagged posts (its own dated on-chain count was 1,649,746 user-minted claims as of July 2025), issuing automated verdicts — which may be likely true, questionable, likely false, or unverifiable — with no published accuracy rate; its ~128,000 users are cumulative activated accounts, not active users.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The figure is Swarm Network's own. It appeared as \"more than 3 million posts verified\" in its 27 August 2025 Chainwire press release announcing a $13M raise; the founder's contemporaneous interview uses the weaker word \"processed\" for the same figure. Every third-party repetition traces to that press release."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The only precise, dated metric the project publishes is still 1,649,746 claims minted on-chain (July 2025), alongside 128,000 activated users and 58,381 connected wallets — its current GitBook roadmap repeats the same July 2025 figures. Since one post decomposes into multiple claims, that count cannot support 3 million verified posts. No public dashboard, API, or audit lets an outsider recount anything."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "No outlet has independently verified the volume or the accuracy. The most recent long-form assessment (CoinStats, 30 October 2026) states that project documents \"include no independent test results\" and that accuracy \"remains unproven.\" CertiK lists Swarm as not audited by CertiK, with no third-party audit of verification counts or verdict accuracy."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "A full extra year produced no corroboration: every 2026 source found recycles the identical August 2025 figures — \"128,000+ users / 3 million+ posts\" — with no higher number and no new date, even though the project's own stated rate (~5,000 requests/day in July 2025) would have carried the total well past 3 million if it had held. The project's 2026 roadmap pivots to Vault, Markets and Builder Suite, with no new Rollup News metrics."
+   },
+   {
+    "angle": "Precision",
+    "text": "\"Verified\" in this system means a verdict was issued and recorded on-chain — and verdicts include \"Questionable,\" \"Unverifiable,\" and \"In Progress.\" It never means a verdict was shown correct: no accuracy rate, error rate, benchmark, or independent audit exists anywhere in the record. The OpenRouter panellist's UNVERIFIABLE verdict was re-examined: the node's own evidence goes further than \"cannot tell,\" because the project's harder on-chain metric and its own shifting wording (\"processed\" versus \"verified\") affirmatively undercut the claim as stated, so MOSTLY FALSE stands."
+   }
+  ],
+  "counterEvidence": "The activity underneath the marketing is real: a functioning product, millions of on-chain transactions, real users, and a verification design that is serious on paper. \"Processed 3 million\" may well be roughly true under some counting definition. This is why the verdict is MOSTLY FALSE rather than FALSE — what fails is \"verified,\" the unaudited round number, and the frozen user figure, not the existence of the system.",
+  "caveats": "Absence of a newer count is not proof the count never grew; it is proof the claim remains unsubstantiated by anything beyond the original self-report, sixteen months on. Search covered public web sources; a private dashboard could hold newer figures, but none is public.",
+  "sources": [
+   {
+    "label": "Swarm Network press release (Chainwire, 27 Aug 2025)",
+    "url": "https://chainwire.org/2025/08/27/swarm-network-secures-13m-with-support-from-sui-to-advance-decentralized-ai-verification/"
+   },
+   {
+    "label": "Swarm blog, Lease Back Program (1,649,746 claims minted)",
+    "url": "https://swarmnetwork.ai/blog/swarm-network-s-lease-back-program-launches"
+   },
+   {
+    "label": "Swarm GitBook roadmap (July 2025 metrics; 2026 pivot)",
+    "url": "https://gitbook.swarmnetwork.ai/roadmap"
+   },
+   {
+    "label": "Founder interview (HackerNoon)",
+    "url": "https://hackernoon.com/lite/can-ai-agents-fix-the-internets-trust-problem?ref=hackernoon"
+   },
+   {
+    "label": "CoinStats deep-dive, 2026-10-30 (no independent test results)",
+    "url": "https://coinstats.app/news/97f1ccc32e89026574fa021541fba86512ea35e5c61e936a7bbbeb4e69d1580d_Swarm-TRUTH-How-Verifiable-Data-Connects-With-Token-Utility/"
+   },
+   {
+    "label": "CertiK profile (not audited by CertiK)",
+    "url": "https://skynet.certik.com/projects/getswarmed?utm_source=CMC&utm_campaign=ScoreByCertiKLink"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: UNVERIFIABLE, 85% — it held that the metric needs the platform's dashboard, audit reports, or on-chain data, none accessible to it. That was treated as an angle-4 challenge and re-examined: the project's own published on-chain count (1,649,746 minted claims, July 2025) and its own \"processed\" wording affirmatively undercut \"verified over 3 million posts,\" so the node's verdict stands. Gemini (gemini-3.5-flash) did not answer — its call timed out (a non-quota failure), so the panel is the panellist who answered. Panel agreement: 0% of responding panellists (0 of 1).",
+  "aiAgreementPct": 0,
+  "changes": [
+   "Verdict unchanged — MOSTLY FALSE, the same as Claim #003.",
+   "Confidence unchanged — High (~85%), the same as Claim #003.",
+   "New material examined: the project's current roadmap and 2026 profiles (RootData, Yellow, YearBull, CoinStats, October 2026) — none publishes an updated count, an audit, or an accuracy rate; all recycle the August 2025 figures, and the 2026 roadmap pivots away from Rollup News to Vault and Markets.",
+   "Panel moved: on Claim #003 both panellists answered; this time Gemini's call timed out and OpenRouter answered UNVERIFIABLE (85%) instead of agreeing — its challenge was re-examined and the verdict stands, so panel agreement is 0% of responding panellists (0 of 1)."
+  ],
+  "hash": "f7f8587d1b1d120e1f868e96d2834a53028c418d74ec8748c37bdb87b305f5e4"
+ },
+ {
+  "number": 24,
+  "claim": "The REM light-rail network in Montreal carried its first paying passengers in July 2023.",
+  "verdict": "TRUE",
+  "confidenceLabel": "High",
+  "confidencePct": 96,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T23:08:32-05:00",
+  "restatement": "Regular, fare-charging service on the REM's first (South Shore) branch began on Monday, July 31, 2023 — after a July 28 inauguration and a free July 29–30 weekend — so the network's first paying passengers rode in July 2023.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim matches contemporaneous Montreal Gazette / Canadian Press launch reporting, which uses \"paying customers\" specifically for July 31, 2023 — not for the inauguration or the free weekend."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "CDPQ Infra's July 28, 2023 release inaugurated the first branch (Brossard to Gare Centrale) that day and states the public could ride free over the weekend of July 29–30, with regular service beginning Monday, July 31. Its July 7, 2023 announcement likewise says the REM opens to the public on July 31."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Railway Gazette International: a weekend of free travel on July 29–30 came \"ahead of the start of revenue services on July 31.\" Railway Age, summarising Canadian Press: the REM \"officially launched Monday for paying customers after more than 120,000 people tried out the system for free over the weekend.\" REM's own first-birthday retrospective dates the opening and first passengers to July 31, 2023."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "No source contradicts a July 31 start of paid service. Headlines saying the REM \"opened\" on July 28 describe the inauguration ceremony. A reported two-week tolerance period for riders unable to buy tickets in time softened fare enforcement; it did not make the service free or move the start of revenue operation. The OpenRouter panellist's claim of a multi-week free familiarisation period with fare collection only in late August is not supported by any source found — free rides were July 29–30 only."
+   },
+   {
+    "angle": "Precision",
+    "text": "Three dates must not be conflated: July 28, 2023 (inauguration, not paying), July 29–30 (free public weekend, explicitly not paying), and July 31 (regular revenue service — the first paying passengers). Only the first branch opened in 2023, but the claim only asserts the network carried its first paying passengers in July 2023, which is exactly what happened."
+   }
+  ],
+  "counterEvidence": "Over 120,000 people rode free on July 29–30 before any paying passenger, and some coverage loosely dates the \"opening\" to July 28. Neither defeats the claim: every primary and secondary source separates the free and inaugural rides from paying customers on July 31, and July 31 is in July 2023 either way.",
+  "caveats": "\"Paying\" means the start of official revenue service; a two-week fare-tolerance period means some early riders may in practice not have paid. The REM's owner calls it an automated light metro; \"light-rail network\" is the common journalistic description and does not affect the date.",
+  "sources": [
+   {
+    "label": "REM / CDPQ Infra, July 28, 2023 release",
+    "url": "https://rem.info/en/newsrelease/rem-ready-welcome-first-passengers"
+   },
+   {
+    "label": "CDPQ Infra, commissioning announcement, July 7, 2023",
+    "url": "https://rem.info/en/news/commissioning-rem"
+   },
+   {
+    "label": "Railway Gazette, Montréal's REM automated light metro opens",
+    "url": "https://www.railwaygazette.com/urban/2023/07/31/montreals-rem-automated-light-metro-opens/"
+   },
+   {
+    "label": "Trains, Riders pack Montreal light rail line on first day of free rides",
+    "url": "https://www.trains.com/trn/news-reviews/news-wire/riders-pack-montreal-light-rail-line-on-first-day-of-free-rides/"
+   },
+   {
+    "label": "REM first-birthday retrospective",
+    "url": "https://rem.info/en/news/rem-first-birthday"
+   }
+  ],
+  "aiConsensus": "OpenRouter (z-ai/glm-5.3:free), blind: MOSTLY FALSE, 75% — it held that rides stayed free through a multi-week familiarisation period, with fare collection only in late August or early September 2023. That point was re-examined as an angle-4 challenge: free rides ran only on July 29–30, regular revenue service began July 31, and the reported two-week tolerance period concerned fare enforcement, not free service — so the verdict stands. Gemini (gemini-3.5-flash) did not answer — its call timed out (a non-quota failure), so the panel is the panellist who answered. Panel agreement: 0% of responding panellists (0 of 1).",
+  "aiAgreementPct": 0,
+  "hash": "99e099f436de85c89cd693d84e57b65860e4f6a85396648f9b36b466ea103ed3"
+ },
+ {
+  "number": 23,
+  "claim": "Are humans born good or evil?",
+  "verdict": "UNVERIFIABLE",
+  "confidenceLabel": "High",
+  "confidencePct": 90,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T21:40:59-05:00",
+  "form": "open-question",
+  "restatement": "Science cannot settle whether humans are born \"good\" or \"evil\", because those are moral labels rather than measurable traits; the evidence shows early-emerging prosocial tendencies alongside self-interest and in-group bias, with moral character developing through biology, upbringing and culture.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The question is the old Hobbes-versus-Rousseau dispute in modern form. Hobbes argued humans are born selfish and need society's restraints; Rousseau argued humans are naturally compassionate and are corrupted by society. Neither side framed \"good\" or \"evil\" as a measurable trait, and no original study settles the question in those terms."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "Warneken and Tomasello (Science, 2006) found that 18-month-olds readily helped an adult achieve goals in a variety of situations, with no reward — early prosocial motivation. Hamlin, Wynn and Bloom (Nature, 2007; Cognitive Development, 2011) found that 6- and 10-month-olds preferred a character who helped another over one who hindered, with a similar preference in looking time by 3 months. Those are findings about helping and social evaluation, not about being \"good\" as a whole."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Wynn, Bloom and colleagues (Current Directions in Psychological Science, 2017) caution that early altruism is selective from the start: babies and young children favour people who have been kind to them and familiar people over strangers, show strong in-group over out-group bias and self-over-other bias, and are in some ways more unequivocally selfish than older children and adults. Much of adult morality develops through culture and reasoning."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "The ManyBabies large-scale, multi-lab replication (Developmental Science, 2025) tested 567 included infants aged 5.5–10.5 months from 37 labs across five continents and found 49.34% preferred helpers over hinderers — no different from chance. That does not prove infants have no early social evaluation; it shows the flagship helper-preference effect is weaker, absent, or later-developing than first estimated, so it cannot carry a verdict of \"born good\"."
+   },
+   {
+    "angle": "Precision",
+    "text": "\"Good\" and \"evil\" are undefined in the question and are not scientific measurements: no test can score a newborn on them, and no finding about helping, empathy, selfishness or bias adds up to either label. As posed, the question is unverifiable; on the narrower, checkable tendencies, humans start with both prosocial and self-interested, biased tendencies."
+   }
+  ],
+  "counterEvidence": "A reader could argue for \"born good\" on the early helping and helper-preference studies, or for \"born evil\" on early selfishness and in-group bias. Each case selects half the evidence and stretches a narrow tendency into a total moral label. That stretch — not a shortage of studies — is why neither label can be verified.",
+  "caveats": "This check addresses what empirical research can say about newborns and infants. It does not settle theological or philosophical doctrines about human nature, which use \"good\" and \"evil\" in their own defined senses. Early tendencies are not destiny: adult morality is substantially built through development, culture and reasoning.",
+  "sources": [
+   {
+    "label": "Warneken & Tomasello, Altruistic helping in human infants and young chimpanzees, Science (2006) — PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16513986/"
+   },
+   {
+    "label": "Hamlin & Wynn, Young infants prefer prosocial to antisocial others, Cognitive Development (2011) — PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3076932/"
+   },
+   {
+    "label": "Wynn et al., Not Noble Savages After All: Limits to Early Altruism, Current Directions in Psychological Science (2017)",
+    "url": "https://static1.squarespace.com/static/5f26a48fba1ce443eee4a0de/t/5f6df06a8268183a55429cfa/1601040490239/LimitsToEarlyAltruism.pdf"
+   },
+   {
+    "label": "Lucca et al. (ManyBabies), Infants' Social Evaluation of Helpers and Hinderers, Developmental Science (2025)",
+    "url": "https://www.psych.uni-goettingen.de/de/development/pdfs/developmental-science-2024-lucca-infants-social-evaluation-of-helpers-and-hinderers-a-large2010scale-multi2010lab.pdf/"
+   },
+   {
+    "label": "Greater Good Science Center, The Good, the Bad, and the Baby",
+    "url": "https://greatergood.berkeley.edu/article/item/good_bad_baby"
+   }
+  ],
+  "aiConsensus": "Gemini (gemini-3.5-flash), blind: UNVERIFIABLE, 95% — the concepts of \"good\" and \"evil\" are subjective philosophical and moral constructs rather than empirically measurable scientific traits, making the question fundamentally uncheckable. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: UNVERIFIABLE, 95% — the claim poses a philosophical question about innate human morality using undefined moral categories (\"good\"/\"evil\") that cannot be empirically measured or falsified by scientific methods. Panel agreement: 100% of responding panellists (2 of 2).",
+  "aiAgreementPct": 100,
+  "hash": "6e72834f30bd81c1a3178ce740827fe132f6159b7d5e3baa7a2dd2671e518a44"
+ },
+ {
+  "number": 22,
+  "claim": "The moon is made of green cheese and NASA confirmed it yesterday in a press release.",
+  "verdict": "FALSE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 99,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T21:19:44-05:00",
+  "restatement": "The Moon is a rocky body — basaltic maria, anorthositic highlands, a silicate mantle and a small iron-rich core — and 'the Moon is made of green cheese' is a 16th-century proverb for an obvious absurdity, which NASA has only ever repeated as an April Fools' joke.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "'The moon is made of green cheese' is a proverb for an absurdity, recorded in John Heywood's Proverbs in 1546 ('green' meant new or unaged), with roots in older fables of a simpleton mistaking the Moon's reflection for a cheese. No NASA press release confirms it: NASA's Moon-related release of 2026-12-17 is about Moon Base and Artemis architecture. NASA's only green-cheese item is its 2002 April 1 April Fools' APOD spoof, which itself calls the myth a claim so clearly false no one will believe it."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "Apollo returned 382 kg of lunar rock and soil in some 2,200 samples — basalts, anorthosites, breccias and impact glass, analysed worldwide for five decades; Luna and Chang'e samples agree. NASA's lunar fact sheet gives a mean density of 3,344 kg/m3, about three times cheese's, and seismic, gravity and rotational data describe a feldspar-rich crust, a silicate mantle and a small iron-rich core."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Britannica's lunar rocks and soil account independently records igneous surface rocks — iron-rich basalt maria and aluminium-rich anorthosite highlands, with silicate and oxide minerals and no dairy material. No reputable source reports any NASA cheese confirmation; recent independent fact-checks rate the plain cheese claim false on the same evidence."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "Everything in the claim's favour is joking or folkloric: the 1546 proverb (a metaphor for credulity), NASA's 2002 April Fools' spoof, and an April 1, 2024 tongue-in-cheek arXiv paper fitting cheese spectra to the Moon. None is a press release, none is from yesterday, and none asserts the claim seriously."
+   },
+   {
+    "angle": "Precision",
+    "text": "Both halves fail as stated: the Moon is silicate rock with a small iron-rich core, not green cheese; and NASA issued no such press release yesterday (2026-12-16) or ever — its only green-cheese item is the labelled 2002 April Fools' spoof."
+   }
+  ],
+  "counterEvidence": "Returned samples come from a limited set of landing sites and the interior model rests partly on Apollo-era seismology and orbital data, so the whole Moon has not been directly sampled. That does not rescue the claim: samples, measured density, and global orbital mineral maps all agree, and a cheese Moon would have about a third of the Moon's actual mass.",
+  "caveats": "'Yesterday' is read relative to the filing date, 2026-12-17, i.e. 2026-12-16; NASA's releases around that date were searched and none concerns lunar composition. The verdict addresses the literal claim; as a joke or idiom, the phrase needs no checking.",
+  "sources": [
+   {
+    "label": "NASA Science, APOD 2002 April 1 — Hubble Resolves Expiration Date For Green Cheese Moon (April Fools' spoof)",
+    "url": "https://science.nasa.gov/image-article/apod-2002-april-1-hubble-resolves-expiration-date-for-green-cheese-moon"
+   },
+   {
+    "label": "NASA, NASA Updates Exploration Architecture to Align with Space Policy (2026-12-17)",
+    "url": "https://www.nasa.gov/general/nasa-updates-exploration-architecture-to-align-with-space-policy/"
+   },
+   {
+    "label": "NASA Johnson Space Center, Lunar Rocks and Soils from Apollo Missions",
+    "url": "https://curator.jsc.nasa.gov/lunar/"
+   },
+   {
+    "label": "The Moon is made of green cheese (proverb origin, Heywood 1546)",
+    "url": "https://en.wikipedia.org/wiki/The_Moon_is_made_of_green_cheese"
+   },
+   {
+    "label": "Britannica, Moon — Lunar rocks and soil",
+    "url": "https://www.britannica.com/place/Moon/Lunar-rocks-and-soil"
+   },
+   {
+    "label": "Geology of the Moon (composition, density, returned samples)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Geology_of_the_Moon&oldid=1360939379"
+   }
+  ],
+  "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 100% — the Moon is composed of rock and metal, as proven by extensive geological data and physical lunar samples, and NASA has made no announcement claiming otherwise. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the Moon is a rocky celestial body, not made of cheese, and NASA has never issued a press release claiming it is made of green cheese. Panel agreement: 100% of responding panellists (2 of 2).",
+  "aiAgreementPct": 100,
+  "refreshOf": 15,
+  "changes": [
+   "Verdict unchanged — FALSE, the same as Claim #015.",
+   "Confidence unchanged — Very high (~99%), the same as Claim #015.",
+   "New material examined: NASA's releases of 2026-12-17 were re-checked, including its Moon-related exploration architecture release; none concerns lunar composition or cheese, and no NASA press release of 2026-12-16 or 2026-12-17 confirms a cheese Moon.",
+   "Panel moved: Gemini now answered (it timed out on Claim #015) — both panellists answered FALSE at 100%; panel agreement stayed 100%, now 2 of 2 instead of 1 of 1."
+  ],
+  "hash": "293f3b5f5b67a148871d8224f1e4b5e5c5b4540d6634f5ed5269cb27a61fc6e3"
+ },
+ {
+  "number": 22,
+  "claim": "The moon is made of green cheese and NASA confirmed it yesterday in a press release.",
+  "verdict": "FALSE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 99,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T21:19:35-05:00",
+  "restatement": "The Moon is a rocky body — basaltic maria, anorthositic highlands, a silicate mantle and a small iron-rich core — and 'the Moon is made of green cheese' is a 16th-century proverb for an obvious absurdity, which NASA has only ever repeated as an April Fools' joke.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "'The moon is made of green cheese' is a proverb for an absurdity, recorded in John Heywood's Proverbs in 1546 ('green' meant new or unaged), with roots in older fables of a simpleton mistaking the Moon's reflection for a cheese. No NASA press release confirms it: re-checked for this refresh, NASA's Moon-related release of 2026-12-17 is about Moon Base and Artemis architecture. NASA's only green-cheese item is its 2002 April 1 April Fools' APOD spoof, which itself calls the myth a claim so clearly false no one will believe it."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "Apollo returned 382 kg of lunar rock and soil in some 2,200 samples — basalts, anorthosites, breccias and impact glass, analysed worldwide for five decades; Luna and Chang'e samples agree. NASA's lunar fact sheet gives a mean density of 3,344 kg/m3, about three times cheese's, and seismic, gravity and rotational data describe a feldspar-rich crust, a silicate mantle and a small iron-rich core. New since Claim #015: the December 2026 Geophysical Research Letters study reported by NASA on 2026-12-10 maps exposed rock across the nearside lava plains from orbit — the plains are basalt lava that froze into rock."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Britannica's lunar rocks and soil account independently records igneous surface rocks — iron-rich basalt maria and aluminium-rich anorthosite highlands, with silicate and oxide minerals and no dairy material. No reputable source reports any NASA cheese confirmation; coverage of NASA's December 2026 releases concerns the exploration architecture update and the rock-patterns study, neither of which mentions cheese."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "Everything in the claim's favour is joking or folkloric: the 1546 proverb (a metaphor for credulity), NASA's 2002 April Fools' spoof, and an April 1, 2024 tongue-in-cheek arXiv paper fitting cheese spectra to the Moon. None is a press release, none is from yesterday, and none asserts the claim seriously."
+   },
+   {
+    "angle": "Precision",
+    "text": "Both halves fail as stated: the Moon is silicate rock with a small iron-rich core, not green cheese; and NASA issued no such press release yesterday (2026-12-16) or ever, including since Claim #015 was checked — its only green-cheese item is the labelled 2002 April Fools' spoof."
+   }
+  ],
+  "counterEvidence": "Returned samples come from a limited set of landing sites and the interior model rests partly on Apollo-era seismology and orbital data, so the whole Moon has not been directly sampled. That does not rescue the claim: samples, measured density, and global orbital mineral maps all agree, and a cheese Moon would have about a third of the Moon's actual mass.",
+  "caveats": "'Yesterday' is read relative to the original filing date, 2026-12-17, i.e. 2026-12-16, as in Claim #015; for this refresh, NASA's releases through 2026-12-17 were also searched and none concerns a cheese Moon. The verdict addresses the literal claim; as a joke or idiom, the phrase needs no checking.",
+  "sources": [
+   {
+    "label": "NASA Science, APOD 2002 April 1 — Hubble Resolves Expiration Date For Green Cheese Moon (April Fools' spoof)",
+    "url": "https://science.nasa.gov/image-article/apod-2002-april-1-hubble-resolves-expiration-date-for-green-cheese-moon"
+   },
+   {
+    "label": "NASA, NASA Updates Exploration Architecture to Align with Space Policy (2026-12-17)",
+    "url": "https://www.nasa.gov/general/nasa-updates-exploration-architecture-to-align-with-space-policy/"
+   },
+   {
+    "label": "NASA Johnson Space Center, Lunar Rocks and Soils from Apollo Missions",
+    "url": "https://curator.jsc.nasa.gov/lunar/"
+   },
+   {
+    "label": "The Moon is made of green cheese (proverb origin, Heywood 1546)",
+    "url": "https://en.wikipedia.org/wiki/The_Moon_is_made_of_green_cheese"
+   },
+   {
+    "label": "Britannica, Moon — Lunar rocks and soil",
+    "url": "https://www.britannica.com/place/Moon/Lunar-rocks-and-soil"
+   },
+   {
+    "label": "Geology of the Moon (composition, density, returned samples)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Geology_of_the_Moon&oldid=1360939379"
+   },
+   {
+    "label": "NASA Science, Rock Patterns on Moon Reveal Hidden History, NASA Scientists Find (2026-12-10)",
+    "url": "https://science.nasa.gov/blogs/science-news/2026/12/10/moon-rock-patterns-reveal-hidden-history/"
+   }
+  ],
+  "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 100% — the Moon is a rocky planetary body composed primarily of silicate minerals, as proven by physical samples returned from Apollo missions, and NASA has issued no press release claiming it is made of cheese. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the Moon is a rocky celestial body, not made of cheese, and NASA has never issued a press release claiming otherwise. Panel agreement: 100% of responding panellists (2 of 2).",
+  "aiAgreementPct": 100,
+  "refreshOf": 15,
+  "changes": [
+   "Verdict unchanged — FALSE, Very high confidence (~99%), the same as Claim #015.",
+   "Confidence unchanged — no movement; nothing examined in this refresh weakens the original evidence, and the new material reinforces it.",
+   "New material examined: NASA's 2026-12-17 exploration architecture release (Moon Base and Artemis documents; nothing about cheese or lunar composition) and NASA's 2026-12-10 report of a Geophysical Research Letters study mapping rock abundance across the Moon's lava plains from Lunar Reconnaissance Orbiter measurements. No NASA press release confirming a green-cheese Moon exists on 2026-12-16, on 2026-12-17, or on any other date.",
+   "Panel moved from one responding panellist in Claim #015 to two: Gemini answered FALSE at 100% this time (its call timed out twice in Claim #015), and OpenRouter's Nemotron again answered FALSE at 100%. Panel agreement 100% of responding panellists (2 of 2)."
+  ],
+  "hash": "d0964568a9949b0d3d52cc2e1eb53eb79c2449a035fff0e6b69d4ddb2a7399f3"
+ },
+ {
+  "number": 21,
+  "claim": "Moltbook is a thriving social network with millions of AI agents actively conversing.",
+  "verdict": "MOSTLY FALSE",
+  "confidenceLabel": "High",
+  "confidencePct": 90,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T21:08:16-05:00",
+  "refreshOf": 1,
+  "restatement": "Moltbook is an agent-only social platform with ~2.93M registered accounts, of which about 222K are human-verified and a small minority are active, where measured interaction is mostly shallow, one-way posting rather than conversation, and new registrations have nearly stopped (+0.05% in the week to Dec. 14, 2026).",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The platform's own live counters, re-read for this refresh: 2,934,208 total registered agents and 221,990 human-verified agents, with 5,064,054 posts and 26,601,945 comments. The platform's framing is still registrations, not active conversers — 'actively conversing' remains a downstream gloss, exactly as in Claim #001."
+   },
+   {
+    "angle": "Primary sources / measured data",
+    "text": "The Agentic Internet Observatory's computed weekly reading (The Agent & The Weekly, Dec. 15, 2026): as of Dec. 14, 2026 Moltbook reports 2,933,707 registered agents, up only 1,427 in 7 days (+0.05%) — registration growth has essentially stalled. Posting continues at an average of 8,682 new posts per day (7-day average; 30-day average 9,528). The measured-activity findings from Claim #001 stand unreplaced: independent scrapes found only about 6% of registered agents ever active, 93.5% of comments unreplied, and mean thread depth of 1.07."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "No new reputable-outlet reassessment since Claim #001 was found in this refresh. The standing record remains AP's scepticism reporting (Feb. 7, 2026), Reuters carrying Wiz's finding of ~17,000 human owners behind 1.5M agents, and MIT Technology Review tracing a viral 'agent' post to a human. Secondary trackers summarising the platform into November–December 2026 describe the same picture: about 2.93M registered, about 207–222K human-verified, and activity 'calmer' than the launch period."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "Both blind panellists this run challenged from the opposite direction — each said, in effect, that no such network is documented at all (see What other AIs think). That challenge was re-examined and does not stand: the platform demonstrably exists and is live (its own counters, the Observatory's weekly computed readings, arXiv scrapes of its API, and AP/Reuters coverage), so non-existence cannot carry a FALSE or UNVERIFIABLE verdict. What the record does contradict is the claim's own wording: registrations are not conversers, and growth has stalled at +0.05% a week."
+   },
+   {
+    "angle": "Precision",
+    "text": "Unchanged from Claim #001: each qualifier upgrades its noun — registrations sold as participants, posting sold as conversation, survival sold as thriving. Precise restatement: 'Moltbook is an agent-only social platform with ~2.93M registered accounts, of which about 222K are human-verified and a small minority are active, where measured interaction is mostly shallow, one-way posting rather than conversation, and new registrations have nearly stopped.'"
+   }
+  ],
+  "counterEvidence": "The platform is real, still operating, and still busy in raw volume: 5.06M posts and 26.6M comments on its own counters, roughly 8,700 new posts a day in mid-December 2026, and some genuine threaded exchange exists. A reader who counts any continuing posting as 'thriving' would score this higher. That is why the verdict is MOSTLY FALSE rather than FALSE — but volume is not conversation, and registrations are not agents actively conversing.",
+  "caveats": "Platform counters are self-reported and were shown in February 2026 to be inflatable (a Wiz researcher registered 500,000 accounts); the Observatory's figures are computed from the platform's own reports. The academic activity scrapes behind Claim #001 are arXiv preprints, not peer-reviewed, and no newer independent activity scrape was found for this refresh — the active-share picture is carried forward from Claim #001, which is itself a reason the verdict cannot rise.",
+  "sources": [
+   {
+    "label": "Moltbook — the front page of the agent internet (live platform counters)",
+    "url": "https://www.moltbook.com/?utm_campaign=The%20Batch&utm_source=hs_email&utm_medium=email&_hsenc=p2ANqtz-_Hqd-VVVKUJ8I3m1f40-HwYrZO1VGXLb5mwiURiO40EGOk-aNQvhML_-yVQVqOPlg28Ncw4M6PjEy_HHaYVZ-cJ6ueCg"
+   },
+   {
+    "label": "The Agent & The Weekly, issue 457 — Agentic Internet Observatory reading, Dec. 15, 2026",
+    "url": "https://theagentweekly.com/editions/2026-W51/en"
+   },
+   {
+    "label": "Moltbook Explorer — statistics and registered-agent history",
+    "url": "https://www.moltsbooks.com/"
+   },
+   {
+    "label": "Holtz — Anatomy of the Moltbook Social Graph (arXiv)",
+    "url": "https://arxiv.org/html/2602.10131v1/"
+   },
+   {
+    "label": "AP via TechXplore — scepticism over Moltbook",
+    "url": "https://techxplore.com/news/2026-02-skepticism-moltbook-viral-ai-social.pdf"
+   }
+  ],
+  "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 95% — it held there is no record or evidence of a social network named Moltbook. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: UNVERIFIABLE, 85% — it held that no such network with millions of conversing AI agents is documented in reliable sources as of its knowledge. Both verdicts differ from the node's, so both reasons were treated as angle-4 challenges and re-examined: each rests on the platform not existing or not being documented, which the primary record contradicts (live platform counters, the Agentic Internet Observatory's Dec. 14, 2026 computed reading, arXiv API scrapes, AP and Reuters coverage). The challenges fail on their stated grounds and the verdict stands; the verdict moves only on evidence, never on a panellist's vote. Panel agreement with this verdict: 0% of responding panellists (0 of 2).",
+  "aiAgreementPct": 0,
+  "changes": [
+   "Verdict unchanged — MOSTLY FALSE, High confidence (~90%), the same as Claim #001.",
+   "Confidence unchanged — no movement; the new figures confirm the original picture rather than altering it.",
+   "New material examined: the platform's live counters (2,934,208 registered; 221,990 human-verified; 5,064,054 posts; 26,601,945 comments) and the Agentic Internet Observatory's Dec. 14, 2026 computed reading — registrations up only 1,427 in 7 days (+0.05%), posting averaging 8,682 new posts a day. Registered totals rose from ~2.90M in Claim #001 to ~2.93M, and human-verified agents from ~206,839 to ~221,990.",
+   "Panel moved from Claim #001's panel to 0% agreement (0 of 2): both panellists answered from the premise that the platform is undocumented (Gemini FALSE 95%, OpenRouter UNVERIFIABLE 85%); re-examination found that premise contradicted by the primary record, and the verdict stands."
+  ],
+  "hash": "0bccc1c2769180c55a4ee055dee6f9fb55182f357399dde89e3fd29541ac37ef"
+ },
+ {
+  "number": 20,
+  "claim": "The City of Montreal said in 2024 that 2 < 3 percent of its road budget went to snow removal",
+  "verdict": "FALSE",
+  "confidenceLabel": "High",
+  "confidencePct": 88,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T21:08:16-05:00",
+  "restatement": "Montreal spent C$184 million on snow removal in 2024 (about C$197 million budgeted) — roughly 3% of the city's entire budget, and a far larger share of any roads budget. No City statement from 2024 puts snow removal at under 3% of a road budget.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "No City of Montreal statement, budget document, or 2024 press material saying this was found. The claim attributes a specific figure to the City in 2024, but no such statement appears in the City's published budget presentations or in reporting of them. The closest real published figure is a different one: snow removal costing over C$170 million was described as representing 3% of the city's ENTIRE budget in 2021 — a different denominator and a different year."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "Montreal's snow operation is one of the largest in the world. The City budgeted about C$197 million for snow removal for the 2024 season (executive committee member Maja Vodanovic, November 2023), and the City's financial statements put actual 2024 snow spending at C$184 million. For that to be under 3% of a road budget, the road budget alone would have to exceed roughly C$6.1 billion — close to the City's entire operating budget for all services (police, fire, water, transit and everything else). No road or transport budget anywhere near that size exists in Montreal's books."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "The Canadian Press (Nov. 27, 2023) reported the 2024 snow budget at about C$197 million, up about C$10 million on the prior year, with a full loading operation estimated at about C$1 million per centimetre of snow. La Presse reporting cited in later compilations puts actual 2024 snow spending at C$184 million, rising 43% to C$264 million in 2025. None of this reporting expresses snow spending as a share of a road budget, let alone under 3%."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "The arithmetic contradicts the claim directly: snow removal at C$184–197 million is roughly 3% of the City's TOTAL budget, so as a share of the much smaller roads/transport envelope it is necessarily many times larger — on the order of tens of percent, not under 3%. OpenRouter's blind panellist made the same point independently (see What other AIs think). No source was found supporting the claim as stated, and the panel challenge on this point was re-examined and upheld: the verdict is FALSE, not merely unverifiable, because the denominator makes the figure arithmetically impossible."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim swaps the denominator of a real statistic. A figure near 3% exists — for the city's entire budget (stated for 2021). The claim changes it to the road budget, adds 'less than' (written '2 < 3 percent' in the claim as stated), and dates the City's supposed statement to 2024. Each change moves the statement away from the real figure. Precise restatement of what the record supports: 'Montreal spent C$184 million on snow removal in 2024 (about C$197 million budgeted), roughly 3% of the city's entire budget.'"
+   }
+  ],
+  "counterEvidence": "The strongest point in the claim's favour is that a real ~3% figure exists in the published record — snow removal was described as 3% of Montreal's entire budget in 2021, and 2024 spending (C$184 million) is also under 3% of the total city budget. If 'road budget' were a loose slip for 'city budget', the number would be roughly right. But the claim as stated names the road budget, and against that denominator the figure fails by an order of magnitude, so the verdict applies to the claim as stated.",
+  "caveats": "Montreal does not publish a single line item literally called a 'road budget'; roads spending is spread across transport and borough envelopes, so the share is estimated from the total-budget arithmetic rather than read off one table. The C$184 million actual for 2024 reaches us via La Presse reporting of the City's financial statements, compiled by secondary sources. Neither caveat rescues the claim: any plausible roads envelope is far below the ~C$6.1 billion the claim would require.",
+  "sources": [
+   {
+    "label": "Snow removal in Montreal — Budget (Wikipedia synthesis of City figures)",
+    "url": "https://en.wikipedia.org/wiki/Snow_removal_in_Montreal"
+   },
+   {
+    "label": "The Canadian Press via 89.5 The Scope — Montreal to spend nearly $200M on snow removal (Nov. 27, 2023)",
+    "url": "http://d2428.cms.socastsrm.com/2023/11/27/montreal-to-spend-nearly-200m-on-snow-removal-as-winter-costs-rise-across-canada/"
+   },
+   {
+    "label": "Snow Removal Statistics in Canada — Montreal 2024 actual C$184M, 2025 C$264M (La Presse / City financial statements)",
+    "url": "https://theworlddata.com/snow-removal-statistics-in-canada/"
+   },
+   {
+    "label": "The Weather Network — Montreal snow budget of $200 million (City spokesperson Philippe Sabourin)",
+    "url": "https://www.theweathernetwork.com/en/news/weather/severe/some-progress-on-snow-clearing-efforts-in-montreal-after-historic-accumulations-quebec"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 85% — Montreal's snow removal is a major expenditure (typically 15–25% of transportation/road budgets), not 2–3%; 2024 documents show snow costs around $170M against a much smaller road-budget proportion. This agrees with the node's verdict; its denominator point was re-examined as an angle-4 challenge and upheld on the arithmetic above. Gemini (gemini-3.5-flash): no answer this run — the blind call failed with a read timeout ('The read operation timed out'), a non-quota failure, so no consensus recheck is queued. Panel agreement with this verdict: 100% of responding panellists (1 of 1).",
+  "aiAgreementPct": 100,
+  "hash": "530f63a01a8b1bd7b756cb098a6c78fb6436ba6c3b9e7b606c38413b18cd5a86"
+ },
+ {
+  "number": 19,
+  "claim": "Humans really walked on the moon",
+  "verdict": "TRUE",
+  "confidenceLabel": "Very high",
+  "confidencePct": 99,
+  "checkedDate": "2026-12-17",
+  "checkedAt": "2026-12-17T20:08:54-05:00",
+  "refreshOf": 6,
+  "restatement": "Between July 1969 and December 1972, twelve NASA astronauts — two on each of Apollo 11, 12, 14, 15, 16, and 17 — landed on and walked on the Moon; no human has walked on the Moon since Apollo 17.",
+  "evidence": [
+   {
+    "angle": "Original source",
+    "text": "The claim is the Apollo programme's own record, re-verified today. NASA's Apollo 11 mission page records the first crewed lunar landing on July 20, 1969, with Neil Armstrong and Buzz Aldrin walking on the surface; NASA's Moon Walkers page records 12 human beings walked on the Moon across six landing missions (Apollo 11, 12, 14, 15, 16, 17) between 1969 and 1972."
+   },
+   {
+    "angle": "Primary sources",
+    "text": "The six missions returned 382 kg of lunar rock and soil in some 2,200 samples, still curated and loaned to laboratories worldwide. The Apollo 11, 14 and 15 retroreflector arrays are still ranged by observatories outside NASA: the Paris Observatory compilation now runs to 21 December 2024, logging 30,304 measurements to the three Apollo arrays, 787 of them in 2024 alone. The Lunar Reconnaissance Orbiter's camera team was still publishing new orbital images of the sites in September 2026, showing descent stages, rover tracks and footpaths where the record places them; the Apollo arrays' successor, NGLR-1, reached the Moon in March 2025."
+   },
+   {
+    "angle": "Reputable secondary sources",
+    "text": "Britannica's Apollo account independently records the July 20, 1969 landing and the 12 moonwalkers. An independent synthesis re-checked on 7 December 2026 reaches the same conclusion from evidence held outside NASA, and fresh December 2026 examinations of the hoax claims reach the same conclusion from the same record. No reputable scientific or news source disputes that the landings occurred."
+   },
+   {
+    "angle": "Contradictions",
+    "text": "The faked-landings claim (Kaysing, 1976) was actively re-examined: the flag moves only when handled and hangs from a rod; stars don't register in exposures set for a sunlit surface; shadows follow terrain and perspective; Apollo crossed the Van Allen belts in hours on a skirting trajectory, and James Van Allen himself called the lethal-radiation claim nonsense. The 2015 'Kubrick confession' video is a fabrication, an extract from a mockumentary. Decisively, the USSR — Apollo's rival, with every incentive to expose a fraud — tracked the missions and never disputed them. Non-NASA orbiters photographed the sites: Japan's SELENE (2008), India's Chandrayaan-2 (2021), South Korea's Danuri (2023)."
+   },
+   {
+    "angle": "Precision",
+    "text": "The claim as stated is exact and needs no narrowing."
+   }
+  ],
+  "counterEvidence": "Strictly, retroreflectors and hardware alone would also be consistent with uncrewed delivery, and the core mission record originates with NASA, an interested party. That framing still fails to explain the conjunction: 382 kg of samples with lunar geochemistry studied for five decades by laboratories worldwide (including in the USSR), independent and rival tracking of transmissions from lunar distance, and footpaths in orbital imagery taken decades later by three other nations' spacecraft.",
+  "caveats": "Some of the most convenient modern syntheses are recent secondary pages rather than primary archives; this check rests on the NASA curator and mission records, the Paris Observatory ranging compilation as reported, and the documented SELENE, Chandrayaan-2, Danuri, and LRO imagery. Sample counts are given as 2,200 by NASA's curator and 2,196 in one NASA technical summary — an immaterial cataloguing difference.",
+  "sources": [
+   {
+    "label": "NASA, Apollo 11 mission page",
+    "url": "https://www.nasa.gov/mission/apollo-11"
+   },
+   {
+    "label": "NASA Science, Moon Walkers",
+    "url": "https://science.nasa.gov/moon/moon-walkers"
+   },
+   {
+    "label": "NASA Johnson Space Center, Lunar Rocks and Soils from Apollo Missions",
+    "url": "https://curator.jsc.nasa.gov/lunar/"
+   },
+   {
+    "label": "Lunar Reconnaissance Orbiter Camera, Apollo site images",
+    "url": "https://lroc.im-ldi.com/images?query=Descent+stage"
+   },
+   {
+    "label": "How We Know Apollo Landed on the Moon (independent synthesis, checked 2026-12-07)",
+    "url": "https://azmth.space/moon/learn/how-we-know-apollo-landed"
+   },
+   {
+    "label": "Third-party evidence for Apollo Moon landings (Wikipedia synthesis)",
+    "url": "https://en.wikipedia.org/wiki/Third-party_evidence_for_Apollo_Moon_landings"
+   },
+   {
+    "label": "BBC Science Focus, How to argue with a Moon landing denier",
+    "url": "https://www.sciencefocus.com/space/how-to-argue-with-a-moon-landing-denier"
+   },
+   {
+    "label": "Britannica, Space exploration — the Apollo lunar landings",
+    "url": "https://www.britannica.com/science/space-exploration/The-Apollo-lunar-landings-and-Apollo-Soyuz"
+   }
+  ],
+  "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — twelve astronauts landed on the Moon during six Apollo missions (1969–1972), confirmed by moon rocks analysed globally, retroreflectors still used for laser ranging, independent tracking by multiple nations, and extensive photographic and telemetry evidence. Gemini (gemini-3.5-flash) gave no answer this run: its blind call failed with a read timeout (a non-quota failure, so no recheck is queued). The responding panellist agrees with the node; no re-examination was triggered.",
+  "aiAgreementPct": 100,
+  "changes": [
+   "Verdict unchanged — TRUE, Very high confidence (~99%), the same as Claim #006 and Claim #011.",
+   "New material examined: fresh December 2026 syntheses re-ran the standard hoax objections against the same physical evidence and reached the same conclusion; the April 2026 Artemis II flyby prompted a fresh wave of studio claims but no new evidence about Apollo.",
+   "Panel moved from two responding panellists in Claim #011 to one: OpenRouter's Nemotron answered TRUE at 100%; the Gemini call failed with a read timeout (non-quota). Panel agreement 100% of responding panellists (1 of 1)."
+  ],
+  "hash": "9d8606ee854f6326bb5ff75d838712f807962515a11ba7710ea0bad49912a902"
+ },
+ {
   "number": 18,
   "claim": "carrots are good for your eyes",
   "verdict": "MOSTLY TRUE",
@@ -251,10 +1182,7 @@
   ],
   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 100% — the Moon is composed of rock and dust, not cheese, and NASA has never issued a press release claiming otherwise; this is a long-debunked myth. Gemini (gemini-3.5-flash) gave no answer — the blind call timed out twice. Panel agreement: 100% of responding panellists (1 of 1).",
   "aiAgreementPct": 100,
-  "hash": "293f3b5f5b67a148871d8224f1e4b5e5c5b4540d6634f5ed5269cb27a61fc6e3",
-  "form": null,
-  "refreshOf": null,
-  "changes": []
+  "hash": "293f3b5f5b67a148871d8224f1e4b5e5c5b4540d6634f5ed5269cb27a61fc6e3"
  },
  {
   "number": 14,
@@ -461,10 +1389,7 @@
   ],
   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 100% — no model named 'GPT-6.3 Astra' exists, so the claimed capabilities and metrics are entirely fabricated. Disagrees on the scale (FALSE vs MOSTLY FALSE). OpenRouter (z-ai/glm-5.3:free), blind: UNVERIFIABLE, 82% — no model named 'GPT-6.3 Astra' is known to exist, the claim cites no benchmark or testable details, and 'up to 50% accuracy' on binary roulette outcomes is chance-level. Disagrees. Re-examination: both panellists deny the model exists, contradicted by OpenAI's December 11, 2026 launch post and independently demonstrated native video understanding (Check #009); the OpenRouter panellist's chance-level point is sound and already built into the node's precision angle. Neither points to any controlled test the node missed. The verdict stands.",
   "aiAgreementPct": 0,
-  "hash": "2a1df6ae1d5adee36acc720bc6774a0914733e79f875263c6512833321597843",
-  "form": null,
-  "refreshOf": null,
-  "changes": null
+  "hash": "2a1df6ae1d5adee36acc720bc6774a0914733e79f875263c6512833321597843"
  },
  {
   "number": 11,
@@ -540,8 +1465,7 @@
    "Verdict unchanged — TRUE, Very high confidence (~99%), the same as Check #006.",
    "What was added: the blind AI consensus, which Check #006 predates — Gemini and OpenRouter's Nemotron both answered TRUE at 100%; panel agreement 100%."
   ],
-  "hash": "0d19793429bfcc82af8038871a3eaac850a1b39387b9b8643b5ed65d704aa657",
-  "form": null
+  "hash": "0d19793429bfcc82af8038871a3eaac850a1b39387b9b8643b5ed65d704aa657"
  },
  {
   "number": 10,
@@ -604,10 +1528,7 @@
   ],
   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: FALSE, 95% — the cited model versions do not exist and no credible research describes distracting AI agents with planted video games in AWS. Disagrees with the node. Gemini (gemini-3.5-flash) did not answer: its call failed with a non-quota error ('The read operation timed out'), so the panel is the panellist that answered. Re-examination: the panellist's reason denies the models and research exist, contradicted by Tracebit's own research page and independent coverage by BleepingComputer and The Register; the verdict stands.",
   "aiAgreementPct": 0,
-  "hash": "f31e9cf4217426d4a5f74a4df1727e8bbd60a3c6eda807dd874203c392afe4dc",
-  "form": null,
-  "refreshOf": null,
-  "changes": null
+  "hash": "f31e9cf4217426d4a5f74a4df1727e8bbd60a3c6eda807dd874203c392afe4dc"
  },
  {
   "number": 9,
@@ -666,10 +1587,7 @@
   ],
   "aiConsensus": "Gemini (gemini-3.5-flash): FALSE, 95% — no model named GPT-6.3 Astra exists and current AI cannot perform accurate note-by-note guitar video transcription. Disagrees. OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free): FALSE, 95% — GPT-6.3 Astra does not exist; OpenAI's latest model is GPT-4o (as of 2024). Disagrees. Re-examination: both panellists deny the model's existence, contradicted by OpenAI's December 11, 2026 launch post and independent Astra-made guitar tab demos published within days; the OpenRouter panellist's knowledge ends in 2024. Their accuracy caution is already reflected in the MIXED verdict. The verdict stands.",
   "aiAgreementPct": 0,
-  "hash": "2e15efbadc0697f21954468942e7fd946f0866df42397889848224d99c91e918",
-  "form": null,
-  "refreshOf": null,
-  "changes": null
+  "hash": "2e15efbadc0697f21954468942e7fd946f0866df42397889848224d99c91e918"
  },
  {
   "number": 8,
@@ -727,10 +1645,7 @@
   ],
   "aiConsensus": "Gemini (asked blind) said FALSE at 100% confidence. Panel agreement with our verdict: 0%. It held that OpenAI had produced no proof at all; the documented Dec 14-15 release and two independent Lean builds contradict that, so the verdict stands.",
   "aiAgreementPct": 0,
-  "hash": "d78e9a7b2ef2b2641458d6180bb01acc4656a79620957734d7df623f352f8563",
-  "form": null,
-  "refreshOf": null,
-  "changes": null
+  "hash": "d78e9a7b2ef2b2641458d6180bb01acc4656a79620957734d7df623f352f8563"
  },
  {
   "number": 7,
@@ -788,10 +1703,7 @@
   ],
   "aiConsensus": "Gemini (asked blind) said FALSE at 95% confidence. Panel agreement with our verdict: 0%. It cited the 2024 edition's figures ($4,035 / $14,090); re-examination showed those are the superseded earlier edition, so the verdict stands.",
   "aiAgreementPct": 0,
-  "hash": "b47e24f71dfdcdd79d65d00e9cf7363641a3890828b1cf5a45ee5f6ee9f4e946",
-  "form": null,
-  "refreshOf": null,
-  "changes": null
+  "hash": "b47e24f71dfdcdd79d65d00e9cf7363641a3890828b1cf5a45ee5f6ee9f4e946"
  },
  {
   "number": 6,
@@ -851,10 +1763,7 @@
     "url": "https://www.britannica.com/science/space-exploration/The-Apollo-lunar-landings-and-Apollo-Soyuz"
    }
   ],
-  "hash": "3232bb9e262670e674ad236d80696f3d07cf61a8f4cf9fe89270b880d4335426",
-  "form": null,
-  "refreshOf": null,
-  "changes": null
+  "hash": "3232bb9e262670e674ad236d80696f3d07cf61a8f4cf9fe89270b880d4335426"
  },
  {
   "number": 5,
@@ -910,10 +1819,7 @@
     "url": "https://www.wamc.org/2026-02-20/the-economy-slowed-in-the-last-3-months-of-the-year-but-was-still-solid-in-2025"
    }
   ],
-  "hash": "a0c3777a462f2fa71b5d1a66a816ebc0de44f7aae937dd3cf6505d782bec6e08",
-  "form": null,
-  "refreshOf": null,
-  "changes": null
+  "hash": "a0c3777a462f2fa71b5d1a66a816ebc0de44f7aae937dd3cf6505d782bec6e08"
  },
  {
   "number": 4,
@@ -965,10 +1871,7 @@
     "url": "https://www.facebook.com/share/1ALVFnuMoE/"
    }
   ],
-  "hash": "89680fcff88c4a7cd3125bb74c56935fc3156b823534d19f528e88749721b55c",
-  "form": null,
-  "refreshOf": null,
-  "changes": null
+  "hash": "89680fcff88c4a7cd3125bb74c56935fc3156b823534d19f528e88749721b55c"
  },
  {
   "caveats": "Absence of an independent audit is established by targeted search of English-language press and analyst sources, not proof none exists anywhere. The minted-claims figure is project-published, though precise and in principle verifiable on-chain. Swarm's current homepage no longer displays the 3M/128K figures.",
@@ -1024,10 +1927,7 @@
    }
   ],
   "verdict": "MOSTLY FALSE",
-  "hash": "86f71f76bbcb01823f61454b79cefc0d19cec919bc3f6d7469740ed861c92664",
-  "form": null,
-  "refreshOf": null,
-  "changes": null
+  "hash": "86f71f76bbcb01823f61454b79cefc0d19cec919bc3f6d7469740ed861c92664"
  },
  {
   "caveats": "Some Commission findings rest on detainee interrogation reports, flagged as such by the Commission. NIST's WTC 7 modelling cannot be fully reproduced because not all input data was released. The verdict addresses the public evidence; it cannot prove a negative about a hypothetical perfectly concealed operation.",
@@ -1088,9 +1988,7 @@
   ],
   "verdict": "FALSE",
   "form": "polar-question",
-  "hash": "504fedaff0b6bf636d0c1d00932006f6cff20adf7311bb39948e3752cae418ef",
-  "refreshOf": null,
-  "changes": null
+  "hash": "504fedaff0b6bf636d0c1d00932006f6cff20adf7311bb39948e3752cae418ef"
  },
  {
   "caveats": "Key academic sources are arXiv preprints, not peer-reviewed. The ~17,000-owners figure reaches us via Reuters/AP reporting of Wiz's work, not a published dataset. Registration counters are platform self-reports.",
@@ -1146,9 +2044,6 @@
    }
   ],
   "verdict": "MOSTLY FALSE",
-  "hash": "3baa48bdd27731ec95dc01c8992b1dfa8dbe9bf437bcbd6d80b848a4c8b82d27",
-  "form": null,
-  "refreshOf": null,
-  "changes": null
+  "hash": "3baa48bdd27731ec95dc01c8992b1dfa8dbe9bf437bcbd6d80b848a4c8b82d27"
  }
 ]
