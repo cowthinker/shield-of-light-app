@@ -21,9 +21,9 @@ The strongest point against a literal reading is that the river does not point n
 Checked as a statement of overall course and endpoints, the reading every source uses. Segment-by-segment bearings, and where the river ends and its estuary or the gulf begins, are matters of convention and vary slightly between sources.
 
 ## What other AIs think
-- Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted. Provider message: "RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash." A consensus recheck is scheduled for 2026-12-18 00:00 America/Los_Angeles.
+- Gemini (gemini-3.5-flash), blind (recheck, 2026-12-18) — shown the claim only, never this node's verdict or evidence. Verdict: TRUE, confidence 100%. Decisive reason: the St. Lawrence River originates at the outflow of Lake Ontario and flows in a northeasterly direction into the Gulf of St. Lawrence, serving as the primary drainage outflow of the Great Lakes. **Agrees with this node's verdict.**
 - OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind — shown the claim only, never this node's verdict or evidence. Verdict: TRUE, confidence 100%. Decisive reason: the river originates at the northeastern end of Lake Ontario and flows generally northeast for about 1,197 km before emptying into the Gulf of St. Lawrence. **Agrees with this node's verdict.**
-- Panel agreement: 100% (1 of 1 responding panellists matches the node's TRUE verdict).
+- Panel agreement: 100% (2 of 2 responding panellists match the node's TRUE verdict).
 
 ## Sources
 - Encyclopaedia Britannica, Saint Lawrence River — https://www.britannica.com/place/Saint-Lawrence-River
