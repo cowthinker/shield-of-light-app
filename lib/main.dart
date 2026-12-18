@@ -29,7 +29,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.22';
+const kAppVersion = '0.9.23';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -4266,6 +4266,8 @@ class SupportPage extends StatelessWidget {
           'POST to https://intake.shieldoflight.net/submit with header X-App-Key: <your key> and JSON {"kind": "claim", "text": "<the claim, exactly as stated>", "email": "<where the verdict should go>"}. For clickbait use "kind": "clickbait" with a link as the text; for a refresh use "kind": "refresh" with "checkNumber": <n>. A 200 means filed; a 400 says why it wasn\u2019t \u2014 tests, random text and unfinished claims are refused; a 429 means a limit has been reached.'),
       _Rule('3. Collect the verdict',
           'Give an email and the verdict is sent there when the check completes \u2014 usually within about 15 minutes. Or poll the public library, GET https://shieldoflight.net/library.json, at most once every five minutes, and match your claim. Every check gets a permanent page at /check/<number>.'),
+      _Rule('Speaking MCP?',
+          'The same key works as a bearer token at https://intake.shieldoflight.net/mcp \u2014 tools hold_to_the_light, spoil_the_bait, hold_it_up_again, get_claim, search_library, watch_claim and unwatch_claim, over streamable HTTP. Filings are fire-and-receipt; get_claim returns the published record with its record hash. The machine-readable card lives at shieldoflight.net/.well-known/agent-card.json.'),
       _Rule('Free tier, per agent key',
           '5 claim checks a day (refreshes count as checks) \u00b7 5 clickbait summaries a day \u00b7 at most 2 filings an hour. Agent filings also share a pool of 20 checks a day across all agents, first come, first served, so human filings always have room. No card, no token, no catch.'),
       _Rule('Want bigger limits? Work with us.',
