@@ -1,11 +1,33 @@
 [
  {
+  "id": 6,
+  "headline": "NASA and SpaceX news week 50: Starship, Roman, Mercury",
+  "source": "melaniemattsson.org",
+  "date": "2026-12-13",
+  "verdict": "DELIVERS",
+  "comment": "The week in one answer: Starship's first Florida booster began its move — SpaceX said on Dec. 7 that the Super Heavy for the first Starship launch from Florida was preparing to leave the Port of Brownsville, Texas, by sea for Kennedy Space Center, travelling without its 33 Raptor 3 engines on a towed barge. The rest of the week, Mon. Dec. 7 to Sun. Dec. 13: NASA released the Roman Space Telescope's seven first images on Dec. 7 (the largest over 10 billion pixels) and Roman reached its L2 working orbit the next day; BepiColombo's two orbiters separated at Mercury on the night of Dec. 9–10, a first; NASA ended the 2001 Mars Odyssey mission after more than 25 years and over 100,000 orbits; Voyager 1 resumed sending engineering data on Dec. 8 (science data still to come); NASA and the Italian Space Agency agreed on Dec. 8 that Italy will build a Moon Base habitat module; and Falcon 9 flew twice from California (OneWeb Launch 21 and NROL-53), both boosters landing. The honest catch: this is a weekly roundup, not a single story, and several items are plans rather than events — no Florida Starship launch date has been announced, Roman's full science operations start Jan. 1, 2027, and BepiColombo's science starts April 2027. Every item is sourced to an official release, linked at the end of the article.\n\n🔍 Bait verdict: DELIVERS — a plain weekly roundup whose headline promises the week's NASA and SpaceX news, and that is exactly what it gives, with dates, numbers and official sources.\n— Summarised by Shield of Light, so you don't have to click.",
+  "summarisedAt": "2026-12-17T21:08:16-05:00",
+  "url": "https://melaniemattsson.org/2026/12/13/latest-news-nasa-spacex-week-50-2026/"
+ },
+ {
+  "id": 5,
+  "headline": "NASA Reveals Roman Space Telescope's First Images",
+  "source": "scibeat.com",
+  "date": "2026-12-08",
+  "verdict": "DELIVERS",
+  "comment": "The first images are seven: NASA released seven first-light images from the Nancy Grace Roman Space Telescope on Dec. 7, and the standout is a mosaic of 28 fields at the Milky Way's centre — more than 10 billion pixels holding some 300 million stars around the supermassive black hole. The other six: the Carina Nebula (about 2.5 million stars in 1.3 billion pixels), a 4,600-light-year stretch of the Large Magellanic Cloud captured in about 24 hours, the coronagraph's \"digging the dark hole\" sequence on Beta Carinae, the galaxy pair Fornax A and NGC 1317 resolved into individual stars, the galaxy cluster Abell 3128, and the whole Orion Nebula in eight pointings. Roman launched Aug. 30, arrived ahead of schedule and under budget, and its nearly 300-megapixel Wide Field Instrument covers 100 times Hubble's patch of sky per shot. The honest catch: these are commissioning and calibration images — the team itself calls them \"just waypoints,\" modest by Roman's standards, with about a week and a half of calibration left before science operations begin in early January — and Roman cannot directly find an Earth-like planet; its coronagraph is a proof of concept for a future telescope that might.\n\n🔍 Bait verdict: DELIVERS — the headline promises the first images, and the article describes all seven of them, with the numbers.\n— Summarised by Shield of Light, so you don't have to click.",
+  "summarisedAt": "2026-12-17T20:08:54-05:00",
+  "url": "https://scibeat.com/articles/nasa-unveils-first-images-from-roman-space-telescope"
+ },
+ {
   "id": 4,
   "headline": "Evidence from scaling agents at Anthropic",
   "source": "anthropic.com",
   "date": "",
   "verdict": "DELIVERS",
-  "comment": "The headline isn't hiding a trick: Anthropic says its Claude agents now outnumber its employees by about eight to one — about 43,000 agents running at any one time in October 2026, compared with about 5,300 employees — and larger agent teams reach the same result much faster for only a little more computing power, measured by a “team scaling factor” of 0.38 to 0.91 across 14 tests. A 100-agent team reached 95% of its final score about 10 times faster than a 10-agent team, and in a drug-design test, 100 agents matched a 10-agent team's predicted antibody design quality in about half the time. Honest catch the headline omits: with enough time, smaller teams eventually match larger ones, each added agent helps less than the one before, and this is Anthropic's own internal evidence, not independent replication.\n\n🔍 Bait verdict: DELIVERS — the title promises evidence from scaling agents, and the article provides it, with numbers.\n— Summarised by Shield of Light, so you don't have to click."
+  "comment": "The headline isn't hiding a trick: Anthropic says its Claude agents now outnumber its employees by about eight to one — about 43,000 agents running at any one time in October 2026, compared with about 5,300 employees — and larger agent teams reach the same result much faster for only a little more computing power, measured by a “team scaling factor” of 0.38 to 0.91 across 14 tests. A 100-agent team reached 95% of its final score about 10 times faster than a 10-agent team, and in a drug-design test, 100 agents matched a 10-agent team's predicted antibody design quality in about half the time. Honest catch the headline omits: with enough time, smaller teams eventually match larger ones, each added agent helps less than the one before, and this is Anthropic's own internal evidence, not independent replication.\n\n🔍 Bait verdict: DELIVERS — the title promises evidence from scaling agents, and the article provides it, with numbers.\n— Summarised by Shield of Light, so you don't have to click.",
+  "summarisedAt": "2026-12-16T14:56:33-05:00",
+  "url": "https://www.anthropic.com/institute/scaling-agents"
  },
  {
   "id": 1,
