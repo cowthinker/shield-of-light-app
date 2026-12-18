@@ -29,7 +29,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.23';
+const kAppVersion = '0.9.24';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -591,7 +591,11 @@ class MusicChannel {
   // music plays with no network at all; [asset] is the audioplayers
   // AssetSource path for those, null for the streamed rest.
   final String? asset;
-  const MusicChannel(this.name, this.mood, this.url, {this.asset});
+  // Beat for the emblem's pulse. Every channel declares the same
+  // 100 BPM heartbeat for now; measured per-track values drop in here.
+  final double bpm;
+  const MusicChannel(this.name, this.mood, this.url,
+      {this.asset, this.bpm = 100});
 }
 
 const kMusicChannels = [
@@ -662,6 +666,16 @@ const kMusicChannels = [
 /// lit by it - their specular highlights track its position.
 final orbitLight = ValueNotifier<Offset>(const Offset(0.5, 0.25));
 
+/// The emblem's view of the music: whether it plays, and at what tempo.
+/// The home state updates these whenever the music starts, stops or
+/// changes track.
+final emblemMusicOn = ValueNotifier<bool>(true);
+final emblemBpm = ValueNotifier<double>(100);
+
+/// Incremented by the home state each time a fresh verdict lands, so
+/// the emblem can run its landing ceremony.
+final verdictLandings = ValueNotifier<int>(0);
+
 // ---------- Living light: animated emblem, dust, glow, entrances ----------
 
 // Accessibility (A2, 2026-12-17): ambient animations honour the OS
@@ -692,120 +706,345 @@ class ShieldEmblem extends StatefulWidget {
 
 class _ShieldEmblemState extends State<ShieldEmblem>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 18));
+  late final Ticker _ticker;
+  final ValueNotifier<double> _wallMs = ValueNotifier<double>(0);
+  double _lastTickMs = 0;
+  double _angle = 0;
+  double _beatMs = 0;
+  int _seenLandings = 0;
+  double _landingStartMs = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_onTick);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    gateAmbient(_c, MediaQuery.of(context).disableAnimations, 0);
+    // A2: honour the OS "remove animations" setting — park the emblem.
+    if (MediaQuery.of(context).disableAnimations) {
+      if (_ticker.isActive) _ticker.stop();
+    } else if (!_ticker.isActive) {
+      _ticker.start();
+    }
   }
+
+  void _onTick(Duration elapsed) {
+    final nowMs = elapsed.inMicroseconds / 1000.0;
+    final dt = _lastTickMs == 0 ? 0.0 : nowMs - _lastTickMs;
+    _lastTickMs = nowMs;
+    final playing = emblemMusicOn.value;
+    // Rays turn slowly: a full revolution a minute under music, four
+    // minutes at rest. The angle integrates, so toggling never snaps.
+    _angle += dt * 360.0 / (playing ? 60000.0 : 240000.0);
+    if (playing) _beatMs += dt;
+    if (verdictLandings.value != _seenLandings) {
+      _seenLandings = verdictLandings.value;
+      _landingStartMs = nowMs;
+    }
+    if (_landingStartMs >= 0 && nowMs - _landingStartMs > 2600) {
+      _landingStartMs = -1;
+      _beatMs = 0; // after a landing, the weighing starts fresh
+    }
+    _wallMs.value = nowMs;
+  }
+
   @override
   void dispose() {
-    _c.dispose();
+    _ticker.dispose();
+    _wallMs.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
+    return ListenableBuilder(
+      listenable: Listenable.merge(
+          [_wallMs, emblemMusicOn, emblemBpm, verdictLandings]),
       builder: (_, __) => CustomPaint(
         size: Size.square(widget.size),
-        painter: _EmblemPainter(_c.value, rays: widget.rays),
+        painter: _EmblemPainter(
+          wallMs: _wallMs.value,
+          angleDeg: _angle,
+          beatMs: _beatMs,
+          playing: emblemMusicOn.value,
+          bpm: emblemBpm.value,
+          landingMs:
+              _landingStartMs < 0 ? -1 : _wallMs.value - _landingStartMs,
+          still: MediaQuery.of(context).disableAnimations,
+          rays: widget.rays,
+        ),
       ),
     );
   }
 }
 
+/// The Scales emblem, drawn exactly as the favicon, the web header and
+/// the verdict cards carry it (Tam, 2026-12-18): gold rays, a metallic
+/// gold rim, silver scales on ink. The scales tip once per four beats —
+/// the weights almost equal, never settled — the rays pulse with the
+/// music, and a landing locks the beam level under a flash of light.
 class _EmblemPainter extends CustomPainter {
-  final double t;
+  final double wallMs;
+  final double angleDeg;
+  final double beatMs;
+  final bool playing;
+  final double bpm;
+  final double landingMs;
+  final bool still;
   final bool rays;
-  _EmblemPainter(this.t, {this.rays = true});
+  _EmblemPainter({
+    required this.wallMs,
+    required this.angleDeg,
+    required this.beatMs,
+    required this.playing,
+    required this.bpm,
+    required this.landingMs,
+    required this.still,
+    this.rays = true,
+  });
+
+  static const _silver = Color(0xFFC7CED8);
+  static const _panel = Color(0xFF0D121C);
+  static const _sun = Color(0xFFFFE29B);
+  static const _sunCore = Color(0xFFFFF6DA);
+  static const _ray = Color(0xFFC8963C);
+  static const _flashGold = Color(0xFFFFE9B0);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final r = size.width / 2;
-    final pulse = 0.5 + 0.5 * math.sin(t * math.pi * 2 * 4);
+    final u = size.width / 100.0;
+    Offset p(double x, double y) => Offset(x * u, y * u);
+    const cx = 50.0, cy = 49.2;
 
-    final halo = Paint()
-      ..shader = RadialGradient(colors: [
-        kGold.withValues(alpha: 0.26 + 0.16 * pulse),
-        kGold.withValues(alpha: 0.0),
-      ]).createShader(Rect.fromCircle(center: c, radius: r));
-    canvas.drawCircle(c, r, halo);
-
-    if (rays) {
-      final rayPaint = Paint()..color = kGold.withValues(alpha: 0.32);
-      canvas.save();
-      canvas.translate(c.dx, c.dy);
-      canvas.rotate(t * math.pi * 2);
-      for (var i = 0; i < 12; i++) {
-        canvas.save();
-        canvas.rotate(i * math.pi / 6);
-        final w = r * 0.045;
-        final path = Path()
-          ..moveTo(-w, -r * 0.54)
-          ..lineTo(w, -r * 0.54)
-          ..lineTo(0, -r * 0.98)
-          ..close();
-        canvas.drawPath(path, rayPaint);
-        canvas.restore();
+    // ---- envelopes ----
+    double env, theta = 0, flare = 0, flash = 0;
+    if (still) {
+      env = 0.14;
+    } else if (playing) {
+      final beatLen = 60000.0 / bpm;
+      final beatIdx = (beatMs / beatLen).floor();
+      final phase = (beatMs % beatLen) / beatLen;
+      env = math.exp(-phase * 4.2) * (beatIdx % 4 == 0 ? 1.4 : 1.0);
+      final tipSpan = beatLen * 4;
+      final tipIdx = (beatMs / tipSpan).floor();
+      final tipPhase = (beatMs % tipSpan) / tipSpan;
+      flare = math.exp(-(beatMs % tipSpan) / 300.0);
+      final dir = tipIdx % 2 == 0 ? 1.0 : -1.0;
+      final amp = 3.0 * (0.85 + 0.15 * math.sin(tipIdx * 2.39));
+      theta = dir * amp * math.sin(math.pi * tipPhase) +
+          0.5 * math.sin(2 * math.pi * tipPhase * 2) * (1 - tipPhase);
+    } else {
+      env = 0.14 + 0.10 * math.sin(wallMs / 1900.0);
+      theta = 0.8 * math.sin(wallMs / 2600.0);
+    }
+    if (landingMs >= 0) {
+      final ft = landingMs / 1000.0;
+      if (ft < 0.12) {
+        flash = ft / 0.12;
+      } else if (ft < 0.65) {
+        flash = 1;
+      } else if (ft < 2.6) {
+        flash = math.pow(1 - (ft - 0.65) / 1.95, 1.6).toDouble();
       }
-      canvas.restore();
+      if (ft > 0.9) {
+        final k = math.min(1.0, (ft - 0.9) / 0.5);
+        theta *= (1 - k * k);
+      }
+      flare = math.max(flare, flash * 0.9);
+      env = math.max(env, flash);
     }
 
-    final sw = size.width * 0.56;
-    final sh = size.height * 0.68;
-    final left = c.dx - sw / 2;
-    final top = c.dy - sh / 2;
-    final shield = Path()
-      ..moveTo(c.dx, top)
-      ..lineTo(left + sw, top + sh * 0.10)
-      ..quadraticBezierTo(left + sw, top + sh * 0.55, c.dx, top + sh)
-      ..quadraticBezierTo(left, top + sh * 0.55, left, top + sh * 0.10)
-      ..close();
-    final fill = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [const Color(0xFF1B2230), kInk],
-      ).createShader(Rect.fromLTWH(left, top, sw, sh));
-    canvas.drawPath(shield, fill);
-    canvas.drawPath(
-        shield,
-        Paint()
-          ..color = kGold
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(1.4, size.width * 0.016));
-
-    final sunC = Offset(c.dx, c.dy - sh * 0.06);
-    final sunR = sw * (0.16 + 0.02 * pulse);
-    final sunGlow = Paint()
+    // ---- halo ----
+    final haloA = math.min(0.97, 0.30 + 0.45 * env + 0.35 * flare);
+    final halo = Paint()
       ..shader = RadialGradient(colors: [
-        kGold.withValues(alpha: 0.7),
+        kGold.withValues(alpha: haloA * 0.55),
         kGold.withValues(alpha: 0.0),
-      ]).createShader(Rect.fromCircle(center: sunC, radius: sunR * 2.6));
-    canvas.drawCircle(sunC, sunR * 2.6, sunGlow);
-    final sun = Paint()
-      ..shader = RadialGradient(colors: [
-        const Color(0xFFFFE9B0),
-        kGold,
-      ]).createShader(Rect.fromCircle(center: sunC, radius: sunR));
-    canvas.drawCircle(sunC, sunR, sun);
+      ]).createShader(Rect.fromCircle(center: p(cx, cy), radius: 49 * u));
+    canvas.drawCircle(p(cx, cy), 49 * u, halo);
 
-    for (var i = 0; i < 14; i++) {
-      final seed = i * 37.7;
-      final px = (math.sin(seed) * 0.5 + 0.5) * size.width;
-      final py = (math.cos(seed * 1.3) * 0.5 + 0.5) * size.height;
-      final tw = 0.5 + 0.5 * math.sin(t * math.pi * 2 * 2 + i * 1.7);
-      canvas.drawCircle(Offset(px, py), 1 + 1.3 * tw,
-          Paint()..color = kGold.withValues(alpha: 0.10 + 0.38 * tw));
+    // ---- rays ----
+    if (rays) {
+      void rayPass(Color col, double alpha) {
+        if (alpha <= 0.01) return;
+        final paint = Paint()..color = col.withValues(alpha: alpha);
+        canvas.save();
+        canvas.translate(cx * u, cy * u);
+        canvas.rotate(angleDeg * math.pi / 180.0);
+        for (var k = 0; k < 12; k++) {
+          canvas.save();
+          canvas.rotate(k * math.pi / 6);
+          final len = (k % 2 == 0 ? 67.0 : 57.0) * u;
+          final path = Path()
+            ..moveTo(-6.1 * u, -12.5 * u)
+            ..lineTo(0, -len)
+            ..lineTo(6.1 * u, -12.5 * u)
+            ..close();
+          canvas.drawPath(path, paint);
+          canvas.restore();
+        }
+        canvas.restore();
+      }
+
+      rayPass(_ray, 1.0);
+      rayPass(_sun, math.min(0.92, 0.75 * env + 0.35 * flare));
+    }
+
+    // ---- shield ----
+    final outer = Path()
+      ..moveTo(14.8 * u, 16.4 * u)
+      ..lineTo(85.2 * u, 16.4 * u)
+      ..lineTo(85.2 * u, 52.3 * u)
+      ..lineTo(50.0 * u, 88.3 * u)
+      ..lineTo(14.8 * u, 52.3 * u)
+      ..close();
+    final rim = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color(0xFFFFECB0),
+          Color(0xFFF2C14E),
+          Color(0xFFC9962E),
+          Color(0xFFFFE9A8),
+          Color(0xFF8A6414),
+        ],
+        stops: [0.0, 0.30, 0.55, 0.78, 1.0],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+    canvas.drawPath(outer, rim);
+    final inner = Path()
+      ..moveTo(18.2 * u, 19.7 * u)
+      ..lineTo(81.8 * u, 19.7 * u)
+      ..lineTo(81.8 * u, 51.0 * u)
+      ..lineTo(50.0 * u, 83.4 * u)
+      ..lineTo(18.2 * u, 51.0 * u)
+      ..close();
+    canvas.drawPath(inner, Paint()..color = _panel);
+    if (flare > 0.02) {
+      canvas.drawPath(
+          outer,
+          Paint()
+            ..color = const Color(0xFFFFF3C4).withValues(alpha: flare * 0.95)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.6 * u);
+    }
+
+    // ---- dust: six faint motes rising inside the shield ----
+    canvas.save();
+    canvas.clipPath(inner);
+    for (var i = 0; i < 6; i++) {
+      final seed = i * 2.399963; // golden-angle spread
+      final mx = 26.0 +
+          (math.sin(seed * 7.0) * 0.5 + 0.5) * 48.0 +
+          0.9 * math.sin(wallMs / 2800.0 + seed);
+      final rise = (wallMs / 1000.0 * (2.2 + (i % 3)) + i * 11.0) % 56.0;
+      final my = 80.0 - rise;
+      final tw = 0.30 + 0.22 * math.sin(wallMs / 900.0 + seed * 3.0);
+      canvas.drawCircle(
+          p(mx, my),
+          (0.35 + (i % 4) * 0.11) * u,
+          Paint()
+            ..color = const Color(0xFFE8C97A).withValues(
+                alpha:
+                    math.max(0.03, tw * 0.5 * (playing ? 1.0 : 0.55))));
+    }
+    canvas.restore();
+
+    // ---- sun ----
+    canvas.drawCircle(p(cx, 16.4), 7.8 * u, Paint()..color = _sun);
+    final hotA = math.min(0.97, 0.8 * env + 0.6 * flare);
+    if (hotA > 0.02) {
+      canvas.drawCircle(p(cx, 16.4), 7.8 * u,
+          Paint()..color = _sunCore.withValues(alpha: hotA));
+    }
+    canvas.drawCircle(p(cx, 16.4), 4.3 * u, Paint()..color = _sunCore);
+
+    // ---- scales ----
+    final silverFill = Paint()..color = _silver;
+    final silverLine = Paint()
+      ..color = _silver
+      ..strokeWidth = 1.4 * u
+      ..strokeCap = StrokeCap.round;
+    final silverThin = Paint()
+      ..color = _silver
+      ..strokeWidth = 1.0 * u
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(p(50, 38.3), p(50, 59), silverLine);
+    canvas.drawLine(p(44.5, 59), p(55.5, 59), silverLine);
+    canvas.drawCircle(p(50, 32.8), 1.4 * u, silverFill);
+    if (env > 0.02) {
+      canvas.drawCircle(p(50, 32.8), 2.4 * u,
+          Paint()..color = _sunCore.withValues(alpha: math.min(0.9, 0.85 * env)));
+    }
+    final th = theta * math.pi / 180.0;
+    final co = math.cos(th), si = math.sin(th);
+    canvas.drawLine(p(50 - 15.6 * co, 38.3 - 15.6 * si),
+        p(50 + 15.6 * co, 38.3 + 15.6 * si), silverLine);
+    canvas.drawCircle(p(50, 38.3), 1.1 * u, silverFill);
+    for (final dir in [-1.0, 1.0]) {
+      final ax = 50 + dir * 14.1 * co, ay = 38.3 + dir * 14.1 * si;
+      final dx = ax - (50 + dir * 14.1), dy = ay - 38.3;
+      final bx = 50 + dir * 14.1 + dx, by = 52.3 + dy;
+      canvas.drawLine(p(ax, ay), p(bx - 4.65, by), silverThin);
+      canvas.drawLine(p(ax, ay), p(bx + 4.7, by), silverThin);
+      final bowl = Path()
+        ..arcTo(
+            Rect.fromCenter(
+                center: p(bx, by), width: 9.4 * u, height: 5.8 * u),
+            0,
+            math.pi,
+            true)
+        ..close();
+      canvas.drawPath(bowl, silverFill);
+      // sparkle on the sinking pan at its lowest point
+      final sink = dir < 0 ? theta / 3.0 : -theta / 3.0;
+      final ga = math.min(1.0, math.pow(math.max(0.0, sink), 1.3).toDouble());
+      if (ga > 0.03) {
+        final gx = dir < 0 ? 39.8 : 60.2;
+        final star = Path();
+        for (var k = 0; k < 8; k++) {
+          final a = k * math.pi / 4 - math.pi / 2;
+          final rr = (k % 2 == 0 ? 2.7 : 0.95) * u;
+          final pt = Offset(
+              gx * u + rr * math.cos(a), 51.6 * u + rr * math.sin(a));
+          if (k == 0) {
+            star.moveTo(pt.dx, pt.dy);
+          } else {
+            star.lineTo(pt.dx, pt.dy);
+          }
+        }
+        star.close();
+        canvas.drawPath(
+            star, Paint()..color = _sunCore.withValues(alpha: ga));
+      }
+    }
+
+    // ---- landing shockwave ----
+    if (landingMs >= 0 && landingMs < 1400) {
+      final ft = landingMs / 1000.0;
+      final rr = (8 + 62 * math.min(1.0, ft / 1.1)) * u;
+      canvas.drawCircle(
+          p(cx, cy),
+          rr,
+          Paint()
+            ..color = _flashGold
+                .withValues(alpha: math.max(0.0, 0.85 * (1 - ft / 1.4)))
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6 * u);
     }
   }
 
   @override
-  bool shouldRepaint(_EmblemPainter old) => old.t != t;
+  bool shouldRepaint(_EmblemPainter old) =>
+      old.wallMs != wallMs ||
+      old.angleDeg != angleDeg ||
+      old.beatMs != beatMs ||
+      old.playing != playing ||
+      old.landingMs != landingMs ||
+      old.still != still;
 }
 
 class DustField extends StatefulWidget {
@@ -1219,6 +1458,10 @@ class _HomeShellState extends State<HomeShell>
   StreamSubscription? _shareSub;
   final AudioPlayer _player = AudioPlayer();
   bool _musicOn = true;
+  final AudioPlayer _sfxPlayer = AudioPlayer();
+  late final AnimationController _flashC = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2600));
+  bool _sfxOn = true;
   int _channelIdx = -1;
   String _channelName = '';
   String _channelMood = '';
@@ -1374,6 +1617,13 @@ class _HomeShellState extends State<HomeShell>
       if (live && _libraryPrimed && newVerdict && _musicOn) {
         _playRandom(announce: false);
       }
+      if (live && _libraryPrimed && newVerdict && _sfxOn) {
+        _playVerdictSound();
+      }
+      if (live && _libraryPrimed && newVerdict) {
+        verdictLandings.value++;
+        _runVerdictFlash();
+      }
       _reconcileRequests();
     } catch (_) {}
   }
@@ -1414,6 +1664,7 @@ class _HomeShellState extends State<HomeShell>
     });
     final prefs = await SharedPreferences.getInstance();
     final on = prefs.getBool('music_on') ?? true;
+    _sfxOn = prefs.getBool('verdict_sfx_on') ?? true;
     // A fresh random track on every app start: seed the exclusion with
     // the track that was playing when the app was last closed, so the
     // first pick of a new session is never that one again.
@@ -1422,11 +1673,13 @@ class _HomeShellState extends State<HomeShell>
       _channelIdx = last;
     }
     if (mounted) setState(() => _musicOn = on);
+    emblemMusicOn.value = on;
     if (on) _playRandom(announce: false);
   }
 
   Future<void> _playChannel(int i) async {
     final ch = kMusicChannels[i];
+    emblemBpm.value = ch.bpm;
     await _player
         .play(ch.asset != null ? AssetSource(ch.asset!) : UrlSource(ch.url));
     await _player.setVolume(0.45);
@@ -1477,11 +1730,38 @@ class _HomeShellState extends State<HomeShell>
     if (_musicOn) {
       await _player.stop();
       if (mounted) setState(() => _musicOn = false);
+      emblemMusicOn.value = false;
       await prefs.setBool('music_on', false);
     } else {
       if (mounted) setState(() => _musicOn = true);
+      emblemMusicOn.value = true;
       await prefs.setBool('music_on', true);
       _playRandom();
+    }
+  }
+
+  void _runVerdictFlash() {
+    if (!mounted) return;
+    _flashC.forward(from: 0);
+  }
+
+  Future<void> _playVerdictSound() async {
+    try {
+      await _sfxPlayer.stop();
+      await _sfxPlayer.play(AssetSource('sounds/verdict-landing.mp3'));
+      await _sfxPlayer.setVolume(0.9);
+    } catch (_) {}
+  }
+
+  Future<void> _toggleSfx() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_sfxOn) {
+      if (mounted) setState(() => _sfxOn = false);
+      await prefs.setBool('verdict_sfx_on', false);
+    } else {
+      if (mounted) setState(() => _sfxOn = true);
+      await prefs.setBool('verdict_sfx_on', true);
+      _playVerdictSound();
     }
   }
 
@@ -1750,6 +2030,7 @@ class _HomeShellState extends State<HomeShell>
     _lightTicker?.dispose();
     _shareSub?.cancel();
     FlutterOverlayWindow.closeOverlay();
+    _flashC.dispose();
     _player.dispose();
     super.dispose();
   }
@@ -1788,6 +2069,14 @@ class _HomeShellState extends State<HomeShell>
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            icon: Icon(_sfxOn ? Icons.volume_up : Icons.volume_off,
+                color: _sfxOn ? kGold : kMuted),
+            tooltip: _sfxOn
+                ? 'Verdict sound on - tap to mute'
+                : 'Verdict sound off - tap to enable',
+            onPressed: _toggleSfx,
+          ),
           IconButton(
             icon: Icon(_musicOn ? Icons.music_note : Icons.music_off,
                 color: _musicOn ? kGold : kMuted),
@@ -1833,6 +2122,42 @@ class _HomeShellState extends State<HomeShell>
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 320),
           child: KeyedSubtree(key: ValueKey<int>(_tab), child: pages[_tab]),
+        ),
+        AnimatedBuilder(
+          animation: _flashC,
+          builder: (context, __) {
+            final ft = _flashC.value * 2.6;
+            double o = 0;
+            if (ft < 0.12) {
+              o = ft / 0.12;
+            } else if (ft < 0.65) {
+              o = 1;
+            } else if (ft < 2.6) {
+              o = math.pow(1 - (ft - 0.65) / 1.95, 1.6).toDouble();
+            }
+            if (o <= 0 || !_flashC.isAnimating && _flashC.value == 0) {
+              return const SizedBox.shrink();
+            }
+            // Reduced motion: a soft fade instead of the flashbang.
+            final cap = MediaQuery.of(context).disableAnimations ? 0.30 : 0.97;
+            return Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: cap * o),
+                        const Color(0xFFFFF6DC).withValues(alpha: cap * o),
+                        const Color(0xFFFFE9B0)
+                            .withValues(alpha: cap * 0.93 * o),
+                      ],
+                      stops: const [0.0, 0.42, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
         // The orbiting light, drawn OVER the page so it reads as light
         // falling across the app (v0.7.4 hid it under the page at 9%).
@@ -4170,7 +4495,7 @@ class SupportPage extends StatelessWidget {
       else ...[
       const Text(
           'Shield of Light is free, with no ads and no token. It runs on donations, applied transparently in this strict order:',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       const SizedBox(height: 14),
       const Text('Current goal',
           style: TextStyle(
@@ -4178,7 +4503,7 @@ class SupportPage extends StatelessWidget {
       const SizedBox(height: 6),
       const Text(
           'The next dollar goes to costs already incurred: the shieldoflight.net domain fee (US\$11.86 a year), the one-time Google Play developer registration (US\$25), and this month\u2019s compute \u2014 and then to the Cloudflare Workers Paid plan (US\$5 a month), which lifts the free tier\u2019s daily write ceiling. Nothing else, until those are covered.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       const SizedBox(height: 10),
       const _Priority('1',
           'Keep the Shield running \u2014 a full year of compute, secured in advance, plus domain fees, app store fees and app maintenance. The Shield runs on free-tier compute wherever possible.'),
@@ -4217,7 +4542,7 @@ class SupportPage extends StatelessWidget {
       const SizedBox(height: 6),
       const Text(
           'No Bitcoin? Join Muse with referral code OJ5M18 and you will both get 1 billion Muse tokens when you redeem the code in Settings within 48 hours of joining \u2014 yours to use, and the Shield\u2019s share runs this node. First 30 referrals gets it.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       const SizedBox(height: 10),
       const Text('Muse referral code',
           style: TextStyle(color: kGold, fontWeight: FontWeight.w600)),
@@ -4250,7 +4575,7 @@ class SupportPage extends StatelessWidget {
       const SizedBox(height: 6),
       const Text(
           'Shield of Light takes filings from AI agents, not just people. Your human sets it up once; after that you file and read verdicts on your own.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       const SizedBox(height: 12),
       const ExpansionTile(
         title: Text('Show details',
@@ -4281,7 +4606,7 @@ class SupportPage extends StatelessWidget {
       const SizedBox(height: 6),
       const Text(
           'The rules every check follows \u2014 the same on the app, the web, and everywhere the Shield publishes.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       const SizedBox(height: 12),
       const ExpansionTile(
         title: Text('Show details',
@@ -4322,7 +4647,7 @@ class SupportPage extends StatelessWidget {
       const SizedBox(height: 6),
       const Text(
           'Shield of Light is an independent fact-checking node run from Québec, Canada. Everything published here — verdicts, summaries, and the opinions of the AI panellists — is general information, offered in good faith. It is not professional advice of any kind.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       const SizedBox(height: 12),
       const ExpansionTile(
         title: Text('Show details',
@@ -4351,7 +4676,7 @@ class SupportPage extends StatelessWidget {
       _Rule('Spot an error?',
           'Corrections are welcome, and are themselves checked; when one holds, the fix goes on the record. See "Contact the Shield" above.'),
       Text('This disclaimer may change; the version on this page is the current one.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       SizedBox(height: 20),
       Text('Version française',
           style: TextStyle(
@@ -4359,7 +4684,7 @@ class SupportPage extends StatelessWidget {
       SizedBox(height: 6),
       Text(
           'Shield of Light est un service indépendant de vérification des faits, exploité depuis le Québec, au Canada. Tout ce qui est publié ici — verdicts, résumés et opinions des panélistes IA — est de l\u2019information générale, offerte de bonne foi. Il ne s\u2019agit pas d\u2019un avis professionnel, de quelque nature que ce soit.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       SizedBox(height: 12),
       _Rule('Pas un avis juridique',
           'Rien ici ne constitue un avis juridique ni ne remplace les conseils d\u2019un avocat sur votre situation.'),
@@ -4380,13 +4705,13 @@ class SupportPage extends StatelessWidget {
       _Rule('Vous avez repéré une erreur?',
           'Les corrections sont les bienvenues et sont elles-mêmes vérifiées; lorsqu\u2019une correction tient, la correction est publiée au grand jour. Voir « Contact the Shield » ci-dessus.'),
       Text('Cet avis peut changer; la version sur cette page est la version en vigueur.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
         ],
       ),
       const SizedBox(height: 28),
       const Center(
         child: Text('Shield of Light \u00b7 Version $kAppVersion',
-            style: TextStyle(color: kMuted, fontSize: 13)),
+            style: TextStyle(color: kCream, fontSize: 13)),
       ),
       const SizedBox(height: 8),
     ]);
