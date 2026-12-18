@@ -29,7 +29,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.19';
+const kAppVersion = '0.9.20';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -3190,7 +3190,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(baitEmail.isNotEmpty
                 ? 'The Shield has it — the summary will be emailed to you when it is ready.'
-                : 'The Shield has it — the summary will appear in The spoils, in the Library, when it is ready.')));
+                : 'The Shield has it — the summary will appear in The Spoils, in the Library, when it is ready.')));
       }
     } else if (status == 0) {
       await queueOutbox('clickbait', link, baitEmail,
@@ -3278,7 +3278,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
         ),
       const SizedBox(height: 12),
       const Text(
-          'With Notify on, the summary is emailed back to you when it is ready. Either way it joins The spoils in the Library.',
+          'With Notify on, the summary is emailed back to you when it is ready. Either way it joins The Spoils in the Library.',
           style: TextStyle(color: kMuted, fontSize: 12)),
       const SizedBox(height: 28),
       const Text('Your catches',
@@ -3287,7 +3287,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
       const SizedBox(height: 6),
       if (widget.requests.isEmpty)
         const Text(
-            'Nothing here yet. Links you send for summary are kept on this device; once summarised, the answer joins The spoils in the Library.',
+            'Nothing here yet. Links you send for summary are kept on this device; once summarised, the answer joins The Spoils in the Library.',
             style: TextStyle(color: kMuted))
       else ...[
         const Text('Links you have sent for summary, kept on this device.',
@@ -4166,7 +4166,7 @@ class SupportPage extends StatelessWidget {
               color: kCream, fontSize: 16, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text(
-          'The next dollar goes to costs already incurred: the shieldoflight.net domain fee (US\$11.86 a year) and this month\u2019s compute. Nothing else, until those are covered.',
+          'The next dollar goes to costs already incurred: the shieldoflight.net domain fee (US\$11.86 a year) and this month\u2019s compute \u2014 and then to the Cloudflare Workers Paid plan (US\$5 a month), which lifts the free tier\u2019s daily write ceiling. Nothing else, until those are covered.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 10),
       const _Priority('1',
