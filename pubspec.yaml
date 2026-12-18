@@ -1,7 +1,7 @@
 name: shield_of_light
 description: "Shield of Light - a clean fact-check node. File a claim however it arrives; get a researched verdict with evidence shown."
 publish_to: 'none'
-version: 0.9.23+42
+version: 0.9.24+43
 
 environment:
   sdk: ^3.5.0
@@ -34,6 +34,7 @@ flutter:
     - assets/checks.json
     - assets/music/night-cave.mp3
     - assets/music/floating-cities.mp3
+    - assets/sounds/verdict-landing.mp3
     - assets/summaries.json
     - assets/corrections.json
     - assets/icons/nav_book.png
