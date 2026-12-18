@@ -1,7 +1,7 @@
 name: shield_of_light
 description: "Shield of Light - a clean fact-check node. File a claim however it arrives; get a researched verdict with evidence shown."
 publish_to: 'none'
-version: 0.9.17+36
+version: 0.9.18+37
 
 environment:
   sdk: ^3.5.0
@@ -17,6 +17,7 @@ dependencies:
   image_picker: ^1.1.2
   google_mlkit_text_recognition: ^0.14.0
   receive_sharing_intent: ^1.8.0
+  share_plus: ^10.1.2
   http: ^1.2.2
   crypto: ^3.0.3
   audioplayers: ^6.4.0
