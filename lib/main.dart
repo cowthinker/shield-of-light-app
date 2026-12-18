@@ -28,7 +28,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.15';
+const kAppVersion = '0.9.16';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -581,12 +581,17 @@ class _PanelCardState extends State<PanelCard> {
 
 class MusicChannel {
   final String name, mood, url;
-  const MusicChannel(this.name, this.mood, this.url);
+  // Two channels also ship inside the app (Tam, 2026-12-17), so the
+  // music plays with no network at all; [asset] is the audioplayers
+  // AssetSource path for those, null for the streamed rest.
+  final String? asset;
+  const MusicChannel(this.name, this.mood, this.url, {this.asset});
 }
 
 const kMusicChannels = [
   MusicChannel('Night Cave', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20Cave.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20Cave.mp3',
+      asset: 'music/night-cave.mp3'),
   MusicChannel('Crypto', 'mystery - Kevin MacLeod',
       'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crypto.mp3'),
   MusicChannel('Ice Demon', 'mystery - Kevin MacLeod',
@@ -604,7 +609,8 @@ const kMusicChannels = [
   MusicChannel('Lightless Dawn', 'mystery - Kevin MacLeod',
       'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3'),
   MusicChannel('Floating Cities', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Floating%20Cities.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Floating%20Cities.mp3',
+      asset: 'music/floating-cities.mp3'),
   MusicChannel('Expeditionary', 'discovery - Kevin MacLeod',
       'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Expeditionary.mp3'),
   MusicChannel('Enchanted Journey', 'discovery - Kevin MacLeod',
@@ -1340,6 +1346,13 @@ class _HomeShellState extends State<HomeShell>
     if (on) _playRandom(announce: false);
   }
 
+  Future<void> _playChannel(int i) async {
+    final ch = kMusicChannels[i];
+    await _player
+        .play(ch.asset != null ? AssetSource(ch.asset!) : UrlSource(ch.url));
+    await _player.setVolume(0.45);
+  }
+
   Future<void> _playRandom({bool announce = true}) async {
     var i = math.Random().nextInt(kMusicChannels.length);
     if (kMusicChannels.length > 1) {
@@ -1350,14 +1363,21 @@ class _HomeShellState extends State<HomeShell>
     _channelIdx = i;
     try {
       await _player.stop();
-      await _player.play(UrlSource(kMusicChannels[i].url));
-      await _player.setVolume(0.45);
+      await _playChannel(i);
     } catch (_) {
-      _channelIdx = (i + 1) % kMusicChannels.length;
-      try {
-        await _player.play(UrlSource(kMusicChannels[_channelIdx].url));
-        await _player.setVolume(0.45);
-      } catch (_) {}
+      // The stream failed - offline, most likely. Fall back to one of
+      // the bundled channels: they live inside the app, so the music
+      // never depends on the network (Tam, 2026-12-17).
+      final bundled = <int>[
+        for (var j = 0; j < kMusicChannels.length; j++)
+          if (kMusicChannels[j].asset != null && j != i) j
+      ];
+      if (bundled.isNotEmpty) {
+        _channelIdx = bundled[math.Random().nextInt(bundled.length)];
+        try {
+          await _playChannel(_channelIdx);
+        } catch (_) {}
+      }
     }
     if (mounted) {
       setState(() {
@@ -2013,16 +2033,24 @@ class _LibraryPageState extends State<LibraryPage> {
                 .toLowerCase()
                 .contains(_q.toLowerCase()))
         .toList();
-    return Column(children: [
-      const SizedBox(height: 10),
-      const ShieldEmblem(size: 118),
+    // Landscape / short-viewport safety: the fixed header (emblem,
+    // tagline, title, search) stands ~276dp tall; in landscape the tab
+    // body can be shorter than that, which left the list zero height -
+    // the header filled the screen and nothing could scroll (device
+    // finding NT-D2, 2026-12-17). Under 460dp of body height the
+    // header compacts, so the list always keeps real, scrollable room.
+    return LayoutBuilder(builder: (context, constraints) {
+      final compact = constraints.maxHeight < 460;
+      return Column(children: [
+      SizedBox(height: compact ? 4 : 10),
+      ShieldEmblem(size: compact ? 54 : 118),
       const SizedBox(height: 2),
       Text(
           _spoils
               ? 'Clickbait, spoiled \u2014 so you don\u2019t have to click.'
               : 'Every claim, held to the light.',
           style: const TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
-      const SizedBox(height: 12),
+      SizedBox(height: compact ? 6 : 12),
       InkWell(
         onTap: () => setState(() {
           _spoils = !_spoils;
@@ -2040,7 +2068,7 @@ class _LibraryPageState extends State<LibraryPage> {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(compact ? 8 : 12),
         child: TextField(
           onChanged: (v) => setState(() {
             _q = v;
@@ -2097,6 +2125,7 @@ class _LibraryPageState extends State<LibraryPage> {
                   ),
       ),
     ]);
+    });
   }
 }
 
@@ -2993,7 +3022,14 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    // The submit button is pinned below the scroll area — the same
+    // treatment the claim form got (D4-04), at Tam's direction: at
+    // maximum font size the enlarged form pushes it below the fold if
+    // it rides in the scroll; pinned under a SafeArea it stays
+    // reachable at any text scale and clear of the nav bar.
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.all(16), children: [
       const Text('Clickbait Summary 🔍',
           style: TextStyle(
               color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
@@ -3051,16 +3087,6 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
           ),
         ),
       const SizedBox(height: 12),
-      GlowButton(
-        child: FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: kGold),
-          onPressed: _sending ? null : _submit,
-          icon: const Icon(Icons.search, color: Colors.black),
-          label: const Text('Spoil the bait',
-              style: TextStyle(color: Colors.black)),
-        ),
-      ),
-      const SizedBox(height: 6),
       const Text(
           'With Notify on, the summary is emailed back to you when it is ready. Either way it joins The spoils in the Library.',
           style: TextStyle(color: kMuted, fontSize: 12)),
@@ -3152,6 +3178,23 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
               ),
             )),
       ],
+        ]),
+      ),
+      SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: GlowButton(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: kGold),
+              onPressed: _sending ? null : _submit,
+              icon: const Icon(Icons.search, color: Colors.black),
+              label: const Text('Spoil the bait',
+                  style: TextStyle(color: Colors.black)),
+            ),
+          ),
+        ),
+      ),
     ]);
   }
 }
@@ -3163,7 +3206,7 @@ Future<void> showShieldOverlay(BuildContext context) async {
   await FlutterOverlayWindow.showOverlay(
     width: (64 * dpr).round(),
     height: (196 * dpr).round(),
-    alignment: OverlayAlignment.bottomRight,
+    alignment: OverlayAlignment.topRight,
     flag: OverlayFlag.defaultFlag,
     overlayTitle: 'Shield of Light',
     overlayContent: 'Hovering icons are on',
@@ -3175,6 +3218,16 @@ Future<void> showShieldOverlay(BuildContext context) async {
   // resizeOverlay takes dp, so this pins the logical size either way.
   try {
     await FlutterOverlayWindow.resizeOverlay(64, 196, true);
+  } catch (_) {}
+  // Default spot (Tam, 2026-12-17): just below the Settings hovering-
+  // icons toggle, not the bottom corner. The toggle sits at the top of
+  // the Settings page (app bar + title + the switch row's top), so its
+  // underside is ~166dp down; 176dp parks the bubbles right under it,
+  // clear of the switch itself. moveOverlay takes dp (the plugin's
+  // Android side converts), and with top-right gravity x is the inset
+  // from the right edge. Still fully draggable from there.
+  try {
+    await FlutterOverlayWindow.moveOverlay(const OverlayPosition(8, 176));
   } catch (_) {}
 }
 
