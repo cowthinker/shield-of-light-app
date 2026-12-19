@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.28';
+const kAppVersion = '0.9.29';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -70,6 +70,39 @@ Future<(int, String?)> postIntakeStatus(
 
 Future<bool> postToIntake(String kind, String text, String email) async =>
     (await postIntakeStatus(kind, text, email)).$1 == 200;
+
+// Screenshot filing (v0.9.29): the image itself goes to the node,
+// which reads the claim out of it \u2014 the server-side sibling of the
+// on-device OCR button on the filing page. Returns (status,
+// serverError) like postIntakeStatus. The payload is base64 kept
+// under ~1.5 MB by the picker's downscale options at the call site.
+Future<(int, String?)> postScreenshotStatus(
+    String imageB64, String email) async {
+  try {
+    final resp = await http
+        .post(
+          Uri.parse(kIntakeUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': kAppKey,
+            'X-App-Version': kAppVersion,
+          },
+          body: jsonEncode(
+              {'kind': 'screenshot', 'image': imageB64, 'email': email}),
+        )
+        .timeout(const Duration(seconds: 30));
+    if (resp.statusCode == 200) return (200, null);
+    try {
+      final j = jsonDecode(resp.body) as Map<String, dynamic>;
+      final err = (j['error'] ?? '').toString();
+      return (resp.statusCode, err.isEmpty ? null : err);
+    } catch (_) {
+      return (resp.statusCode, null);
+    }
+  } catch (_) {
+    return (0, null);
+  }
+}
 
 // "Watch this" (Tam, 2026-12-17): follow one check for refresh/correction
 // updates — the notify registry, joined from the library rather than by
@@ -184,7 +217,7 @@ String? filingProblem(String text, String kind) {
 
 // Ask the Shield to re-check a claim (at most once per check per 24h,
 // enforced by the endpoint). Returns (ok, message to show the user).
-Future<(bool, String)> postRefresh(int checkNumber, String claim) async {
+Future<(int, String)> postRefresh(int checkNumber, String claim) async {
   try {
     final resp = await http
         .post(
@@ -203,18 +236,56 @@ Future<(bool, String)> postRefresh(int checkNumber, String claim) async {
         )
         .timeout(const Duration(seconds: 15));
     if (resp.statusCode == 200) {
-      return (true, 'Refresh requested \u2014 the refreshed verdict will be added as a new record; the original stays.');
+      return (200, 'Refresh requested \u2014 the refreshed verdict will be added as a new record; the original stays.');
     }
     try {
       final j = jsonDecode(resp.body) as Map<String, dynamic>;
       final err = (j['error'] ?? 'The Shield could not take that request.').toString();
-      return (false, err);
+      return (resp.statusCode, err);
     } catch (_) {
-      return (false, 'The Shield could not take that request.');
+      return (resp.statusCode, 'The Shield could not take that request.');
     }
   } catch (_) {
-    return (false, 'Could not reach the Shield.');
+    return (0, 'Could not reach the Shield.');
   }
+}
+
+// Version gate (v0.9.29): when the intake answers 426, this app
+// version has been retired by the node. Filings get a friendly
+// explanation and a path to the update instead of the generic
+// failure message. The dialog serves the main app; the overlay
+// panels, whose only message surface is their note line, show the
+// short note instead.
+const kVersionRetiredNote =
+    'This version of the Shield has been retired \u2014 please update to the latest version from shieldoflight.net to keep filing.';
+
+Future<void> showVersionRetiredDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: kPanel,
+      title: const Text('This version has been retired',
+          style: TextStyle(color: kCream, fontSize: 17)),
+      content: const Text(
+          'This version of the Shield of Light has been retired, so it can no longer file. Please update to the latest version to keep filing \u2014 it is available from shieldoflight.net.',
+          style: TextStyle(color: kCream)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const Text('Not now', style: TextStyle(color: kMuted)),
+        ),
+        TextButton(
+          onPressed: () {
+            Navigator.of(dialogContext).pop();
+            launchUrl(Uri.parse('https://shieldoflight.net'),
+                mode: LaunchMode.externalApplication);
+          },
+          child:
+              const Text('Get the update', style: TextStyle(color: kGold)),
+        ),
+      ],
+    ),
+  );
 }
 
 const _months = [
@@ -416,6 +487,11 @@ class _PanelCardState extends State<PanelCard> {
       });
       await Future.delayed(const Duration(milliseconds: 900));
       if (mounted) _close();
+    } else if (status == 426) {
+      setState(() {
+        _sending = false;
+        _note = kVersionRetiredNote;
+      });
     } else {
       setState(() {
         _sending = false;
@@ -603,64 +679,64 @@ class MusicChannel {
 const kMusicChannels = [
   MusicChannel('Night Cave', 'mystery - Kevin MacLeod',
       'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20Cave.mp3',
-      asset: 'music/night-cave.mp3'),
+      asset: 'music/night-cave.mp3', bpm: 102),
   MusicChannel('Crypto', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crypto.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crypto.mp3', bpm: 80),
   MusicChannel('Ice Demon', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ice%20Demon.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ice%20Demon.mp3', bpm: 128),
   MusicChannel('Mystery Bazaar', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mystery%20Bazaar.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mystery%20Bazaar.mp3', bpm: 75),
   MusicChannel('Covert Affair', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Covert%20Affair.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Covert%20Affair.mp3', bpm: 68),
   MusicChannel('Mesmerize', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mesmerize.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mesmerize.mp3', bpm: 137),
   MusicChannel('Darkest Child', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Darkest%20Child.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Darkest%20Child.mp3', bpm: 134),
   MusicChannel('The Descent', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Descent.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Descent.mp3', bpm: 103),
   MusicChannel('Lightless Dawn', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3', bpm: 106),
   MusicChannel('Floating Cities', 'discovery - Kevin MacLeod',
       'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Floating%20Cities.mp3',
-      asset: 'music/floating-cities.mp3'),
+      asset: 'music/floating-cities.mp3', bpm: 120),
   MusicChannel('Expeditionary', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Expeditionary.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Expeditionary.mp3', bpm: 114),
   MusicChannel('Enchanted Journey', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Enchanted%20Journey.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Enchanted%20Journey.mp3', bpm: 96),
   MusicChannel('Perspectives', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Perspectives.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Perspectives.mp3', bpm: 59),
   MusicChannel('Wisps of Whorls', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wisps%20of%20Whorls.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wisps%20of%20Whorls.mp3', bpm: 134),
   MusicChannel('Water Prelude', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Water%20Prelude.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Water%20Prelude.mp3', bpm: 134),
   MusicChannel('Ambiment', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ambiment.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ambiment.mp3', bpm: 125),
   MusicChannel('Long Note One', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20One.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20One.mp3', bpm: 126),
   MusicChannel('Long Note Two', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Two.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Two.mp3', bpm: 122),
   MusicChannel('Long Note Three', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Three.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Three.mp3', bpm: 121),
   MusicChannel('Long Note Four', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Four.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Four.mp3', bpm: 126),
   MusicChannel('Healing', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Healing.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Healing.mp3', bpm: 124),
   MusicChannel('Music for Manatees', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Music%20for%20Manatees.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Music%20for%20Manatees.mp3', bpm: 128),
   MusicChannel('Peace of Mind', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Peace%20of%20Mind.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Peace%20of%20Mind.mp3', bpm: 117),
   MusicChannel('Meditation Impromptu 01', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3', bpm: 67),
   MusicChannel('Satiate', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Satiate.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Satiate.mp3', bpm: 90),
   MusicChannel('Deep Haze', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deep%20Haze.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deep%20Haze.mp3', bpm: 124),
   MusicChannel('Blue Feather', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Blue%20Feather.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Blue%20Feather.mp3', bpm: 120),
   MusicChannel('Immersed', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Immersed.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Immersed.mp3', bpm: 64),
   MusicChannel('Quasi Motion', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Quasi%20Motion.mp3'),
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Quasi%20Motion.mp3', bpm: 100),
 ];
 
 /// A slow light source that wanders the whole app on a pseudo-random
@@ -1550,6 +1626,7 @@ class _HomeShellState extends State<HomeShell>
     WidgetsBinding.instance.addObserver(this);
     _cacheClipboard();
     _initSharing();
+    _initDeepLinks();
     _initMusic();
     _restoreOverlay();
     FlutterOverlayWindow.overlayListener.listen((event) async {
@@ -1560,6 +1637,86 @@ class _HomeShellState extends State<HomeShell>
         _loadRequests();
       }
     });
+  }
+
+  // App Links (v0.9.29): a shieldoflight.net/check/<n> or /bait/<n>
+  // link that opens the app should land on the record it names, not
+  // on the front door. MainActivity hands over the launching link and
+  // forwards later ones (the activity is singleTop); the manifest
+  // carries the autoVerify intent-filter. Two honest caveats: this is
+  // staged and device-unverified, and until the site publishes
+  // /.well-known/assetlinks.json with the release certificate's
+  // fingerprint, Android shows an app chooser for these links instead
+  // of opening the Shield directly.
+  static const _deepLinkChannel = MethodChannel('shield/deeplinks');
+
+  Future<void> _initDeepLinks() async {
+    _deepLinkChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onLink') {
+        final link = call.arguments as String?;
+        if (link != null && link.isNotEmpty) _openDeepLink(link);
+      }
+    });
+    try {
+      final initial =
+          await _deepLinkChannel.invokeMethod<String>('getInitialLink');
+      if (initial != null && initial.isNotEmpty) _openDeepLink(initial);
+    } catch (_) {
+      // No native side answering (an older build): links just open
+      // the app, as they always have.
+    }
+  }
+
+  Future<void> _openDeepLink(String link) async {
+    final uri = Uri.tryParse(link);
+    if (uri == null || uri.host != 'shieldoflight.net') return;
+    final seg = uri.pathSegments;
+    if (seg.length != 2) return;
+    final n = int.tryParse(seg[1]);
+    if (n == null) return;
+    // Give the library a brief chance to arrive (bundled snapshot
+    // first, then the index). If it never does, the app opens
+    // normally and the link is simply dropped.
+    for (var i = 0; i < 16 && mounted; i++) {
+      if (_libraryPrimed && (_checks.isNotEmpty || _summaries.isNotEmpty)) {
+        break;
+      }
+      await Future.delayed(const Duration(milliseconds: 250));
+    }
+    if (!mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    if (seg[0] == 'check') {
+      Check? target;
+      for (final c in _checks) {
+        if (c.number == n) {
+          target = c;
+          break;
+        }
+      }
+      if (target == null) {
+        final r = checkResolver;
+        if (r != null) target = await r(n);
+      }
+      final t = target;
+      if (t == null || !mounted) return;
+      if (_tab != 0) setState(() => _tab = 0);
+      await Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => CheckDetailPage(check: t)));
+    } else if (seg[0] == 'bait') {
+      BaitSummary? target;
+      for (final sm in _summaries) {
+        if (sm.id == n) {
+          target = sm;
+          break;
+        }
+      }
+      final t = target;
+      if (t == null || !mounted) return;
+      if (_tab != 0) setState(() => _tab = 0);
+      await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => _SpoilLinkPage(summary: t)));
+    }
   }
 
   Ticker? _lightTicker;
@@ -2743,6 +2900,12 @@ class _LibraryPageState extends State<LibraryPage> {
                 ? 'Clickbait, spoiled \u2014 so you don\u2019t have to click.'
                 : 'Every claim, held to the light.',
             style: const TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
+        const SizedBox(height: 4),
+        Text(
+            '${widget.checks.length} claims checked \u00b7 ${widget.summaries.length} spoils \u00b7 ${widget.corrections.length} correction${widget.corrections.length == 1 ? '' : 's'} on the record',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                color: kGold, fontSize: 13, fontWeight: FontWeight.w600)),
         SizedBox(height: compact ? 6 : 12),
         Semantics(
           button: true,
@@ -2941,6 +3104,22 @@ class _SpoilCard extends StatelessWidget {
           ]),
         ]),
       ),
+    );
+  }
+}
+
+// Where a /bait/<n> App Link lands: the summary presented exactly
+// as it appears in The Spoils (see the note in _openDeepLink).
+class _SpoilLinkPage extends StatelessWidget {
+  final BaitSummary summary;
+  const _SpoilLinkPage({required this.summary});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('The Spoils')),
+      body: ListView(
+          padding: const EdgeInsets.only(top: 8),
+          children: [_SpoilCard(summary: summary)]),
     );
   }
 }
@@ -3368,6 +3547,25 @@ class _CheckDetailView extends StatelessWidget {
           label:
               const Text('Copy verdict link', style: TextStyle(color: kCream)),
         ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            final n = check.number.toString().padLeft(3, '0');
+            final hashPart = check.hash.isEmpty
+                ? ''
+                : ' \u00b7 record hash ${check.hash.length > 12 ? check.hash.substring(0, 12) : check.hash}';
+            await Clipboard.setData(ClipboardData(
+                text: 'Shield of Light \u2014 Claim #$n: "${check.claim}" \u2014 '
+                    '${displayVerdict(check.verdict, check.form)} (${check.confidencePct}%) \u00b7 '
+                    'https://shieldoflight.net/check/${check.number}$hashPart'));
+            messenger.showSnackBar(
+                const SnackBar(content: Text('Citation copied')));
+          },
+          icon: const Icon(Icons.format_quote, color: kGold),
+          label: const Text('Cite this verdict',
+              style: TextStyle(color: kCream)),
+        ),
         const SizedBox(height: 24),
       ]),
     );
@@ -3385,14 +3583,19 @@ class _RefreshButtonState extends State<_RefreshButton> {
   bool _sending = false;
   Future<void> _tap() async {
     setState(() => _sending = true);
-    final (ok, msg) = await postRefresh(widget.check.number, widget.check.claim);
-    if (ok) {
+    final (status, msg) =
+        await postRefresh(widget.check.number, widget.check.claim);
+    if (status == 200) {
       await recordRefreshRequest(widget.check.claim, widget.check.number);
     }
     if (!mounted) return;
     setState(() => _sending = false);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(msg)));
+    if (status == 426) {
+      await showVersionRetiredDialog(context);
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   @override
@@ -3456,6 +3659,8 @@ class _ClaimPageState extends State<ClaimPage> {
   }
   bool _notify = false;
   bool _ocrBusy = false;
+  bool _shotBusy = false;
+  bool _voiceBusy = false;
   bool _sending = false;
 
   @override
@@ -3486,6 +3691,92 @@ class _ClaimPageState extends State<ClaimPage> {
     } finally {
       recognizer.close();
       if (mounted) setState(() => _ocrBusy = false);
+    }
+  }
+
+  // File a screenshot instead (v0.9.29): the image goes to the node,
+  // which reads the claim out of it. The on-device OCR button above
+  // keeps text on the phone; this one hands the reading to the
+  // Shield, so awkward crops and screenshots-of-screenshots still
+  // file. The request is recorded under a picture label while the
+  // node reads it \u2014 the claim text is not known on-device, so the
+  // entry waits in Your requests like any other pending filing.
+  Future<void> _fileScreenshot() async {
+    final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 85);
+    if (picked == null) return;
+    final email = _notify ? _emailController.text.trim() : '';
+    if (_notify && !looksLikeEmail(email)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'An email is needed to notify you \u2014 add a valid one above, or turn Notify off to file without an email.')));
+      }
+      return;
+    }
+    setState(() => _shotBusy = true);
+    try {
+      final b64 = base64Encode(await picked.readAsBytes());
+      if (b64.length > 1500000) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text(
+                  'That image is too large to send \u2014 try a tighter screenshot.')));
+        }
+        return;
+      }
+      if (email.isNotEmpty) await rememberNotifyEmail(email);
+      final (status, serverError) = await postScreenshotStatus(b64, email);
+      if (status == 200) {
+        await widget.onFiled(
+            '\u{1F5BC} Screenshot \u2014 the claim is being read from your image');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(email.isNotEmpty
+                  ? 'Held to the light \u2014 the verdict will be emailed to you when it is ready.'
+                  : 'Held to the light \u2014 the Shield is reading your screenshot. The verdict will appear in the library.')));
+        }
+      } else if (status == 426) {
+        if (mounted) await showVersionRetiredDialog(context);
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(serverError ??
+                (status == 0
+                    ? 'Could not reach the Shield \u2014 check your connection and try again.'
+                    : 'The Shield could not take that screenshot just now. Please try again.'))));
+      }
+    } finally {
+      if (mounted) setState(() => _shotBusy = false);
+    }
+  }
+
+  // Voice filing (v0.9.29): the mic beside the claim field asks
+  // Android's speech recognizer (the shield/voice channel in
+  // MainActivity) and drops the transcript into the field, where it
+  // can be edited before filing like anything typed.
+  static const _voiceChannel = MethodChannel('shield/voice');
+
+  Future<void> _startVoice() async {
+    setState(() => _voiceBusy = true);
+    try {
+      final text = await _voiceChannel.invokeMethod<String>('startVoice');
+      if (text != null && text.trim().isNotEmpty && mounted) {
+        setState(() => _controller.text = text.trim());
+      }
+    } on PlatformException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(e.code == 'unavailable'
+                ? 'Voice filing is not available on this device.'
+                : 'Voice filing did not work just now \u2014 typing still works.')));
+      }
+    } catch (_) {
+      // A missing channel (an older native side) must never break filing.
+    } finally {
+      if (mounted) setState(() => _voiceBusy = false);
     }
   }
 
@@ -3531,6 +3822,8 @@ class _ClaimPageState extends State<ClaimPage> {
             content: Text(
                 'No connection — your claim is queued on this device and will be held to the light as soon as you are back online.')));
       }
+    } else if (status == 426) {
+      if (mounted) await showVersionRetiredDialog(context);
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(serverError ??
@@ -3556,18 +3849,27 @@ class _ClaimPageState extends State<ClaimPage> {
           'However it arrives — typed, pasted, shared from another app, or read from a screenshot. No account. The full five-angle check takes minutes to hours; early signals are not a verdict.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 12),
-      TextField(
-        controller: _controller,
-        maxLines: 4,
-        decoration: InputDecoration(
-          hintText: 'Paste the claim, the post, or the link…',
-          filled: true,
-          fillColor: kPanel,
-          border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: TextField(
+            controller: _controller,
+            maxLines: 4,
+            decoration: InputDecoration(
+              hintText: 'Paste the claim, the post, or the link…',
+              filled: true,
+              fillColor: kPanel,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none),
+            ),
+          ),
         ),
-      ),
+        IconButton(
+          onPressed: _voiceBusy ? null : _startVoice,
+          icon: const Icon(Icons.mic, color: kGold),
+          tooltip: 'Say the claim instead',
+        ),
+      ]),
       const SizedBox(height: 8),
       OutlinedButton.icon(
         onPressed: _ocrBusy ? null : _pickScreenshot,
@@ -3577,7 +3879,19 @@ class _ClaimPageState extends State<ClaimPage> {
                 height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.image_search, color: kGold),
-        label: const Text('Read a screenshot (text stays on your phone)',
+        label: const Text('Read a screenshot (text and image stay on your phone)',
+            style: TextStyle(color: kCream)),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: _shotBusy ? null : _fileScreenshot,
+        icon: _shotBusy
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.add_photo_alternate, color: kGold),
+        label: const Text('File a screenshot instead',
             style: TextStyle(color: kCream)),
       ),
       SwitchListTile(
@@ -3830,6 +4144,8 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
             content: Text(
                 'No connection — your link is queued on this device and will be summarised as soon as you are back online.')));
       }
+    } else if (status == 426) {
+      if (mounted) await showVersionRetiredDialog(context);
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(serverError ??
@@ -4296,6 +4612,11 @@ class _OverlayWidgetState extends State<OverlayWidget>
       });
       await Future.delayed(const Duration(seconds: 2));
       if (mounted) _collapse();
+    } else if (status == 426) {
+      setState(() {
+        _sending = false;
+        _note = kVersionRetiredNote;
+      });
     } else {
       setState(() {
         _sending = false;
@@ -4951,7 +5272,7 @@ class SupportPage extends StatelessWidget {
       _Rule('Tests and garbage are not filed',
           'Filings that are just tests or random text are turned away with an explanation, so the library holds only real claims.'),
       _Rule('Clickbait is summarised, not amplified',
-          'The answer the headline hid comes first, then the catch, then a bait verdict \u2014 so you do not have to click.'),
+          'Paste a link whose headline is teasing you \u2014 on the Summarize tab \u2014 and the Shield reads the piece itself. You get the answer the headline hid, first; then the honest catch, what the headline inflated or left out; then a bait verdict: DELIVERS when the piece pays its headline off, REAL, BUT INFLATED when something real is oversold, EMPTY when there is nothing under the headline at all, and COULDN\u2019T READ IT when the page won\u2019t open \u2014 said plainly rather than guessed at. Every summary is published in The Spoils, signed \u2014 Summarised by Shield of Light, so you don\u2019t have to click. The summary is meant to replace the click, not feed it.'),
       _Rule('No accounts, no tracking, no rewards',
           'Filing needs no account. An email is used only to send your verdict, and only if you ask. There is no token and no payment for verdicts \u2014 the only incentive is getting it right.'),
       _Rule('Timestamps on everything',
