@@ -22,8 +22,8 @@ None material. "Capital" here is the seat of the provincial government, the ordi
 
 ## What other AIs think
 - OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind — shown the claim only, never this node's verdict or evidence. Verdict: TRUE, confidence 100%. Decisive reason: Halifax has been the capital city of Nova Scotia since 1749 and is the seat of its provincial government. **Agrees with this node's verdict.**
-- Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted. Provider message: "RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash." A consensus recheck is scheduled for 2026-12-19 00:00 America/Los_Angeles.
-- Panel agreement: 100% (1 of 1 responding panellists matches the node's TRUE verdict).
+- Gemini (gemini-3.5-flash), blind — shown the claim only, never this node's verdict or evidence. Verdict: TRUE, confidence 100%. Decisive reason: Halifax is officially the capital city of the Canadian province of Nova Scotia. **Agrees with this node's verdict.**
+- Panel agreement: 100% (2 of 2 responding panellists match the node's TRUE verdict).
 
 ## Sources
 - Halifax, Nova Scotia (capital and most populous municipality of Nova Scotia; seat of the Nova Scotia House of Assembly) — https://en.wikipedia.org/wiki/Halifax%2C_Nova_Scotia
