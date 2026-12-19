@@ -29,7 +29,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.25';
+const kAppVersion = '0.9.26';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -1463,6 +1463,7 @@ class _HomeShellState extends State<HomeShell>
       vsync: this, duration: const Duration(milliseconds: 2600));
   bool _sfxOn = true;
   int _channelIdx = -1;
+  bool _streamDown = false;
   String _channelName = '';
   String _channelMood = '';
 
@@ -1680,16 +1681,36 @@ class _HomeShellState extends State<HomeShell>
   Future<void> _playChannel(int i) async {
     final ch = kMusicChannels[i];
     emblemBpm.value = ch.bpm;
-    await _player
-        .play(ch.asset != null ? AssetSource(ch.asset!) : UrlSource(ch.url));
+    if (ch.asset != null) {
+      await _player.play(AssetSource(ch.asset!));
+    } else {
+      // A streamed track that stalls (offline, most likely) must not
+      // hold the music hostage: give it a short window, then mark
+      // streams down for this session so skips go straight to the
+      // bundled tracks (device session polish, 2026-12-18).
+      try {
+        await _player.play(UrlSource(ch.url)).timeout(
+            const Duration(milliseconds: 2500),
+            onTimeout: () => throw Exception('stream stalled'));
+      } catch (_) {
+        _streamDown = true;
+        rethrow;
+      }
+    }
     await _player.setVolume(0.45);
   }
 
   Future<void> _playRandom({bool announce = true}) async {
-    var i = math.Random().nextInt(kMusicChannels.length);
-    if (kMusicChannels.length > 1) {
+    // Once a stream has failed this session, the pool is the bundled
+    // tracks only - skipping must never stall on dead streams again.
+    final pool = <int>[
+      for (var j = 0; j < kMusicChannels.length; j++)
+        if (!_streamDown || kMusicChannels[j].asset != null) j
+    ];
+    var i = pool[math.Random().nextInt(pool.length)];
+    if (pool.length > 1) {
       while (i == _channelIdx) {
-        i = math.Random().nextInt(kMusicChannels.length);
+        i = pool[math.Random().nextInt(pool.length)];
       }
     }
     _channelIdx = i;
@@ -1736,6 +1757,7 @@ class _HomeShellState extends State<HomeShell>
       if (mounted) setState(() => _musicOn = true);
       emblemMusicOn.value = true;
       await prefs.setBool('music_on', true);
+      _streamDown = false; // a fresh start re-tries the streams
       _playRandom();
     }
   }
@@ -2489,110 +2511,116 @@ class _LibraryPageState extends State<LibraryPage> {
     // tagline, title, search) stands ~276dp tall; in landscape the tab
     // body can be shorter than that, which left the list zero height -
     // the header filled the screen and nothing could scroll (device
-    // finding NT-D2, 2026-12-17). Under 460dp of body height the
-    // header compacts, so the list always keeps real, scrollable room.
+    // finding NT-D2, 2026-12-17; still failing on v0.9.25, where the
+    // compact header alone was not enough). So in compact mode the
+    // header joins the scroll: one ListView carries header and cards
+    // together, and the list can never be starved. Portrait keeps the
+    // pinned header exactly as before.
     return LayoutBuilder(builder: (context, constraints) {
       final compact = constraints.maxHeight < 460;
-      return Column(children: [
-      SizedBox(height: compact ? 4 : 10),
-      ShieldEmblem(size: compact ? 54 : 118),
-      const SizedBox(height: 2),
-      Text(
-          _spoils
-              ? 'Clickbait, spoiled \u2014 so you don\u2019t have to click.'
-              : 'Every claim, held to the light.',
-          style: const TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
-      SizedBox(height: compact ? 6 : 12),
-      Semantics(
-        button: true,
-        label: _spoils
-            ? 'The Spoils \u2014 switch to What the Light Found'
-            : 'What the Light Found \u2014 switch to The Spoils',
-        child: InkWell(
-        onTap: () => setState(() {
-          _spoils = !_spoils;
-          _page = 0;
-        }),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_spoils ? 'The Spoils' : 'What the Light Found',
-                style: const TextStyle(
-                    color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
-            const SizedBox(width: 8),
-            const Icon(Icons.swap_horiz, color: kGold, size: 20),
-          ],
-        ),
-      ),
-      ),
-      Padding(
-        padding: EdgeInsets.all(compact ? 8 : 12),
-        child: TextField(
-          onChanged: (v) => setState(() {
-            _q = v;
-            _page = 0;
-          }),
-          decoration: InputDecoration(
-            hintText: 'Search the record…',
-            prefixIcon: const Icon(Icons.search, color: kGold),
-            filled: true,
-            fillColor: kPanel,
-            border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none),
+      final header = Column(children: [
+        SizedBox(height: compact ? 4 : 10),
+        ShieldEmblem(size: compact ? 54 : 118),
+        const SizedBox(height: 2),
+        Text(
+            _spoils
+                ? 'Clickbait, spoiled \u2014 so you don\u2019t have to click.'
+                : 'Every claim, held to the light.',
+            style: const TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
+        SizedBox(height: compact ? 6 : 12),
+        Semantics(
+          button: true,
+          label: _spoils
+              ? 'The Spoils \u2014 switch to What the Light Found'
+              : 'What the Light Found \u2014 switch to The Spoils',
+          child: InkWell(
+            onTap: () => setState(() {
+              _spoils = !_spoils;
+              _page = 0;
+            }),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_spoils ? 'The Spoils' : 'What the Light Found',
+                    style: const TextStyle(
+                        color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
+                const SizedBox(width: 8),
+                const Icon(Icons.swap_horiz, color: kGold, size: 20),
+              ],
+            ),
           ),
         ),
-      ),
-      Expanded(
-        child: _spoils
-            ? shownSpoils.isEmpty
-                ? Center(
-                    child: Text(
-                        widget.summaries.isEmpty
-                            ? 'No spoils yet.'
-                            : 'No summaries match your search.',
-                        style: const TextStyle(color: kMuted)))
-                : ListView.builder(
-                    itemCount: _pageOf(shownSpoils).length +
-                        (_navVisible(shownSpoils.length) ? 1 : 0),
-                    itemBuilder: (_, i) {
-                      final items = _pageOf(shownSpoils);
-                      if (i >= items.length) {
-                        return _navBar(shownSpoils.length);
-                      }
-                      return FadeIn(
-                          delayMs: i * 70,
-                          child: _SpoilCard(summary: items[i]));
-                    },
-                  )
-            : shown.isEmpty
-                ? const Center(
-                    child: Text('No checks match your search.',
-                        style: TextStyle(color: kMuted)))
-                : ListView.builder(
-                    itemCount: _pageOf(shown).length +
-                        (_navVisible(shown.length) ? 1 : 0) +
-                        1,
-                    itemBuilder: (_, i) {
-                      final items = _pageOf(shown);
-                      if (i ==
-                          items.length +
-                              (_navVisible(shown.length) ? 1 : 0)) {
-                        return _correctionsShelf();
-                      }
-                      if (i >= items.length) {
-                        return _navBar(shown.length);
-                      }
-                      return FadeIn(
-                          delayMs: i * 70, child: _CheckCard(check: items[i]));
-                    },
-                  ),
-      ),
-    ]);
+        Padding(
+          padding: EdgeInsets.all(compact ? 8 : 12),
+          child: TextField(
+            onChanged: (v) => setState(() {
+              _q = v;
+              _page = 0;
+            }),
+            decoration: InputDecoration(
+              hintText: 'Search the record\u2026',
+              prefixIcon: const Icon(Icons.search, color: kGold),
+              filled: true,
+              fillColor: kPanel,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none),
+            ),
+          ),
+        ),
+      ]);
+      final List<Widget> content;
+      if (_spoils) {
+        if (shownSpoils.isEmpty) {
+          content = [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                  child: Text(
+                      widget.summaries.isEmpty
+                          ? 'No spoils yet.'
+                          : 'No summaries match your search.',
+                      style: const TextStyle(color: kMuted))),
+            ),
+          ];
+        } else {
+          final items = _pageOf(shownSpoils);
+          content = [
+            for (var k = 0; k < items.length; k++)
+              FadeIn(delayMs: k * 70, child: _SpoilCard(summary: items[k])),
+            if (_navVisible(shownSpoils.length)) _navBar(shownSpoils.length),
+          ];
+        }
+      } else {
+        if (shown.isEmpty) {
+          content = [
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                  child: Text('No checks match your search.',
+                      style: TextStyle(color: kMuted))),
+            ),
+          ];
+        } else {
+          final items = _pageOf(shown);
+          content = [
+            for (var k = 0; k < items.length; k++)
+              FadeIn(delayMs: k * 70, child: _CheckCard(check: items[k])),
+            if (_navVisible(shown.length)) _navBar(shown.length),
+            _correctionsShelf(),
+          ];
+        }
+      }
+      if (compact) {
+        return ListView(children: [header, ...content]);
+      }
+      return Column(children: [
+        header,
+        Expanded(child: ListView(children: content)),
+      ]);
     });
   }
 }
-
 // Display form (Tam, 2026-12-17): the stored verdict stays canonical
 // (behind the scenes TRUE = yes); a polar question is answered in
 // yes/no words. Colours always follow the canonical verdict.
@@ -3706,12 +3734,14 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: GlowButton(
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: kGold),
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: kGold,
+                  foregroundColor: kInk,
+                  padding: const EdgeInsets.symmetric(vertical: 14)),
               onPressed: _sending ? null : _submit,
-              icon: const Icon(Icons.search, color: Colors.black),
-              label: const Text('Spoil the bait',
-                  style: TextStyle(color: Colors.black)),
+              child: const Text('Spoil the bait',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             ),
           ),
         ),
@@ -3724,10 +3754,19 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
 
 Future<void> showShieldOverlay(BuildContext context) async {
   final dpr = MediaQuery.of(context).devicePixelRatio;
+  final screen = MediaQuery.of(context).size;
+  // Default placement history: centre-right originally, bottom-right
+  // corner in v0.9.15 (too far down), a fixed 176dp spot in v0.9.16,
+  // centre-right again after - every one of them woke the bubble over
+  // a Settings toggle, because the toggles live in the vertical middle
+  // band. Tam's direction after the v0.9.25 session (2026-12-18): the
+  // bottom third - centred a third of the way up from the bottom, at
+  // the right edge. Shown at bottom-right as a fallback, then moved
+  // to the exact spot. Draggable as ever.
   await FlutterOverlayWindow.showOverlay(
     width: (64 * dpr).round(),
     height: (196 * dpr).round(),
-    alignment: OverlayAlignment.centerRight,
+    alignment: OverlayAlignment.bottomRight,
     flag: OverlayFlag.defaultFlag,
     overlayTitle: 'Shield of Light',
     overlayContent: 'Hovering icons are on',
@@ -3740,12 +3779,15 @@ Future<void> showShieldOverlay(BuildContext context) async {
   try {
     await FlutterOverlayWindow.resizeOverlay(64, 196, true);
   } catch (_) {}
-  // Default spot: straight in the middle vertically, at the right
-  // edge (Tam, 2026-12-17). History: centre-right originally, bottom-
-  // right in v0.9.15 (too far down), just-below-the-toggle in v0.9.16
-  // (176dp still landed the bubbles on the switch - the app's title +
-  // now-playing bars make the page start lower than the estimate).
-  // Tam's call after seeing all three: the middle. Draggable as ever.
+  // The exact default spot: right edge, the bubble's centre a third
+  // of the screen height up from the bottom (positions are raw
+  // pixels, like showOverlay's width and height).
+  try {
+    await FlutterOverlayWindow.moveOverlay(OverlayPosition(
+      ((screen.width - 64) * dpr),
+      ((screen.height * 2 / 3 - 98) * dpr),
+    ));
+  } catch (_) {}
 }
 
 @pragma('vm:entry-point')
