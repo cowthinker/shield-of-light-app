@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget metadata (v0.9.30 staging, native-unverified).
+     updatePeriodMillis is 0: the widget refreshes when the app does
+     (the Dart side pushes new data after each library refresh), not
+     on a system timer. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="180dp"
+    android:minHeight="80dp"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/shield_widget"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />
