@@ -1,6 +1,62 @@
 {
  "checks": [
   {
+   "number": 46,
+   "claim": "A Facebook post by News from Science reports that after a backlash over AI triage, the U.K. research network CRANE re-ran its grant evaluations with human reviewers and got very different results: 10 of the proposals previously rejected by AI triage have been recommended for funding, while only 5 of the originally accepted 14 are included in the final recommendations.",
+   "verdict": "TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 95,
+   "checkedDate": "2026-12-19",
+   "checkedAt": "2026-12-19T17:57:00-05:00",
+   "restatement": "The post accurately reports the Science article, and CRANE's own announcement confirms every number in it. CRANE's AI triage ranked all 179 proposals to its pilot projects call and sent only the top 78 to human review; after a backlash, CRANE suspended its award decisions and re-reviewed everything with human reviewers alone. In the final recommendations, 10 of the 15 projects recommended for funding had initially been rejected by the AI triage, and only 5 of the 14 projects originally recommended remain — the other 9 were dropped.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The Facebook post (News from Science, 2026-12-18) carries the Science headline image — \"After AI backlash, a U.K. funder returned to human reviewers — and got very different results\" — and a caption that matches the Science article it links to, figure for figure: AI triage threw out more than half of the proposals before human review, CRANE suspended award decisions within days and promised a human do-over, and the do-over recommended 10 previously AI-rejected proposals while keeping only 5 of the original 14."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "CRANE's own update (14 December 2026) confirms the outcome directly: final funding recommendations were \"based exclusively on human peer review assessment, without the use of any AI evaluations\"; 15 projects are now recommended from the 179 proposals received; \"10 proposals initially rejected through AI triage were recommended for funding\"; and \"of the 14 projects originally recommended for funding, 5 remain among the final recommendations. The remaining 9 original projects were not recommended for funding following the additional review.\" CRANE's 19-page methodology report (Mark Ryan, October 2026) confirms the setup: 179 proposals, locally hosted open-weight models, the top 78 (44%) sent to full human peer review."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Science's own reporting (the article the post shares) gives the same figures and the same sequence — backlash, suspension, human re-review — and independent coverage (Times Higher Education, September–October 2026) corroborates the original AI-triage outcry and CRANE's decision to reassess every screened-out application."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought. The strongest qualification comes from CRANE itself and from researchers quoted by Science: the flipped results do not by themselves prove the AI's choices were wrong. With many strong proposals chasing few awards, different groups of human reviewers might also have produced very different lists, and CRANE notes that \"different evaluation processes will identify differing small subsets as the best fit to the call.\" That qualifies what the numbers mean; it does not contradict any number the post reports. No source disputes the 10, the 5, the 14, or the 179."
+    },
+    {
+     "angle": "Precision",
+     "text": "Two shorthands in the post deserve naming, and neither changes the verdict. First, the \"originally accepted 14\" were not accepted by AI: the AI only triaged — the original 14 were recommended by human reviewers and a panel from the 78 proposals the triage let through. Second, these are funding recommendations, not final awards. The post's own wording (\"recommended for funding\", \"included in the final recommendations\") is accurate on both points; the looser word is only \"accepted\" in the headline summary, which Science's article itself also uses."
+    }
+   ],
+   "counterEvidence": "CRANE's defence of its method: the triage applied its criteria consistently, its models agreed with each other far more than chance, and a shortlist of 78 was deliberately generous — more than four times the number of awards — to minimise the risk of excluding a fundable proposal. On that view, the human re-review's different list shows that two selection processes disagree, not that the AI triage failed. That is a fair argument about interpretation, and the node's verdict does not settle it: the claim checked is what happened — the backlash, the human do-over, and the sharply different result — and that is confirmed by CRANE itself.",
+   "caveats": "Checked 2026-12-19, five days after CRANE's announcement. CRANE says it is still comparing the AI assessments against the full human peer reviews and intends to publish its findings in early 2027; that analysis could change how this episode is interpreted, though not the figures reported here. The figures are recommendations at the time of checking, not completed grant awards.",
+   "sources": [
+    {
+     "label": "The Facebook post as filed (News from Science, 2026-12-18)",
+     "url": "https://www.facebook.com/story.php?story_fbid=pfbid02VHu1sMYB1q974G3dm88BKehY6Ww8rsWekZ2pJgsbTZ7wgwsC33Bb2fKMWRkg4CLKl&id=100064953331225&post_id=100064953331225_pfbid02VHu1sMYB1q974G3dm88BKehY6Ww8rsWekZ2pJgsbTZ7wgwsC33Bb2fKMWRkg4CLKl&mibextid=CDWPTG"
+    },
+    {
+     "label": "Science (AAAS), After AI backlash, a U.K. funder returned to human reviewers — and got very different results",
+     "url": "https://scim.ag/4AO3cUN"
+    },
+    {
+     "label": "CRANE, Phase One Pilot Projects Call – Update (14 December 2026)",
+     "url": "https://www.crane.ac.uk/crane/news/phase-one-pilot-projects-call-update/"
+    },
+    {
+     "label": "CRANE, AI-assisted triage of proposals submitted to the CRANE pilot call (Mark Ryan, October 2026)",
+     "url": "https://www.crane.ac.uk/crane/wp-content/uploads/2026/12/triage_method_Final.pdf"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — TRUE, 95%: News from Science reported CRANE re-evaluating its proposals with human reviewers after the AI-triage backlash, resulting in 10 previously AI-rejected proposals being recommended for funding and only 5 of the 14 originally accepted being retained. Agrees. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429); recheck scheduled for 2026-12-20 00:00 UTC. OpenRouter (Nemotron) (nvidia/nemotron-3-ultra-550b-a55b:free), blind — did not answer: call failed (Provider returned error, HTTP 400), a non-quota failure. Panel agreement: 100% (1 of 1 responding panellist).",
+   "aiAgreementPct": 100,
+   "volatile": true,
+   "hash": "e3ab2b1043b554bfa3e4be2982d743d65ad34019c13474777ada9f521e70cd6a"
+  },
+  {
    "number": 45,
    "claim": "Ottawa is the capital of Canada.",
    "verdict": "TRUE",
