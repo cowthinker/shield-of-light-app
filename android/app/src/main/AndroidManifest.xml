@@ -40,6 +40,20 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
             </intent-filter>
+            <!-- App Links (v0.9.29): verdict and summary permalinks open
+                 in the app. autoVerify only takes effect once
+                 shieldoflight.net publishes /.well-known/assetlinks.json
+                 with the release certificate's SHA-256 fingerprint;
+                 until then Android falls back to the app chooser. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="shieldoflight.net" />
+                <data android:pathPrefix="/check/" />
+                <data android:pathPrefix="/bait/" />
+            </intent-filter>
         </activity>
         <activity
             android:name=".PanelActivity"
@@ -77,6 +91,11 @@
             <intent>
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="mailto" />
+        </intent>
+        <!-- Voice filing (v0.9.29): package visibility for the speech
+             recognizer MainActivity launches. -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
     </queries>
 </manifest>
