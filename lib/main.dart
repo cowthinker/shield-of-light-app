@@ -27,9 +27,11 @@ const kNodeEmail = 'shieldoflight@muse.ai';
 const kReferralCode = 'OJ5M18';
 const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
+const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
+const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.27';
+const kAppVersion = '0.9.28';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -676,6 +678,11 @@ final emblemBpm = ValueNotifier<double>(100);
 /// the emblem can run its landing ceremony.
 final verdictLandings = ValueNotifier<int>(0);
 
+// Set by _HomeShellState: resolves a claim's FULL record by number
+// (on-device cache first, then /library/claim/<n>.json). The detail
+// page uses it when it opens on a light index entry (2026-12-19).
+Future<Check?> Function(int number)? checkResolver;
+
 // ---------- Living light: animated emblem, dust, glow, entrances ----------
 
 // Accessibility (A2, 2026-12-17): ambient animations honour the OS
@@ -1236,6 +1243,7 @@ class Check {
   final String claim, verdict, confidenceLabel, checkedDate, restatement,
       counterEvidence, caveats;
   final String checkedAt, aiConsensus, form, hash;
+  final String filedUrl;
   final int? aiAgreementPct, refreshOf;
   final int confidencePct;
   final List<Map<String, String>> evidence;
@@ -1254,6 +1262,7 @@ class Check {
         aiConsensus = (j['aiConsensus'] ?? '') as String,
         form = (j['form'] ?? '') as String,
         hash = (j['hash'] ?? '') as String,
+        filedUrl = _filedUrlOf(j),
         aiAgreementPct = j['aiAgreementPct'] as int?,
         refreshOf = j['refreshOf'] as int?,
         restatement = j['restatement'],
@@ -1280,6 +1289,61 @@ class Check {
       return null;
     }
   }
+
+  // The one source the pipeline labelled "as filed" — the link the
+  // filer themselves submitted. The light index carries it as a plain
+  // field so a link-filed request can find its check without the full
+  // record (see _reconcileRequests).
+  static String _filedUrlOf(Map<String, dynamic> j) {
+    final direct = j['filedUrl'];
+    if (direct is String && direct.isNotEmpty) return direct;
+    final srcs = j['sources'];
+    if (srcs is List) {
+      for (final e in srcs) {
+        if (e is Map) {
+          final label = (e['label'] ?? '') as String;
+          if (label.toLowerCase().contains('as filed')) {
+            return (e['url'] ?? '') as String;
+          }
+        }
+      }
+    }
+    return '';
+  }
+
+  // Light entries from /library/index.json (paged refactor, 2026-12-19):
+  // headline fields only. The list, the search and the request
+  // reconciliation run off these; the full record is fetched on open.
+  Check._light(Map<String, dynamic> j)
+      : number = j['number'],
+        claim = j['claim'],
+        verdict = j['verdict'],
+        confidenceLabel = j['confidenceLabel'],
+        confidencePct = j['confidencePct'],
+        checkedDate = j['checkedDate'],
+        checkedAt = (j['checkedAt'] ?? '') as String,
+        aiConsensus = '',
+        form = (j['form'] ?? '') as String,
+        hash = '',
+        filedUrl = (j['filedUrl'] ?? '') as String,
+        aiAgreementPct = null,
+        refreshOf = j['refreshOf'] as int?,
+        restatement = '',
+        counterEvidence = '',
+        caveats = '',
+        evidence = const <Map<String, String>>[],
+        sources = const <Map<String, String>>[],
+        changes = const <String>[];
+
+  static Check? tryLightFromJson(Map<String, dynamic> j) {
+    try {
+      return Check._light(j);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool get isLight => hash.isEmpty;
 
   // On-device integrity check (Tam, 2026-12-17 — the substitute for
   // certificate pinning): recompute this record's SHA-256 over the same
@@ -1443,6 +1507,12 @@ class _HomeShellState extends State<HomeShell>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   int _tab = 0;
   List<Check> _checks = [];
+  // Full claim records by number (paged library, 2026-12-19): the
+  // bundled snapshot seeds them, detail-page fetches add to them, and
+  // the newest 50 persist in the on-device cache. Once the index has
+  // applied, _checks itself holds light entries.
+  final Map<int, Check> _full = {};
+  final Map<int, String> _fullBodies = {};
   // The highest check/summary numbers the app has ever shown. When a
   // live library refresh brings a higher one, a verdict has landed —
   // and that, not filing, is what deals a new music track (Tam,
@@ -1470,6 +1540,7 @@ class _HomeShellState extends State<HomeShell>
   @override
   void initState() {
     super.initState();
+    checkResolver = _resolveFullCheck;
     _loadChecks();
     _loadSummaries();
     _loadCorrections();
@@ -1537,18 +1608,46 @@ class _HomeShellState extends State<HomeShell>
 
   Future<void> _loadChecks() async {
     final raw = await rootBundle.loadString('assets/checks.json');
-    final list = (jsonDecode(raw) as List)
+    final decoded = jsonDecode(raw) as List;
+    final list = decoded
         .map((j) => Check.tryFromJson(j as Map<String, dynamic>))
         .whereType<Check>()
         .toList();
     for (final c in list) {
       if (c.number > _maxCheckSeen) _maxCheckSeen = c.number;
+      _full[c.number] = c;
+    }
+    for (final j in decoded) {
+      final m = j as Map<String, dynamic>;
+      final n = m['number'];
+      if (n is int) _fullBodies[n] = jsonEncode(m);
     }
     if (mounted) setState(() => _checks = list);
-    // Then the freshest copy we have: last live fetch, then a new one.
+    // Then the freshest copies we have: the cached index and any full
+    // records fetched on earlier opens, then a live refresh.
     final prefs = await SharedPreferences.getInstance();
-    final cached = prefs.getString('library_cache');
-    if (cached != null) _applyLibrary(cached);
+    final cachedIndex = prefs.getString('library_index_cache');
+    if (cachedIndex != null) {
+      _applyIndex(cachedIndex);
+    } else {
+      final cached = prefs.getString('library_cache');
+      if (cached != null) _applyLibrary(cached);
+    }
+    final cachedFulls = prefs.getString('library_full_cache');
+    if (cachedFulls != null) {
+      try {
+        final map = jsonDecode(cachedFulls) as Map<String, dynamic>;
+        map.forEach((k, v) {
+          final n = int.tryParse(k);
+          if (n != null && v is String) {
+            _fullBodies[n] = v;
+            final c =
+                Check.tryFromJson(jsonDecode(v) as Map<String, dynamic>);
+            if (c != null) _full[n] = c;
+          }
+        });
+      } catch (_) {}
+    }
     _refreshLibrary();
   }
 
@@ -1606,6 +1705,9 @@ class _HomeShellState extends State<HomeShell>
           newVerdict = true;
         }
       }
+      for (final c in checks) {
+        _full[c.number] = c;
+      }
       if (mounted) {
         setState(() {
           _checks = checks;
@@ -1629,16 +1731,121 @@ class _HomeShellState extends State<HomeShell>
     } catch (_) {}
   }
 
-  Future<void> _refreshLibrary() async {
+  // Paged library (2026-12-19): the refresh reads the light index —
+  // every claim's headline fields, the full summaries, the corrections
+  // — instead of the whole library. Full claim records are fetched one
+  // at a time when a reader opens them (_resolveFullCheck).
+  void _applyIndex(String raw, {bool live = false}) {
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      final claims = (j['claims'] as List)
+          .map((e) => Check.tryLightFromJson(e as Map<String, dynamic>))
+          .whereType<Check>()
+          .toList();
+      final summaries = (j['summaries'] as List)
+          .map((e) => BaitSummary.fromJson(e as Map<String, dynamic>))
+          .toList();
+      final rawCorrections = j['corrections'];
+      final corrections = rawCorrections is List
+          ? rawCorrections
+              .map((e) =>
+                  CorrectionEntry.fromJson(e as Map<String, dynamic>))
+              .toList()
+          : null;
+      var newVerdict = false;
+      for (final c in claims) {
+        if (c.number > _maxCheckSeen) {
+          _maxCheckSeen = c.number;
+          newVerdict = true;
+        }
+      }
+      for (final s in summaries) {
+        if (s.id > _maxSummarySeen) {
+          _maxSummarySeen = s.id;
+          newVerdict = true;
+        }
+      }
+      if (mounted) {
+        setState(() {
+          _checks = claims;
+          _summaries = summaries;
+          if (corrections != null) _corrections = corrections;
+        });
+      }
+      // The landing ceremony keys off the index's max numbers exactly
+      // as it did off the whole library's.
+      if (live && _libraryPrimed && newVerdict && _musicOn) {
+        _playRandom(announce: false);
+      }
+      if (live && _libraryPrimed && newVerdict && _sfxOn) {
+        _playVerdictSound();
+      }
+      if (live && _libraryPrimed && newVerdict) {
+        verdictLandings.value++;
+        _runVerdictFlash();
+      }
+      _reconcileRequests();
+    } catch (_) {}
+  }
+
+  Future<Check?> _resolveFullCheck(int number) async {
+    final have = _full[number];
+    if (have != null) return have;
     try {
       final resp = await http
-          .get(Uri.parse(kLibraryUrl))
+          .get(Uri.parse('$kLibraryClaimBase$number.json'))
           .timeout(const Duration(seconds: 8));
-      if (resp.statusCode != 200) return;
-      _applyLibrary(resp.body, live: true);
+      if (resp.statusCode != 200) return null;
+      final c =
+          Check.tryFromJson(jsonDecode(resp.body) as Map<String, dynamic>);
+      if (c == null) return null;
+      _full[number] = c;
+      _fullBodies[number] = resp.body;
+      _saveFullCache();
+      return c;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _saveFullCache() async {
+    try {
+      final nums = _fullBodies.keys.toList()..sort();
+      final keep = nums.length > 50 ? nums.sublist(nums.length - 50) : nums;
+      final out = <String, String>{for (final n in keep) '$n': _fullBodies[n]!};
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('library_cache', resp.body);
+      await prefs.setString('library_full_cache', jsonEncode(out));
     } catch (_) {}
+  }
+
+  Future<void> _refreshLibrary() async {
+    var applied = false;
+    try {
+      final resp = await http
+          .get(Uri.parse(kLibraryIndexUrl))
+          .timeout(const Duration(seconds: 8));
+      if (resp.statusCode == 200) {
+        _applyIndex(resp.body, live: true);
+        applied = true;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('library_index_cache', resp.body);
+      }
+    } catch (_) {}
+    if (!applied) {
+      // Fallback: if the read-model routes are unreachable, the
+      // canonical whole library still serves — the path every version
+      // up to 0.9.27 used.
+      try {
+        final resp = await http
+            .get(Uri.parse(kLibraryUrl))
+            .timeout(const Duration(seconds: 8));
+        if (resp.statusCode == 200) {
+          _applyLibrary(resp.body, live: true);
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('library_cache', resp.body);
+        }
+      } catch (_) {}
+    }
     _libraryPrimed = true;
   }
 
@@ -1946,7 +2153,16 @@ class _HomeShellState extends State<HomeShell>
     // entry to the wrong verdict. First writer wins within each tier,
     // so a shared citation keeps its newest check.
     for (final asFiled in [true, false]) {
-      for (final c in _checks) {
+      if (asFiled) {
+        // Light entries carry the "as filed" source as filedUrl — the
+        // tier that outranks ordinary citations (see the note above).
+        for (final c in _checks) {
+          if (c.filedUrl.isNotEmpty) {
+            bySourceUrl.putIfAbsent(_normUrl(c.filedUrl), () => c);
+          }
+        }
+      }
+      for (final c in _full.values) {
         for (final s in c.sources) {
           final u = s['url'] ?? '';
           if (u.isEmpty) continue;
@@ -2955,9 +3171,62 @@ class _WatchButtonState extends State<_WatchButton> {
   }
 }
 
-class CheckDetailPage extends StatelessWidget {
+// Paged library (2026-12-19): the detail page may open on a LIGHT
+// record (from the index — claim, verdict, confidence, date). The full
+// record is fetched on open via checkResolver and swapped in when it
+// lands; offline, the light record stays and the strip below says so.
+class CheckDetailPage extends StatefulWidget {
   final Check check;
   const CheckDetailPage({super.key, required this.check});
+  @override
+  State<CheckDetailPage> createState() => _CheckDetailPageState();
+}
+
+class _CheckDetailPageState extends State<CheckDetailPage> {
+  late Check _check = widget.check;
+  bool _resolving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_check.isLight) {
+      final r = checkResolver;
+      if (r != null) {
+        _resolving = true;
+        r(_check.number).then((full) {
+          if (!mounted) return;
+          setState(() {
+            _resolving = false;
+            if (full != null) _check = full;
+          });
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      Expanded(child: _CheckDetailView(check: _check)),
+      if (_check.isLight)
+        Container(
+          width: double.infinity,
+          color: kPanel,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text(
+            _resolving
+                ? 'Fetching the full record\u2026'
+                : 'Showing the summary record \u2014 the full evidence loads with a connection.',
+            style: const TextStyle(color: kMuted, fontSize: 12),
+          ),
+        ),
+    ]);
+  }
+}
+
+class _CheckDetailView extends StatelessWidget {
+  final Check check;
+  const _CheckDetailView({required this.check});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
