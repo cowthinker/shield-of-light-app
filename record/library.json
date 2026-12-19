@@ -1,6 +1,166 @@
 {
  "checks": [
   {
+   "number": 41,
+   "claim": "Charlottetown is the capital of Prince Edward Island.",
+   "verdict": "TRUE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 99,
+   "checkedDate": "2026-12-18",
+   "checkedAt": "2026-12-18T19:18:56-05:00",
+   "restatement": "Charlottetown has been the capital of Prince Edward Island since 1765, hosts the provincial legislature at Province House, and is also the province's largest city. It remains the capital today.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim is the standard statement in every reference work on the province. Reference entries describe Charlottetown as \"the capital and largest city of the Canadian province of Prince Edward Island.\""
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The City of Charlottetown's own official site states: \"Charlottetown is the capital city of Prince Edward Island, and is Canada's 'Birthplace of Confederation'.\" The provincial legislature sits at Province House in Charlottetown, where the lieutenant governor and the premier are based."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Encyclopaedia Britannica: Charlottetown is the \"capital (1765) of Prince Edward Island, Canada.\" Reference summaries of the province list \"Capital (and largest city): Charlottetown.\""
+    },
+    {
+     "angle": "Contradictions",
+     "text": "None found. No source names any other current capital, and no change of capital has been proposed or enacted."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim is precise as stated. Unlike some provinces, Prince Edward Island's capital is also its largest city, so there is no larger-city confusion to untangle here."
+    }
+   ],
+   "counterEvidence": "No evidence against the verdict was found. The nearest point that could be raised is historical: Charlottetown's capital status dates to the colonial period (1765), before Prince Edward Island joined Confederation in 1873 — but that confirms how long it has held the role rather than contradicting the claim.",
+   "caveats": "None material. \"Capital\" here is the seat of the provincial government, the ordinary meaning.",
+   "sources": [
+    {
+     "label": "City of Charlottetown, About Charlottetown (Charlottetown is the capital city of Prince Edward Island)",
+     "url": "https://www.charlottetown.ca/business___development/live_here/about_charlottetown"
+    },
+    {
+     "label": "Charlottetown (capital and largest city of the Canadian province of Prince Edward Island)",
+     "url": "https://en.wikipedia.org/wiki/Charlottetown"
+    },
+    {
+     "label": "Encyclopaedia Britannica, Charlottetown (capital (1765) of Prince Edward Island, Canada)",
+     "url": "https://www.britannica.com/place/Charlottetown"
+    }
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Charlottetown has been the capital city of Prince Edward Island since the colony's establishment in 1765 and is confirmed by official provincial government sources and the Government of Canada. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: its call timed out (\"The read operation timed out\"), a non-quota failure, so the panel is the panellist who answered. Panel agreement: 100% (1 of 1 responding panellists).",
+   "aiAgreementPct": 100,
+   "hash": "3df43c81a9af2a83adf4ca10631d79f931c7618a7cee289cc0ffe289cfc35629"
+  },
+  {
+   "number": 40,
+   "claim": "The REM light-rail network in Montreal carried its first paying passengers in July 2023.",
+   "verdict": "TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 96,
+   "checkedDate": "2026-12-18",
+   "checkedAt": "2026-12-18T19:18:56-05:00",
+   "refreshOf": 24,
+   "restatement": "Regular, fare-charging service on the REM's first (South Shore) branch began on Monday, July 31, 2023 — after a July 28 inauguration and a free July 29–30 weekend — so the network's first paying passengers rode in July 2023. This refresh re-examined the claim and found nothing that changes that.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim matches contemporaneous Montreal Gazette / Canadian Press launch reporting, which uses \"paying customers\" specifically for July 31, 2023 — not for the inauguration or the free weekend."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "CDPQ Infra's July 7, 2023 commissioning announcement states the REM between Brossard and Gare Centrale stations opens to the public on July 31, 2023. Its July 28, 2023 release inaugurated the first branch that day and states the public could ride free over the weekend of July 29–30, with regular service beginning Monday, July 31."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Railway Gazette International: a weekend of free travel on July 29–30 came \"ahead of the start of revenue services on July 31.\" Urban Transport Magazine: \"31 July 2023 is the opening day for revenue service,\" following the July 28 ceremony and free rides on July 29–30. Trains, summarising the Montreal Gazette: an estimated 60,000 people rode on the Saturday of free rides \"before regular, paying operations begin today (July 31),\" with more than 120,000 riding over the free weekend."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "No source contradicts a July 31 start of paid service. Headlines saying the REM \"opened\" on July 28 describe the inauguration ceremony. A reported two-week tolerance period for riders unable to buy tickets in time softened fare enforcement; it did not make the service free or move the start of revenue operation."
+    },
+    {
+     "angle": "Precision",
+     "text": "Three dates must not be conflated: July 28, 2023 (inauguration, not paying), July 29–30 (free public weekend, explicitly not paying), and July 31 (regular revenue service — the first paying passengers). Only the first branch opened in 2023, but the claim only asserts the network carried its first paying passengers in July 2023, which is exactly what happened."
+    }
+   ],
+   "counterEvidence": "Over 120,000 people rode free on July 29–30 before any paying passenger, and some coverage loosely dates the \"opening\" to July 28. Neither defeats the claim: every primary and secondary source separates the free and inaugural rides from paying customers on July 31, and July 31 is in July 2023 either way.",
+   "caveats": "\"Paying\" means the start of official revenue service; a two-week fare-tolerance period means some early riders may in practice not have paid. The REM's owner calls it an automated light metro; \"light-rail network\" is the common journalistic description and does not affect the date.",
+   "changes": [
+    "Verdict: unchanged — TRUE in Claim #024 and TRUE here.",
+    "Confidence: unchanged — High (~96%) in both.",
+    "New material examined: Urban Transport Magazine's revenue-service report and a fresh read of the CDPQ Infra commissioning announcement and the Trains / Montreal Gazette free-weekend reporting; all confirm the original findings, and nothing published since Claim #024 changes the launch dates.",
+    "Panel: moved — in Claim #024 the responding panellist (OpenRouter) disagreed (MOSTLY FALSE, panel agreement 0%); in this refresh the responding panellist agrees (TRUE, panel agreement 100%)."
+   ],
+   "sources": [
+    {
+     "label": "CDPQ Infra, Commissioning of the REM, July 7, 2023 (opens to the public on July 31)",
+     "url": "https://rem.info/en/news/commissioning-rem"
+    },
+    {
+     "label": "Railway Gazette, Montréal's REM automated light metro opens (free travel July 29–30 ahead of revenue services on July 31)",
+     "url": "https://www.railwaygazette.com/urban/2023/07/31/montreals-rem-automated-light-metro-opens/"
+    },
+    {
+     "label": "Urban Transport Magazine, Montreal's automated metro starts revenue service (31 July 2023 opening day for revenue service)",
+     "url": "https://www.urban-transport-magazine.com/en/montreals-automated-metro-starts-revenue-service-today/"
+    },
+    {
+     "label": "Trains, Riders pack Montreal light rail line on first day of free rides (free rides before regular, paying operations begin July 31)",
+     "url": "https://www.trains.com/trn/news-reviews/news-wire/riders-pack-montreal-light-rail-line-on-first-day-of-free-rides/"
+    }
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 95% — The REM's first segment (Brossard to Central Station) officially opened to fare-paying passengers on July 31, 2023, following inaugural ceremonies on July 28. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: its call timed out (\"The read operation timed out\"), a non-quota failure, so the panel is the panellist who answered. Panel agreement: 100% (1 of 1 responding panellists).",
+   "aiAgreementPct": 100,
+   "hash": "b32193cbbf390aa7a5e475c9a99bea6ad106ac837294b49fe2caaa45109280ec"
+  },
+  {
+   "number": 39,
+   "claim": "The Bay of Fundy has the highest tides in the world.",
+   "verdict": "TRUE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 98,
+   "checkedDate": "2026-12-18",
+   "checkedAt": "2026-12-18T19:18:56-05:00",
+   "restatement": "The Bay of Fundy, between Nova Scotia and New Brunswick, has the greatest tidal range in the world: at Burntcoat Head in the Minas Basin, Guinness World Records gives a greatest mean spring range of 14.5 metres (47.5 feet) and an extreme range of 16.3 metres (53.5 feet), measured by the Canadian Hydrographic Service's tide gauge there.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim is the standard statement in reference works and official tourism and park material for the bay, which describe Burntcoat Head as the site of the world's highest tides."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The Canadian Hydrographic Service operated the tide gauge at Burntcoat Head (reference station 00270 for the Minas Basin) and recorded the highest tidal range in the world there; Guinness World Records (1975) declared: \"The greatest tides in the world occur in the Bay of Fundy.... Burntcoat Head in the Minas Basin, Nova Scotia, has the greatest mean spring range with 14.5 metres (47.5 feet) and an extreme range of 16.3 metres (53.5 feet).\""
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Burntcoat Head Park (Municipality of East Hants) presents the site as holding the Guinness World Record for the highest tides on Earth, with an average tide of about 14.5 metres and an extreme range of 16.3 metres. Reference summaries of Burntcoat agree that its gauge recorded the highest tidal range anywhere."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "None found. No other location is credibly recorded with a greater tidal range; other very large ranges (for example in Ungava Bay or the Severn Estuary) are recorded as smaller than Fundy's extreme. The often-quoted 21.6-metre (70.9-foot) figure for the 1869 Saxby Gale was a storm-surge event, not an ordinary tide, and does not change the record either way."
+    },
+    {
+     "angle": "Precision",
+     "text": "\"Highest tides\" means the greatest tidal range — the vertical difference between high and low tide — which is the measure Guinness and the Hydrographic Service use. On that measure the claim is exact: the record range was measured inside the Bay of Fundy itself, at Burntcoat Head."
+    }
+   ],
+   "counterEvidence": "The strongest point that could be raised is that the record belongs to one spot — Burntcoat Head in the Minas Basin, at the bay's eastern end — rather than to every part of the bay, where ranges are smaller. That narrows the claim's geography but does not defeat it: the record tides occur in the Bay of Fundy, which is what the claim says.",
+   "caveats": "Tidal range varies by location within the bay and by the lunar cycle; the 16.3-metre figure is the recorded extreme range, not an everyday tide. Storm surges can temporarily exceed tidal predictions but are not tides.",
+   "sources": [
+    {
+     "label": "Burntcoat, Nova Scotia (Canadian Hydrographic Service gauge at Burntcoat Head recorded the highest tidal range in the world; Guinness Book of World Records 1975, greatest mean spring range 14.5 m, extreme range 16.3 m)",
+     "url": "https://en.wikipedia.org/wiki/Burntcoat,_Nova_Scotia"
+    },
+    {
+     "label": "Bay of Fundy tides guide (greatest tidal range in the world according to Guinness World Records: mean spring range 14.5 metres at Burntcoat Head)",
+     "url": "https://tides.watch/guides/bay-of-fundy-tides/"
+    }
+   ],
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 95% — The Bay of Fundy holds the world record for highest tidal range, measured at up to 16.3 meters (53.5 feet) at Burntcoat Head, Nova Scotia. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: its call timed out (\"The read operation timed out\"), a non-quota failure, so the panel is the panellist who answered. Panel agreement: 100% (1 of 1 responding panellists).",
+   "aiAgreementPct": 100,
+   "hash": "f86bae7cac2c4834fe7880a18049156478ecd51fe5d9675ba714098b094cb406"
+  },
+  {
    "number": 38,
    "claim": "Victoria is the capital of British Columbia.",
    "verdict": "TRUE",
@@ -2305,6 +2465,16 @@
   }
  ],
  "summaries": [
+  {
+   "id": 8,
+   "headline": "Jupiter and the Meteors from Gemini",
+   "source": "apod.nasa.gov",
+   "date": "2025-12-18",
+   "verdict": "DELIVERS",
+   "comment": "The picture, answered straight: Jupiter — the Solar System's ruling gas giant and the brightest object at the centre of the frame — appears to spray out the meteors of this year's Geminid shower, in a composite built from the 40 exposures that caught meteors out of about 500 taken on the nights of December 13 and 14, near the shower's peak, above Alentejo, Portugal. The image is by David Cruz. The honest catch: the meteors are not streaming from Jupiter at all — the Geminids' real radiant sits near the bright star Castor in Gemini, just above and to the left of Jupiter in this frame; Jupiter only happens to sit in the line of sight. The shower's parent body is the rocky near-Earth asteroid 3200 Phaethon, whose orbit is itself shaped partly by Jupiter's gravity.\n\n🔍 Bait verdict: DELIVERS — the title names exactly what the frame shows, Jupiter among the Geminid meteors, and the page delivers the image, the trick of perspective behind it, and how it was made.\n— Summarised by Shield of Light, so you don't have to click.",
+   "summarisedAt": "2026-12-18T19:18:56-05:00",
+   "url": "https://apod.nasa.gov/apod/ap251218.html"
+  },
   {
    "id": 7,
    "headline": "W5: The Soul Nebula",
