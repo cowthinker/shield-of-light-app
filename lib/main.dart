@@ -29,7 +29,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.26';
+const kAppVersion = '0.9.27';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -3759,14 +3759,14 @@ Future<void> showShieldOverlay(BuildContext context) async {
   // corner in v0.9.15 (too far down), a fixed 176dp spot in v0.9.16,
   // centre-right again after - every one of them woke the bubble over
   // a Settings toggle, because the toggles live in the vertical middle
-  // band. Tam's direction after the v0.9.25 session (2026-12-18): the
-  // bottom third - centred a third of the way up from the bottom, at
-  // the right edge. Shown at bottom-right as a fallback, then moved
-  // to the exact spot. Draggable as ever.
+  // band. v0.9.26 tried the bottom third with absolute screen pixels
+  // and lost the bubble off-screen (the plugin positions relative to
+  // the alignment's gravity, not the screen). Tam's spec (2026-12-18):
+  // right edge, 40% up from the bottom.
   await FlutterOverlayWindow.showOverlay(
     width: (64 * dpr).round(),
     height: (196 * dpr).round(),
-    alignment: OverlayAlignment.bottomRight,
+    alignment: OverlayAlignment.centerRight,
     flag: OverlayFlag.defaultFlag,
     overlayTitle: 'Shield of Light',
     overlayContent: 'Hovering icons are on',
@@ -3779,14 +3779,16 @@ Future<void> showShieldOverlay(BuildContext context) async {
   try {
     await FlutterOverlayWindow.resizeOverlay(64, 196, true);
   } catch (_) {}
-  // The exact default spot: right edge, the bubble's centre a third
-  // of the screen height up from the bottom (positions are raw
-  // pixels, like showOverlay's width and height).
+  // The 40% spot, in the plugin's own terms: offsets are relative to
+  // the centre-right gravity, so x = 0 keeps the bubble flush with
+  // the right edge, and y = +10% of the screen height moves its
+  // centre from the middle (50% up) down to 40% up from the bottom.
+  // The offset is small on purpose: if the direction convention ever
+  // differed, the bubble would land mirrored near the top - visible
+  // and draggable, never lost off-screen like v0.9.26's.
   try {
-    await FlutterOverlayWindow.moveOverlay(OverlayPosition(
-      ((screen.width - 64) * dpr),
-      ((screen.height * 2 / 3 - 98) * dpr),
-    ));
+    await FlutterOverlayWindow.moveOverlay(
+        OverlayPosition(0, screen.height * 0.10 * dpr));
   } catch (_) {}
 }
 
