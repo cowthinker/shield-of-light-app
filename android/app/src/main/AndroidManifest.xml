@@ -66,6 +66,20 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize|stateVisible" />
+        <!-- Home-screen widget (v0.9.30 staging, native-unverified):
+             counts line + latest verdict, fed by the Dart side after
+             each library refresh via the shield/widget channel. -->
+        <receiver
+            android:name=".ShieldWidgetProvider"
+            android:exported="false"
+            android:label="Shield of Light">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/shield_widget_info" />
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <service android:name="flutter.overlay.window.flutter_overlay_window.OverlayService"
