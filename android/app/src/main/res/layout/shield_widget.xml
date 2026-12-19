@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget layout (v0.9.30 staging, native-unverified).
+     Shield palette: ink #0B0E13, gold #D9A441, cream #F3EAD3,
+     muted #9AA3AF (THEME.md). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0B0E13"
+    android:padding="12dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Shield of Light"
+        android:textColor="#D9A441"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widgetCounts"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the app to refresh"
+        android:textColor="#F3EAD3"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/widgetLatest"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="#9AA3AF"
+        android:textSize="13sp" />
+</LinearLayout>
