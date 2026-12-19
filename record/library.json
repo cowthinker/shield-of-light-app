@@ -375,7 +375,7 @@
      "url": "https://inspiringcanadians.com/compare-provinces/"
     }
    ],
-   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 99% — Quebec is the largest of Canada's ten provinces by total area, covering approximately 1.54 million square kilometres, larger than any other province. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-19 00:00 America/Los_Angeles. Panel agreement: 100% (1 of 1).",
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 99% — Quebec is the largest of Canada's ten provinces by total area, covering approximately 1.54 million square kilometres, larger than any other province. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind: TRUE, 100% — Quebec is the largest province in Canada with a total area of approximately 1.54 million square kilometres; while the territory of Nunavut is larger, Quebec remains the largest among the ten provinces. Agrees with this node's verdict. (Gemini answered on the scheduled consensus recheck, 2026-12-19.) Panel agreement: 100% (2 of 2).",
    "aiAgreementPct": 100,
    "hash": "a80e3cbba37dc7e7bd4e91b3b8008ab6a48291a0b1d35d9271cdbde790893a45"
   },
