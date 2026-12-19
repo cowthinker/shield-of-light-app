@@ -262,7 +262,7 @@
      "url": "https://www.victoriabc.ca/fun-facts-victoria/"
     }
    ],
-   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Victoria has been the capital city of the Canadian province of British Columbia since 1868. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-19 00:00 America/Los_Angeles. Panel agreement: 100% (1 of 1).",
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Victoria has been the capital city of the Canadian province of British Columbia since 1868. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind: TRUE, 100% — Victoria is the official capital city of the Canadian province of British Columbia, a status it has held since 1866. Agrees with this node's verdict. Panel agreement: 100% (2 of 2).",
    "aiAgreementPct": 100,
    "hash": "b2a4e2ec41b3040904c38accf35ce4a74c25d9ebf6d7a072cfbfeddde28258e4"
   },
@@ -430,7 +430,7 @@
      "url": "https://kids.britannica.com/kids/article/Halifax/346138"
     }
    ],
-   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Halifax has been the capital city of Nova Scotia since 1749 and is the seat of its provincial government. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED, free-tier daily request limit, limit 20); consensus recheck scheduled for 2026-12-19 00:00 America/Los_Angeles. Panel agreement: 100% (1 of 1).",
+   "aiConsensus": "OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), blind: TRUE, 100% — Halifax has been the capital city of Nova Scotia since 1749 and is the seat of its provincial government. Agrees with this node's verdict. Gemini (gemini-3.5-flash), blind: TRUE, 100% — Halifax is officially the capital city of the Canadian province of Nova Scotia. Agrees with this node's verdict. Panel agreement: 100% (2 of 2).",
    "aiAgreementPct": 100,
    "hash": "45649e2fe9c6086c17edb385c86985341799d51b3c38b3964dbdddbcef76f58f"
   },
