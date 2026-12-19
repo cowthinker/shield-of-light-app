@@ -29,7 +29,7 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.24';
+const kAppVersion = '0.9.25';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -1761,7 +1761,11 @@ class _HomeShellState extends State<HomeShell>
     } else {
       if (mounted) setState(() => _sfxOn = true);
       await prefs.setBool('verdict_sfx_on', true);
+      // Switching the sound on previews the whole landing ceremony,
+      // not just the audio (Tam, 2026-12-18).
       _playVerdictSound();
+      verdictLandings.value++;
+      _runVerdictFlash();
     }
   }
 
@@ -2480,6 +2484,7 @@ class _LibraryPageState extends State<LibraryPage> {
                 .toLowerCase()
                 .contains(_q.toLowerCase()))
         .toList();
+
     // Landscape / short-viewport safety: the fixed header (emblem,
     // tagline, title, search) stands ~276dp tall; in landscape the tab
     // body can be shorter than that, which left the list zero height -
