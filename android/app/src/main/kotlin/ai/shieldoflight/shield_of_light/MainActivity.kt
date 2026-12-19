@@ -2,6 +2,7 @@ package ai.shieldoflight.shield_of_light
 
 import android.content.Intent
 import android.speech.RecognizerIntent
+import java.io.File
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -36,6 +37,32 @@ class MainActivity : FlutterActivity() {
         voiceChannel.setMethodCallHandler { call, result ->
             if (call.method == "startVoice") {
                 startVoice(result)
+            } else {
+                result.notImplemented()
+            }
+        }
+
+        // Home-screen widget (v0.9.30 staging, native-unverified):
+        // after each library refresh the Dart side pushes the live
+        // counts line and the latest claim's display verdict; they
+        // are stored as JSON in the files directory, where
+        // ShieldWidgetProvider reads them, and any placed widget is
+        // refreshed immediately.
+        val widgetChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shield/widget")
+        widgetChannel.setMethodCallHandler { call, result ->
+            if (call.method == "updateWidget") {
+                val json = call.arguments as? String
+                if (json != null) {
+                    try {
+                        File(filesDir, "shield_widget.json").writeText(json)
+                        ShieldWidgetProvider.updateAll(this)
+                    } catch (e: Exception) {
+                        // A failed write is never worth surfacing:
+                        // the widget keeps whatever it last showed.
+                    }
+                }
+                result.success(null)
             } else {
                 result.notImplemented()
             }
