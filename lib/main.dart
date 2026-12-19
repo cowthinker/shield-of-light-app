@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.29';
+const kAppVersion = '0.9.30';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -122,6 +122,44 @@ Future<(int, String?)> postWatchStatus(
             'kind': 'watch',
             'action': action,
             'checkNumber': checkNumber,
+            'email': email,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (resp.statusCode == 200) return (200, null);
+    try {
+      final j = jsonDecode(resp.body) as Map<String, dynamic>;
+      final err = (j['error'] ?? '').toString();
+      return (resp.statusCode, err.isEmpty ? null : err);
+    } catch (_) {
+      return (resp.statusCode, null);
+    }
+  } catch (_) {
+    return (0, null);
+  }
+}
+
+// Form corrections (v0.9.30): the app half of the web claim page's
+// correction form — same intake kind, same burden rules, enforced
+// by the endpoint (a specific point and evidence, each at least 20
+// characters, a valid email, a claim that is on the record). The
+// server's refusal text is surfaced verbatim, like the other posts.
+Future<(int, String?)> postCorrectionStatus(
+    int checkNumber, String point, String evidence, String email) async {
+  try {
+    final resp = await http
+        .post(
+          Uri.parse(kIntakeUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': kAppKey,
+            'X-App-Version': kAppVersion,
+          },
+          body: jsonEncode({
+            'kind': 'correction',
+            'checkNumber': checkNumber,
+            'point': point,
+            'evidence': evidence,
             'email': email,
           }),
         )
@@ -759,6 +797,17 @@ final verdictLandings = ValueNotifier<int>(0);
 // page uses it when it opens on a light index entry (2026-12-19).
 Future<Check?> Function(int number)? checkResolver;
 
+// Set by _HomeShellState alongside checkResolver: the library as
+// currently loaded (light entries once the index has applied). The
+// detail view reads it for the filing-heat count, and the Library
+// tab's Going Around section groups the same list (v0.9.30 staging).
+List<Check> Function()? libraryProvider;
+
+// Set alongside libraryProvider: the corrections currently loaded.
+// The claim detail reads it to mention a correction on the claim it
+// belongs to (the shelf itself lives in Support, Tam 2026-12-19).
+List<CorrectionEntry> Function()? correctionsProvider;
+
 // ---------- Living light: animated emblem, dust, glow, entrances ----------
 
 // Accessibility (A2, 2026-12-17): ambient animations honour the OS
@@ -1322,6 +1371,10 @@ class Check {
   final String filedUrl;
   final int? aiAgreementPct, refreshOf;
   final int confidencePct;
+  // Time-sensitive record (v0.9.30 staging): the facts underneath can
+  // move, so the detail view dates the verdict out loud. Absent in
+  // older records — parses to false.
+  final bool volatile;
   final List<Map<String, String>> evidence;
   final List<Map<String, String>> sources;
   // "What changed" highlights on a refresh or after a correction
@@ -1341,6 +1394,7 @@ class Check {
         filedUrl = _filedUrlOf(j),
         aiAgreementPct = j['aiAgreementPct'] as int?,
         refreshOf = j['refreshOf'] as int?,
+        volatile = j['volatile'] == true,
         restatement = j['restatement'],
         counterEvidence = j['counterEvidence'],
         caveats = j['caveats'],
@@ -1404,6 +1458,7 @@ class Check {
         filedUrl = (j['filedUrl'] ?? '') as String,
         aiAgreementPct = null,
         refreshOf = j['refreshOf'] as int?,
+        volatile = j['volatile'] == true,
         restatement = '',
         counterEvidence = '',
         caveats = '',
@@ -1441,7 +1496,9 @@ class Check {
     ];
     return sha256.convert(utf8.encode(parts.join('\n'))).toString() == hash;
   }
-  String get haystack => [
+  // Precomputed once (ceilings batch, 2026-12-19): this was a
+  // getter, rebuilt for every record on every keystroke.
+  late final String haystack = [
         claim,
         verdict,
         restatement,
@@ -1551,6 +1608,85 @@ class CorrectionEntry {
       );
 }
 
+// The corrections shelf (moved from the Library to Support,
+// Tam 2026-12-19): every upheld correction, on the record — paged
+// at five per page, like the web shelf, so the record can grow
+// without crowding Support.
+class CorrectionsShelf extends StatefulWidget {
+  final List<CorrectionEntry> corrections;
+  const CorrectionsShelf({super.key, required this.corrections});
+  @override
+  State<CorrectionsShelf> createState() => _CorrectionsShelfState();
+}
+
+class _CorrectionsShelfState extends State<CorrectionsShelf> {
+  int _page = 0;
+  static const int _pageSize = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final corrections = widget.corrections;
+    final pages = (corrections.length / _pageSize).ceil();
+    final page = pages == 0 ? 0 : _page.clamp(0, pages - 1);
+    final start = page * _pageSize;
+    final shown = corrections.isEmpty
+        ? const <CorrectionEntry>[]
+        : corrections.sublist(
+            start,
+            start + _pageSize > corrections.length
+                ? corrections.length
+                : start + _pageSize);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('Corrections \u2014 on the record',
+          style: TextStyle(
+              color: kCream, fontSize: 18, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      if (corrections.isEmpty)
+        const Text(
+            'No corrections yet. When we get something wrong, the fix is published here \u2014 dated, linked to its check, and never quietly edited away.',
+            style: TextStyle(color: kMuted))
+      else ...[
+        for (final c in shown)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(c.text,
+                      style: const TextStyle(color: kCream, height: 1.35)),
+                  const SizedBox(height: 4),
+                  Text(
+                      c.checkNumber != null
+                          ? '${c.date} \u00b7 Claim #${c.checkNumber!.toString().padLeft(3, '0')}'
+                          : c.date,
+                      style:
+                          const TextStyle(color: kMuted, fontSize: 12.5)),
+                ]),
+          ),
+        if (pages > 1)
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            TextButton(
+              onPressed: page > 0
+                  ? () => setState(() => _page = page - 1)
+                  : null,
+              child: const Text('← Previous',
+                  style: TextStyle(color: kGold)),
+            ),
+            Text('Page ${page + 1} of $pages',
+                style: const TextStyle(color: kMuted)),
+            TextButton(
+              onPressed: page < pages - 1
+                  ? () => setState(() => _page = page + 1)
+                  : null,
+              child:
+                  const Text('Next →', style: TextStyle(color: kGold)),
+            ),
+          ]),
+      ],
+    ]);
+  }
+}
+
 class BaitSummary {
   final int id;
   final String headline;
@@ -1608,6 +1744,7 @@ class _HomeShellState extends State<HomeShell>
   late final AnimationController _flashC = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 2600));
   bool _sfxOn = true;
+  bool _emblemOn = true;
   int _channelIdx = -1;
   bool _streamDown = false;
   String _channelName = '';
@@ -1617,6 +1754,8 @@ class _HomeShellState extends State<HomeShell>
   void initState() {
     super.initState();
     checkResolver = _resolveFullCheck;
+    libraryProvider = () => _checks;
+    correctionsProvider = () => _corrections;
     _loadChecks();
     _loadSummaries();
     _loadCorrections();
@@ -1649,6 +1788,34 @@ class _HomeShellState extends State<HomeShell>
   // fingerprint, Android shows an app chooser for these links instead
   // of opening the Shield directly.
   static const _deepLinkChannel = MethodChannel('shield/deeplinks');
+
+  // Home-screen widget (v0.9.30 staging; native side UNVERIFIED):
+  // after each library refresh the Dart side hands the live counts
+  // line and the latest claim's display verdict to MainActivity over
+  // this channel; the activity writes them as JSON into the app's
+  // files directory, where ShieldWidgetProvider reads them.
+  static const _widgetChannel = MethodChannel('shield/widget');
+
+  Future<void> _syncWidgetData() async {
+    try {
+      final counts =
+          '${_checks.length} claims checked \u00b7 ${_summaries.length} spoils \u00b7 ${_corrections.length} correction${_corrections.length == 1 ? '' : 's'} on the record';
+      var latest = '';
+      if (_checks.isNotEmpty) {
+        var top = _checks.first;
+        for (final c in _checks) {
+          if (c.number > top.number) top = c;
+        }
+        latest =
+            'Claim #${top.number} \u2014 ${displayVerdict(top.verdict, top.form)}';
+      }
+      await _widgetChannel.invokeMethod(
+          'updateWidget', jsonEncode({'counts': counts, 'latest': latest}));
+    } catch (_) {
+      // No native side answering (an older build, or the channel not
+      // wired): the widget simply keeps whatever it last showed.
+    }
+  }
 
   Future<void> _initDeepLinks() async {
     _deepLinkChannel.setMethodCallHandler((call) async {
@@ -2004,6 +2171,7 @@ class _HomeShellState extends State<HomeShell>
       } catch (_) {}
     }
     _libraryPrimed = true;
+    _syncWidgetData();
   }
 
   Future<void> _loadRequests() async {
@@ -2030,6 +2198,7 @@ class _HomeShellState extends State<HomeShell>
     final prefs = await SharedPreferences.getInstance();
     final on = prefs.getBool('music_on') ?? true;
     _sfxOn = prefs.getBool('verdict_sfx_on') ?? true;
+    final emblemOn = prefs.getBool('emblem_on') ?? true;
     // A fresh random track on every app start: seed the exclusion with
     // the track that was playing when the app was last closed, so the
     // first pick of a new session is never that one again.
@@ -2037,7 +2206,12 @@ class _HomeShellState extends State<HomeShell>
     if (last != null && last >= 0 && last < kMusicChannels.length) {
       _channelIdx = last;
     }
-    if (mounted) setState(() => _musicOn = on);
+    if (mounted) {
+      setState(() {
+        _musicOn = on;
+        _emblemOn = emblemOn;
+      });
+    }
     emblemMusicOn.value = on;
     if (on) _playRandom(announce: false);
   }
@@ -2153,6 +2327,15 @@ class _HomeShellState extends State<HomeShell>
       verdictLandings.value++;
       _runVerdictFlash();
     }
+  }
+
+  // Animation toggle (Tam, 2026-12-19): hide/show the Library
+  // header's living emblem, for screen estate. Sits in the AppBar
+  // beside the sound controls; persisted like them.
+  Future<void> _toggleEmblem() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) setState(() => _emblemOn = !_emblemOn);
+    await prefs.setBool('emblem_on', _emblemOn);
   }
 
   Future<void> _restoreOverlay() async {
@@ -2438,7 +2621,11 @@ class _HomeShellState extends State<HomeShell>
   Widget build(BuildContext context) {
     final pages = [
       LibraryPage(
-          checks: _checks, summaries: _summaries, corrections: _corrections),
+          checks: _checks,
+          summaries: _summaries,
+          corrections: _corrections,
+          emblemOn: _emblemOn,
+          onRefresh: _refreshLibrary),
       ClaimPage(
         prefill: _sharedText,
         onPrefillConsumed: () => _sharedText = null,
@@ -2462,12 +2649,29 @@ class _HomeShellState extends State<HomeShell>
             _fileRequest('\u{1F50D} Clickbait summary: $link',
                 queued: queued),
       ),
-      const SupportPage(),
+      SupportPage(corrections: _corrections),
       const SettingsPage(),
     ];
+    // Landscape rail (N5 follow-up, Tam's tap 2026-12-19): in short
+    // viewports the bottom bar becomes a side rail, returning its
+    // height to the reading area. Same tabs, same handler.
+    final railMode = MediaQuery.of(context).size.height < 460;
+    void onTab(int i) {
+      if (i == 1) _loadRequests();
+      setState(() => _tab = i);
+    }
+
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            icon: Icon(_emblemOn ? Icons.visibility : Icons.visibility_off,
+                color: _emblemOn ? kGold : kMuted),
+            tooltip: _emblemOn
+                ? 'Animation on - tap to hide'
+                : 'Animation off - tap to show',
+            onPressed: _toggleEmblem,
+          ),
           IconButton(
             icon: Icon(_sfxOn ? Icons.volume_up : Icons.volume_off,
                 color: _sfxOn ? kGold : kMuted),
@@ -2485,7 +2689,9 @@ class _HomeShellState extends State<HomeShell>
             onPressed: _toggleMusic,
           ),
         ],
-        bottom: _musicOn && _channelName.isNotEmpty
+        bottom: _musicOn &&
+                _channelName.isNotEmpty &&
+                MediaQuery.of(context).size.height >= 460
             ? PreferredSize(
                 preferredSize: const Size.fromHeight(34),
                 child: Row(
@@ -2516,11 +2722,72 @@ class _HomeShellState extends State<HomeShell>
               style: TextStyle(color: kCream, fontWeight: FontWeight.w600)),
         ]),
       ),
-      body: Stack(children: [
+      body: Row(children: [
+        if (railMode)
+          SafeArea(
+            top: false,
+            right: false,
+            child: NavigationRail(
+              backgroundColor: kPanel,
+              selectedIndex: _tab,
+              onDestinationSelected: onTab,
+              labelType: NavigationRailLabelType.selected,
+              destinations: const [
+                NavigationRailDestination(
+                    icon: GameNavIcon(
+                        asset: 'assets/icons/nav_book.png', index: 0),
+                    selectedIcon: GameNavIcon(
+                        asset: 'assets/icons/nav_book.png',
+                        index: 0,
+                        selected: true),
+                    label: Text('Library')),
+                NavigationRailDestination(
+                    icon: GameNavIcon(
+                        asset: 'assets/icons/nav_shield.png', index: 1),
+                    selectedIcon: GameNavIcon(
+                        asset: 'assets/icons/nav_shield.png',
+                        index: 1,
+                        selected: true),
+                    label: Text('Shield me')),
+                NavigationRailDestination(
+                    icon: GameNavIcon(
+                        asset: 'assets/icons/nav_magnifier.png', index: 2),
+                    selectedIcon: GameNavIcon(
+                        asset: 'assets/icons/nav_magnifier.png',
+                        index: 2,
+                        selected: true),
+                    label: Text('Summarize')),
+                NavigationRailDestination(
+                    icon: GameNavIcon(
+                        asset: 'assets/icons/nav_support.png', index: 3),
+                    selectedIcon: GameNavIcon(
+                        asset: 'assets/icons/nav_support.png',
+                        index: 3,
+                        selected: true),
+                    label: Text('Support')),
+                NavigationRailDestination(
+                    icon: GameNavIcon(
+                        asset: 'assets/icons/nav_gear.png', index: 4),
+                    selectedIcon: GameNavIcon(
+                        asset: 'assets/icons/nav_gear.png',
+                        index: 4,
+                        selected: true),
+                    label: Text('Settings')),
+              ],
+            ),
+          ),
+        Expanded(
+          child: Stack(children: [
         const Positioned.fill(child: DustField()),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 320),
-          child: KeyedSubtree(key: ValueKey<int>(_tab), child: pages[_tab]),
+        // Landscape room (N5, 2026-12-19): pages keep clear of the
+        // system nav rail and the gesture bar; the flash overlay
+        // below stays full-bleed on purpose.
+        SafeArea(
+          top: false,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 320),
+            child: KeyedSubtree(key: ValueKey<int>(_tab), child: pages[_tab]),
+          ),
         ),
         AnimatedBuilder(
           animation: _flashC,
@@ -2588,15 +2855,16 @@ class _HomeShellState extends State<HomeShell>
             );
           },
         ),
+          ]),
+        ),
       ]),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: railMode
+          ? null
+          : NavigationBar(
         backgroundColor: kPanel,
         indicatorColor: Colors.transparent,
         selectedIndex: _tab,
-        onDestinationSelected: (i) {
-          if (i == 1) _loadRequests();
-          setState(() => _tab = i);
-        },
+        onDestinationSelected: onTab,
         destinations: const [
           NavigationDestination(
               icon: GameNavIcon(asset: 'assets/icons/nav_book.png', index: 0),
@@ -2732,11 +3000,17 @@ class LibraryPage extends StatefulWidget {
   final List<Check> checks;
   final List<BaitSummary> summaries;
   final List<CorrectionEntry> corrections;
+  final bool emblemOn;
+  // Pull-to-refresh (v0.9.30): the shell owns the library data, so
+  // the page borrows its refresh.
+  final Future<void> Function()? onRefresh;
   const LibraryPage(
       {super.key,
       required this.checks,
       required this.summaries,
-      this.corrections = const []});
+      this.corrections = const [],
+      this.emblemOn = true,
+      this.onRefresh});
   @override
   State<LibraryPage> createState() => _LibraryPageState();
 }
@@ -2746,9 +3020,22 @@ class _LibraryPageState extends State<LibraryPage> {
   bool _spoils = false;
   int _page = 0;
   static const int _pageSize = 10;
+  // The search field keeps its own controller and focus node, held by
+  // this State, so a rebuild can never tear its editing state down
+  // mid-typing (keyboard fix, 2026-12-19).
+  final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
 
   List<T> _pageOf<T>(List<T> items) {
-    if (_q.isNotEmpty) return items;
+    // Search results page too (2026-12-19): every list that can
+    // crowd gets the pager — no unpaged exceptions.
     final start = _page * _pageSize;
     if (start >= items.length) return const [];
     final end =
@@ -2756,7 +3043,7 @@ class _LibraryPageState extends State<LibraryPage> {
     return items.sublist(start, end);
   }
 
-  bool _navVisible(int total) => _q.isEmpty && total > _pageSize;
+  bool _navVisible(int total) => total > _pageSize;
 
   Future<void> _jumpDialog(int pages) async {
     final ctrl = TextEditingController(text: '${_page + 1}');
@@ -2830,39 +3117,47 @@ class _LibraryPageState extends State<LibraryPage> {
       ),
     );
   }
-  // The corrections shelf closes the claims list (Tam, 2026-12-18:
-  // corrections live in the Library, under the record they correct).
-  Widget _correctionsShelf() {
-    final corrections = widget.corrections;
+  // Corrections live in Support now (Tam, 2026-12-19) —
+  // the shelf is the CorrectionsShelf widget, rendered
+  // by SupportPage. The Library keeps Going Around.
+
+  // Going around (v0.9.30 staging): the top-50 refresh families,
+  // at the foot of the Library. Root claim text, then one tappable
+  // row per member.
+  Widget _goingAround() {
+    final ordered = goingAroundRoots(widget.checks);
+    if (ordered.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 22),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 22),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Corrections \u2014 on the record',
+        const Text('Going around',
             style: TextStyle(
                 color: kCream, fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
-        if (corrections.isEmpty)
-          const Text(
-              'No corrections yet. When we get something wrong, the fix is published here \u2014 dated, linked to its check, and never quietly edited away.',
-              style: TextStyle(color: kMuted))
-        else
-          for (final c in corrections)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(c.text,
-                        style: const TextStyle(color: kCream, height: 1.35)),
-                    const SizedBox(height: 4),
-                    Text(
-                        c.checkNumber != null
-                            ? '${c.date} \u00b7 Claim #${c.checkNumber!.toString().padLeft(3, '0')}'
-                            : c.date,
-                        style:
-                            const TextStyle(color: kMuted, fontSize: 12.5)),
-                  ]),
+        const Text('Some claims keep coming back.',
+            style: TextStyle(color: kMuted)),
+        const SizedBox(height: 10),
+        for (final r in ordered) ...[
+          Text(
+              widget.checks.firstWhere((c) => c.number == r).claim,
+              style: const TextStyle(
+                  color: kCream, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          for (final m in familyMembers(r, widget.checks))
+            InkWell(
+              onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => CheckDetailPage(check: m))),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Text(
+                    'Claim #${m.number.toString().padLeft(3, '0')} \u00b7 ${displayVerdict(m.verdict, m.form)} \u00b7 ${m.checkedDate}',
+                    style: const TextStyle(color: kGold, fontSize: 13.5)),
+              ),
             ),
+          const SizedBox(height: 12),
+        ],
       ]),
     );
   }
@@ -2890,10 +3185,16 @@ class _LibraryPageState extends State<LibraryPage> {
     // together, and the list can never be starved. Portrait keeps the
     // pinned header exactly as before.
     return LayoutBuilder(builder: (context, constraints) {
-      final compact = constraints.maxHeight < 460;
+      // Compact is judged by the screen's own height, never by the
+      // keyboard-shrunk constraint: opening the keyboard collapses the
+      // constraint height, flipping the layout mode remounts the
+      // search field and kills its keyboard mid-open (device report
+      // on v0.9.29, 2026-12-19). Screen height does not move when
+      // the keyboard does.
+      final compact = MediaQuery.of(context).size.height < 460;
       final header = Column(children: [
         SizedBox(height: compact ? 4 : 10),
-        ShieldEmblem(size: compact ? 54 : 118),
+        if (widget.emblemOn) ShieldEmblem(size: compact ? 54 : 118),
         const SizedBox(height: 2),
         Text(
             _spoils
@@ -2932,6 +3233,8 @@ class _LibraryPageState extends State<LibraryPage> {
         Padding(
           padding: EdgeInsets.all(compact ? 8 : 12),
           child: TextField(
+            controller: _searchController,
+            focusNode: _searchFocus,
             onChanged: (v) => setState(() {
               _q = v;
               _page = 0;
@@ -2986,20 +3289,75 @@ class _LibraryPageState extends State<LibraryPage> {
             for (var k = 0; k < items.length; k++)
               FadeIn(delayMs: k * 70, child: _CheckCard(check: items[k])),
             if (_navVisible(shown.length)) _navBar(shown.length),
-            _correctionsShelf(),
+            _goingAround(),
           ];
         }
       }
+      Widget scrollable(List<Widget> kids) => ListView(
+          physics: const AlwaysScrollableScrollPhysics(), children: kids);
+      Widget refreshable(List<Widget> kids) => widget.onRefresh == null
+          ? scrollable(kids)
+          : RefreshIndicator(
+              color: kGold,
+              backgroundColor: kPanel,
+              onRefresh: widget.onRefresh!,
+              child: scrollable(kids));
       if (compact) {
-        return ListView(children: [header, ...content]);
+        return refreshable([header, ...content]);
       }
       return Column(children: [
         header,
-        Expanded(child: ListView(children: content)),
+        Expanded(child: refreshable(content)),
       ]);
     });
   }
 }
+// Refresh families (v0.9.30 staging): a claim and every record
+// chained to it by refreshOf form one family. The root is the member
+// whose own refreshOf ancestor is no longer in the loaded library.
+int familyRootNumber(Check c, List<Check> all) {
+  final byNumber = {for (final x in all) x.number: x};
+  var cur = c;
+  final seen = <int>{cur.number};
+  while (cur.refreshOf != null &&
+      byNumber.containsKey(cur.refreshOf) &&
+      seen.add(cur.refreshOf!)) {
+    cur = byNumber[cur.refreshOf]!;
+  }
+  return cur.number;
+}
+
+// The family's members, oldest first.
+List<Check> familyMembers(int root, List<Check> all) {
+  final members =
+      all.where((c) => familyRootNumber(c, all) == root).toList();
+  members.sort((a, b) => a.number.compareTo(b.number));
+  return members;
+}
+
+// The families the Going Around section shows, on both surfaces
+// (Tam, 2026-12-19): two or more members, most-checked first,
+// newest activity breaks ties, top 50 only. Roots, in display order.
+List<int> goingAroundRoots(List<Check> all) {
+  final roots = <int>{};
+  for (final c in all) {
+    final root = familyRootNumber(c, all);
+    if (familyMembers(root, all).length > 1) roots.add(root);
+  }
+  final ordered = roots.toList()
+    ..sort((a, b) {
+      final byCount = familyMembers(b, all)
+          .length
+          .compareTo(familyMembers(a, all).length);
+      if (byCount != 0) return byCount;
+      int newest(int r) => familyMembers(r, all)
+          .map((c) => c.number)
+          .reduce((x, y) => x > y ? x : y);
+      return newest(b).compareTo(newest(a));
+    });
+  return ordered.take(50).toList();
+}
+
 // Display form (Tam, 2026-12-17): the stored verdict stays canonical
 // (behind the scenes TRUE = yes); a polar question is answered in
 // yes/no words. Colours always follow the canonical verdict.
@@ -3350,6 +3708,151 @@ class _WatchButtonState extends State<_WatchButton> {
   }
 }
 
+// The correction form on the claim detail page (v0.9.30) — the app
+// half of the web form. The burden is the node's: name the exact
+// statement, give the evidence, leave an email for the outcome.
+// Local checks mirror the endpoint's own sentences; the endpoint
+// still has the final word and its refusals surface verbatim.
+class CorrectionForm extends StatefulWidget {
+  final int checkNumber;
+  const CorrectionForm({super.key, required this.checkNumber});
+  @override
+  State<CorrectionForm> createState() => _CorrectionFormState();
+}
+
+class _CorrectionFormState extends State<CorrectionForm> {
+  final _point = TextEditingController();
+  final _evidence = TextEditingController();
+  final _email = TextEditingController();
+  bool _open = false;
+  bool _busy = false;
+  bool _sent = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((prefs) {
+      final saved = prefs.getString('watchEmail') ?? '';
+      if (saved.isNotEmpty && mounted && _email.text.isEmpty) {
+        _email.text = saved;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _point.dispose();
+    _evidence.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  void _complain(String msg) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> _send() async {
+    final point = _point.text.trim();
+    final evidence = _evidence.text.trim();
+    final email = _email.text.trim();
+    if (point.length < 20) {
+      _complain(
+          'Say exactly which statement you believe is wrong \u2014 a correction needs a specific point, in your own words.');
+      return;
+    }
+    if (evidence.length < 20) {
+      _complain(
+          'Give the evidence \u2014 the source or link that shows the point. A correction is checked against evidence, just like a claim.');
+      return;
+    }
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      _complain(
+          'A valid email is needed for a correction \u2014 the outcome has to reach you.');
+      return;
+    }
+    setState(() => _busy = true);
+    final (status, err) =
+        await postCorrectionStatus(widget.checkNumber, point, evidence, email);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (status == 426) {
+      await showVersionRetiredDialog(context);
+      return;
+    }
+    if (status != 200) {
+      _complain(err ??
+          'That did not reach the Shield \u2014 please try again in a moment.');
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('watchEmail', email);
+    if (!mounted) return;
+    setState(() => _sent = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_sent) {
+      return const Text(
+          'Thank you \u2014 your correction is in the queue. It will be checked against the evidence, in arrival order, and the outcome emailed to you. If it holds up, the fix goes on the public record.',
+          style: TextStyle(color: kCream, height: 1.35));
+    }
+    if (!_open) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          onPressed: () => setState(() => _open = true),
+          icon: const Icon(Icons.edit_note, color: kGold, size: 18),
+          label: const Text('File a correction',
+              style: TextStyle(color: kCream)),
+          style:
+              OutlinedButton.styleFrom(side: const BorderSide(color: kGold)),
+        ),
+      );
+    }
+    InputDecoration field(String hint) => InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(color: kMuted),
+          filled: true,
+          fillColor: kPanel,
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      TextField(
+        controller: _point,
+        maxLines: 3,
+        style: const TextStyle(color: kCream),
+        decoration: field('Exactly which statement is wrong'),
+      ),
+      const SizedBox(height: 10),
+      TextField(
+        controller: _evidence,
+        maxLines: 3,
+        style: const TextStyle(color: kCream),
+        decoration: field('The evidence \u2014 a source or link'),
+      ),
+      const SizedBox(height: 10),
+      TextField(
+        controller: _email,
+        keyboardType: TextInputType.emailAddress,
+        style: const TextStyle(color: kCream),
+        decoration: field('Email for the outcome'),
+      ),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        onPressed: _busy ? null : _send,
+        icon: const Icon(Icons.send, color: kGold, size: 18),
+        label: Text(_busy ? 'Sending\u2026' : 'Send the correction',
+            style: const TextStyle(color: kCream)),
+        style: OutlinedButton.styleFrom(side: const BorderSide(color: kGold)),
+      ),
+    ]);
+  }
+}
+
 // Paged library (2026-12-19): the detail page may open on a LIGHT
 // record (from the index — claim, verdict, confidence, date). The full
 // record is fetched on open via checkResolver and swapped in when it
@@ -3408,6 +3911,19 @@ class _CheckDetailView extends StatelessWidget {
   const _CheckDetailView({required this.check});
   @override
   Widget build(BuildContext context) {
+    // Filing heat (v0.9.30 staging): how many times this claim's
+    // family has been checked, counted over the loaded library.
+    // Counts only — never a vote.
+    final library = libraryProvider?.call() ?? const <Check>[];
+    final root =
+        library.isEmpty ? check.number : familyRootNumber(check, library);
+    final heat = library.isEmpty ? 0 : familyMembers(root, library).length;
+    // Section mentions (Tam, 2026-12-19): when Going Around or the
+    // corrections shelf tags this claim, the detail says so.
+    final goingAround = heat > 1 && goingAroundRoots(library).contains(root);
+    final corrected =
+        (correctionsProvider?.call() ?? const <CorrectionEntry>[])
+            .any((e) => e.checkNumber == check.number);
     return Scaffold(
       appBar:
           AppBar(title: Text('Claim #${check.number.toString().padLeft(3, '0')}')),
@@ -3438,6 +3954,25 @@ class _CheckDetailView extends StatelessWidget {
                 ? 'Checked ${fmtCheckedAt(check.checkedAt)}'
                 : 'Checked ${check.checkedDate}',
             style: const TextStyle(color: kMuted, fontSize: 13)),
+        if (check.volatile) ...[
+          const SizedBox(height: 6),
+          Text(
+              'Facts like these can move \u2014 this verdict speaks as of ${check.checkedDate}.',
+              style: const TextStyle(color: kMuted, fontSize: 13)),
+        ],
+        if (heat > 1) ...[
+          const SizedBox(height: 6),
+          Text(
+              goingAround
+                  ? 'Going around \u2014 checked $heat times'
+                  : 'Checked $heat times',
+              style: const TextStyle(color: kMuted, fontSize: 13)),
+        ],
+        if (corrected) ...[
+          const SizedBox(height: 6),
+          const Text('Corrected \u2014 see the record in Support',
+              style: TextStyle(color: kMuted, fontSize: 13)),
+        ],
         if (check.hash.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(
@@ -3566,6 +4101,13 @@ class _CheckDetailView extends StatelessWidget {
           label: const Text('Cite this verdict',
               style: TextStyle(color: kCream)),
         ),
+        const SizedBox(height: 24),
+        const _H('Think we got something wrong?'),
+        const Text(
+            'Corrections are verified against evidence, in arrival order \u2014 they never jump the queue. If one holds up, the fix is published on the record, where everyone can see it.',
+            style: TextStyle(color: kMuted)),
+        const SizedBox(height: 10),
+        CorrectionForm(checkNumber: check.number),
         const SizedBox(height: 24),
       ]),
     );
@@ -3838,17 +4380,24 @@ class _ClaimPageState extends State<ClaimPage> {
     // maximum font size the enlarged form pushes it below the fold if
     // it rides in the scroll — pinned under a SafeArea, it stays
     // reachable at any text scale and clear of the nav bar.
+    // Landscape room (N5, 2026-12-19): in short viewports the title
+    // shrinks and the explainer steps aside — the form is the content.
+    final compact = MediaQuery.of(context).size.height < 460;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('Into the light',
+      Text('Into the light',
           style: TextStyle(
-              color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 6),
-      const Text(
-          'However it arrives — typed, pasted, shared from another app, or read from a screenshot. No account. The full five-angle check takes minutes to hours; early signals are not a verdict.',
-          style: TextStyle(color: kMuted)),
-      const SizedBox(height: 12),
+              color: kCream,
+              fontSize: compact ? 18 : 22,
+              fontWeight: FontWeight.bold)),
+      if (!compact) ...[
+        const SizedBox(height: 6),
+        const Text(
+            'However it arrives — typed, pasted, shared from another app, or read from a screenshot. No account. The full five-angle check takes minutes to hours; early signals are not a verdict.',
+            style: TextStyle(color: kMuted)),
+      ],
+      SizedBox(height: compact ? 8 : 12),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: TextField(
@@ -4161,17 +4710,24 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
     // maximum font size the enlarged form pushes it below the fold if
     // it rides in the scroll; pinned under a SafeArea it stays
     // reachable at any text scale and clear of the nav bar.
+    // Landscape room (N5, 2026-12-19): same compact treatment as the
+    // claim form — smaller title, explainer steps aside.
+    final compact = MediaQuery.of(context).size.height < 460;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('Clickbait Summary 🔍',
+      Text('Clickbait Summary 🔍',
           style: TextStyle(
-              color: kCream, fontSize: 22, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 6),
-      const Text(
-          'Paste the link everyone is teasing. The Shield reads it for you, pulls out the answer the headline is hiding, and writes a short summary you can copy-paste — so nobody has to waste the click.',
-          style: TextStyle(color: kMuted)),
-      const SizedBox(height: 14),
+              color: kCream,
+              fontSize: compact ? 18 : 22,
+              fontWeight: FontWeight.bold)),
+      if (!compact) ...[
+        const SizedBox(height: 6),
+        const Text(
+            'Paste the link everyone is teasing. The Shield reads it for you, pulls out the answer the headline is hiding, and writes a short summary you can copy-paste — so nobody has to waste the click.',
+            style: TextStyle(color: kMuted)),
+      ],
+      SizedBox(height: compact ? 8 : 14),
       TextField(
         controller: _controller,
         style: const TextStyle(color: kCream),
@@ -5089,7 +5645,8 @@ class _OverlayToggleState extends State<OverlayToggle> {
 // ---------- Support ----------
 
 class SupportPage extends StatelessWidget {
-  const SupportPage({super.key});
+  final List<CorrectionEntry> corrections;
+  const SupportPage({super.key, this.corrections = const []});
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.all(16), children: [
@@ -5207,6 +5764,8 @@ class SupportPage extends StatelessWidget {
         label: const Text('Copy code', style: TextStyle(color: kCream)),
       ),
       ],
+      const SizedBox(height: 28),
+      CorrectionsShelf(corrections: corrections),
       const SizedBox(height: 28),
       const Text('For agents',
           style: TextStyle(
