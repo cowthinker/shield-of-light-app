@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.38';
+const kAppVersion = '0.9.39';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -291,8 +291,8 @@ Future<String?> showPriorMatchSheet(
               const SizedBox(height: 10),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: kGold),
-                onPressed: () => Navigator.of(ctx).pop('record'),
-                child: const Text('Add to the record as is',
+                onPressed: () => Navigator.of(ctx).pop('none'),
+                child: const Text('That\u2019s all I needed',
                     style:
                         TextStyle(color: kInk, fontWeight: FontWeight.bold)),
               ),
@@ -300,15 +300,15 @@ Future<String?> showPriorMatchSheet(
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: kGold)),
-                onPressed: () => Navigator.of(ctx).pop('full'),
-                child: const Text('Run a full Shield check',
+                onPressed: () => Navigator.of(ctx).pop('record'),
+                child: const Text('Add to the record as is',
                     style: TextStyle(color: kGold)),
               ),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: kMuted)),
-                onPressed: () => Navigator.of(ctx).pop('none'),
-                child: const Text('That\u2019s all I needed',
+                onPressed: () => Navigator.of(ctx).pop('full'),
+                child: const Text('Run a full Shield check',
                     style: TextStyle(color: kMuted)),
               ),
             ]),
