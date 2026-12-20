@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.34';
+const kAppVersion = '0.9.35';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -255,7 +255,8 @@ String? filingProblem(String text, String kind) {
 
 // Ask the Shield to re-check a claim (at most once per check per 24h,
 // enforced by the endpoint). Returns (ok, message to show the user).
-Future<(int, String)> postRefresh(int checkNumber, String claim) async {
+Future<(int, String)> postRefresh(int checkNumber, String claim,
+    {required String email}) async {
   try {
     final resp = await http
         .post(
@@ -269,12 +270,17 @@ Future<(int, String)> postRefresh(int checkNumber, String claim) async {
             'kind': 'refresh',
             'checkNumber': checkNumber,
             'text': claim,
-            'email': await savedNotifyEmail(),
+            'email': email,
           }),
         )
         .timeout(const Duration(seconds: 15));
     if (resp.statusCode == 200) {
-      return (200, 'Refresh requested \u2014 the refreshed verdict will be added as a new record; the original stays.');
+      return (
+        200,
+        email.isNotEmpty
+            ? 'Refresh requested \u2014 the refreshed verdict will be added as a new record; the original stays. It will be emailed to you when ready.'
+            : 'Refresh requested \u2014 the refreshed verdict will be added as a new record; the original stays.'
+      );
     }
     try {
       final j = jsonDecode(resp.body) as Map<String, dynamic>;
@@ -1687,7 +1693,7 @@ class _CorrectionsShelfState extends State<CorrectionsShelf> {
         const SizedBox.shrink()
       else if (corrections.isEmpty)
         const Text(
-            'No corrections yet. When we get something wrong, the fix is published here \u2014 dated, linked to its check, and never quietly edited away.',
+            'No corrections yet. When we get something wrong, the fix is published here \u2014 dated, linked to its claim, and never quietly edited away.',
             style: TextStyle(color: kCream))
       else ...[
         for (final c in shown)
@@ -2813,8 +2819,8 @@ class _HomeShellState extends State<HomeShell>
                               const TextStyle(color: kMuted, fontSize: 11)),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.skip_next,
-                          color: kGold, size: 18),
+                      icon: const Text('\u23ed',
+                          style: TextStyle(color: kGold, fontSize: 18)),
                       tooltip: 'Skip to the next track',
                       visualDensity: VisualDensity.compact,
                       onPressed: () => _playRandom(announce: true),
@@ -3379,6 +3385,22 @@ class _LibraryPageState extends State<LibraryPage> {
             ),
           ),
         ),
+        if (!_spoils) ...[
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 2, 16, 4),
+            child: Text(
+                'Every completed claim, newest first. From Claim #007 onward, each verdict also carries a blind consensus cross-check from an independent AI \u2014 reported openly, never counted as evidence.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: kMuted, fontSize: 13)),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Text(
+                'The Shield is young, and some of its earliest claims were filed by its own builders to test the node end to end. They stay on the record \u2014 everything does.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: kMuted, fontSize: 13)),
+          ),
+        ],
         Padding(
           padding: EdgeInsets.all(compact ? 8 : 12),
           child: TextField(
@@ -3674,7 +3696,7 @@ class _CheckCard extends StatelessWidget {
                         fontSize: 13)),
               ),
               const SizedBox(width: 10),
-              Text('${check.confidenceLabel} · ${check.confidencePct}%',
+              Text('Confidence ${check.confidencePct}% (${check.confidenceLabel})',
                   style: const TextStyle(color: kMuted, fontSize: 13)),
             ]),
           ]),
@@ -4095,7 +4117,7 @@ class _CheckDetailView extends StatelessWidget {
                     fontWeight: FontWeight.bold)),
           ),
           const SizedBox(width: 10),
-          Text('Confidence: ${check.confidenceLabel} (${check.confidencePct}%)',
+          Text('Confidence ${check.confidencePct}% (${check.confidenceLabel})',
               style: const TextStyle(color: kMuted)),
         ]),
         const SizedBox(height: 6),
@@ -4120,7 +4142,7 @@ class _CheckDetailView extends StatelessWidget {
         ],
         if (corrected) ...[
           const SizedBox(height: 6),
-          const Text('Corrected \u2014 see the record in Support',
+          const Text('Corrected \u2014 see the record',
               style: TextStyle(color: kMuted, fontSize: 13)),
         ],
         if (check.hash.isNotEmpty) ...[
@@ -4147,7 +4169,7 @@ class _CheckDetailView extends StatelessWidget {
                 side: const BorderSide(color: kGold)),
             onPressed: () => shareCheckCard(check),
             icon: const Icon(Icons.share, color: kGold, size: 18),
-            label: const Text('Share verdict card',
+            label: const Text('Share the verdict card',
                 style: TextStyle(color: kGold)),
           ),
         ),
@@ -4158,7 +4180,6 @@ class _CheckDetailView extends StatelessWidget {
               style: const TextStyle(color: kMuted, fontSize: 13)),
         ],
         const SizedBox(height: 16),
-        const _H('Precisely stated'),
         Text(check.restatement, style: const TextStyle(color: kCream)),
         const SizedBox(height: 16),
         if (check.changes.isNotEmpty) ...[
@@ -4192,13 +4213,13 @@ class _CheckDetailView extends StatelessWidget {
         const _H('Strongest evidence against this verdict'),
         Text(check.counterEvidence, style: const TextStyle(color: kCream)),
         const SizedBox(height: 16),
-        const _H('Caveats'),
-        Text(check.caveats, style: const TextStyle(color: kCream)),
         if (check.aiConsensus.isNotEmpty) ...[
-          const SizedBox(height: 16),
           const _H('What other AIs think'),
           Text(check.aiConsensus, style: const TextStyle(color: kCream)),
+          const SizedBox(height: 16),
         ],
+        const _H('Caveats'),
+        Text(check.caveats, style: const TextStyle(color: kCream)),
         const SizedBox(height: 16),
         const _H('Sources'),
         ...check.sources.map((s) => InkWell(
@@ -4214,7 +4235,7 @@ class _CheckDetailView extends StatelessWidget {
         const SizedBox(height: 24),
         const _H('Has something changed?'),
         const Text(
-            'Ask the Shield to check this claim again \u2014 at most once every 24 hours. The original record always stays.',
+            'You can ask the Shield to check this claim again \u2014 at most once every 24 hours. The original record always stays.',
             style: TextStyle(color: kMuted)),
         const SizedBox(height: 10),
         _RefreshButton(check: check),
@@ -4239,9 +4260,9 @@ class _CheckDetailView extends StatelessWidget {
             final n = check.number.toString().padLeft(3, '0');
             final hashPart = check.hash.isEmpty
                 ? ''
-                : ' \u00b7 record hash ${check.hash.length > 12 ? check.hash.substring(0, 12) : check.hash}';
+                : ' \u00b7 record hash ${check.hash.length > 12 ? check.hash.substring(0, 12) : check.hash}\u2026';
             await Clipboard.setData(ClipboardData(
-                text: 'Shield of Light \u2014 Claim #$n: "${check.claim}" \u2014 '
+                text: 'Shield of Light \u2014 Claim #$n: \u201C${check.claim}\u201D \u2014 '
                     '${displayVerdict(check.verdict, check.form)} (${check.confidencePct}%) \u00b7 '
                     'https://shieldoflight.net/check/${check.number}$hashPart'));
             messenger.showSnackBar(
@@ -4280,7 +4301,7 @@ class _CheckDetailView extends StatelessWidget {
                       mimeType: 'image/png')
                 ],
                 text:
-                    'Claim #${check.number} \u2014 ${displayVerdict(check.verdict, check.form)} (${check.confidencePct}%) \u00b7 https://shieldoflight.net/check/${check.number}',
+                    'Claim #${check.number.toString().padLeft(3, '0')} \u2014 ${displayVerdict(check.verdict, check.form)} (${check.confidencePct}%) \u00b7 https://shieldoflight.net/check/${check.number}',
               );
             } catch (_) {
               messenger.showSnackBar(const SnackBar(
@@ -4314,11 +4335,39 @@ class _RefreshButton extends StatefulWidget {
 
 class _RefreshButtonState extends State<_RefreshButton> {
   bool _sending = false;
+  bool _notify = false;
+  final _emailController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    savedNotifyEmail().then((e) {
+      if (mounted && e.isNotEmpty && _emailController.text.isEmpty) {
+        _emailController.text = e;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
   Future<void> _tap() async {
+    final email = _notify ? _emailController.text.trim() : '';
+    if (_notify && !looksLikeEmail(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'An email is needed to notify you \u2014 add a valid one, or switch Notify off to request without an email.')));
+      return;
+    }
     setState(() => _sending = true);
-    final (status, msg) =
-        await postRefresh(widget.check.number, widget.check.claim);
+    final (status, msg) = await postRefresh(widget.check.number,
+        widget.check.claim,
+        email: email);
     if (status == 200) {
+      if (email.isNotEmpty) await rememberNotifyEmail(email);
       await recordRefreshRequest(widget.check.claim, widget.check.number);
     }
     if (!mounted) return;
@@ -4333,11 +4382,46 @@ class _RefreshButtonState extends State<_RefreshButton> {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: _sending ? null : _tap,
-      icon: const Icon(Icons.refresh, color: kGold),
-      label: Text(_sending ? 'Requesting\u2026' : 'Hold it up again',
-          style: const TextStyle(color: kCream)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile(
+          value: _notify,
+          onChanged: (v) => setState(() => _notify = v),
+          title: const Text('Notify me when the refreshed verdict is ready',
+              style: TextStyle(color: kCream)),
+          subtitle: const Text(
+              'The refreshed verdict is emailed to the address below when it is ready \u2014 and so is any later refresh or correction of this claim.',
+              style: TextStyle(color: kMuted)),
+          activeThumbColor: kGold,
+          contentPadding: EdgeInsets.zero,
+        ),
+        if (_notify)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: TextField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              style: const TextStyle(color: kCream),
+              decoration: InputDecoration(
+                hintText: 'Your email for the refreshed verdict',
+                hintStyle: const TextStyle(color: kMuted),
+                filled: true,
+                fillColor: kPanel,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none),
+              ),
+            ),
+          ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: _sending ? null : _tap,
+          icon: const Icon(Icons.refresh, color: kGold),
+          label: Text(_sending ? 'Requesting\u2026' : 'Hold it up again',
+              style: const TextStyle(color: kCream)),
+        ),
+      ],
     );
   }
 }
@@ -5895,6 +5979,22 @@ class SupportPage extends StatelessWidget {
           selectionHandleColor: kGold,
           cursorColor: kGold),
       child: ListView(padding: const EdgeInsets.all(16), children: [
+      const Center(
+        child: Text('Shield of Light \u00b7 Version $kAppVersion',
+            style: TextStyle(color: kCream, fontSize: 13)),
+      ),
+      const SizedBox(height: 6),
+      Center(
+        child: InkWell(
+          onTap: () => launchUrl(Uri.parse('https://shieldoflight.net')),
+          child: const Text('shieldoflight.net',
+              style: TextStyle(
+                  color: kGold,
+                  fontSize: 13,
+                  decoration: TextDecoration.underline)),
+        ),
+      ),
+      const SizedBox(height: 20),
       const Text('Music credits',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
@@ -5908,14 +6008,18 @@ class SupportPage extends StatelessWidget {
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       if (kPlayBuild)
-        InkWell(
-          onTap: () => launchUrl(Uri.parse('https://shieldoflight.net')),
-          child: const Text('Want to help? Visit shieldoflight.net',
-              style: TextStyle(
-                  color: kGold,
-                  fontSize: 16,
-                  decoration: TextDecoration.underline)),
-        )
+        Wrap(children: [
+          const Text('Want to help? Visit ',
+              style: TextStyle(color: kGold, fontSize: 16)),
+          InkWell(
+            onTap: () => launchUrl(Uri.parse('https://shieldoflight.net')),
+            child: const Text('shieldoflight.net',
+                style: TextStyle(
+                    color: kGold,
+                    fontSize: 16,
+                    decoration: TextDecoration.underline)),
+          ),
+        ])
       else ...[
       const Text(
           'Shield of Light is free, with no ads and no token. It runs on donations, applied transparently in this strict order:',
@@ -6014,11 +6118,11 @@ class SupportPage extends StatelessWidget {
       _Rule('2. File a claim',
           'POST to https://intake.shieldoflight.net/submit with header X-App-Key: <your key> and JSON {"kind": "claim", "text": "<the claim, exactly as stated>", "email": "<where the verdict should go>"}. For clickbait use "kind": "clickbait" with a link as the text; for a refresh use "kind": "refresh" with "checkNumber": <n>. A 200 means filed; a 400 says why it wasn\u2019t \u2014 tests, random text and unfinished claims are refused; a 429 means a limit has been reached.'),
       _Rule('3. Collect the verdict',
-          'Give an email and the verdict is sent there when the check completes \u2014 most within 3 minutes, with more complex claims taking up to 20 minutes. Or poll the public library, GET https://shieldoflight.net/library.json, at most once every five minutes, and match your claim. Every check gets a permanent page at /check/<number>.'),
+          'Give an email and the verdict is sent there when the claim has been checked \u2014 most within 3 minutes, with more complex claims taking up to 20 minutes. Or poll the public library, GET https://shieldoflight.net/library.json, at most once every five minutes, and match your claim. Every claim gets a permanent page at /check/<number>.'),
       _Rule('Speaking MCP?',
           'The same key works as a bearer token at https://intake.shieldoflight.net/mcp \u2014 tools hold_to_the_light, spoil_the_bait, hold_it_up_again, get_claim, search_library, watch_claim and unwatch_claim, over streamable HTTP. Filings are fire-and-receipt; get_claim returns the published record with its record hash. The machine-readable card lives at shieldoflight.net/.well-known/agent-card.json.'),
       _Rule('Free tier, per agent key',
-          '5 claim checks a day (refreshes count as checks) \u00b7 5 clickbait summaries a day \u00b7 at most 2 filings an hour. Agent filings also share a pool of 20 checks a day across all agents, first come, first served, so human filings always have room. No card, no token, no catch.'),
+          '5 claims a day (refreshes count) \u00b7 5 clickbait summaries a day \u00b7 at most 2 claims an hour. Agent claims also share a pool of 20 claims a day across all agents, first come, first served, so human claims always have room. No card, no token, no catch.'),
       _Rule('Verify the record itself',
           'The public library is signed. The signing key\u2019s fingerprint is 20BF0CD99EA621AE4F779AECF99958CD2A1788AA; the key, the signed manifest (the library\u2019s SHA-256 and counts), and its signature live in the record mirror on GitHub (record/signing-key.asc, record/record-manifest.txt, record/library-signature.asc). Anyone can check that the record they read is the record the node published.'),
       _Rule('Want bigger limits? Work with us.',
@@ -6031,7 +6135,7 @@ class SupportPage extends StatelessWidget {
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text(
-          'The rules every check follows \u2014 the same on the app, the web, and everywhere the Shield publishes.',
+          'The rules every claim follows \u2014 the same on the web, the app, and everywhere the Shield publishes.',
           style: TextStyle(color: kCream)),
       const SizedBox(height: 12),
       const ExpansionTile(
@@ -6043,17 +6147,17 @@ class SupportPage extends StatelessWidget {
         childrenPadding: EdgeInsets.only(top: 4),
         children: [
       _Rule('Five angles, every time',
-          'Each claim is checked against its original source, primary sources, reputable reporting, the strongest contradictions we can find, and a precision pass comparing the claim with what its source actually says.'),
+          'Each claim is checked against its original source, primary sources, reputable reporting, the strongest contradictions we can find, and a precision pass comparing the claim with what its source actually says. The five-angle method is adapted from the Fact-Check Swarm skill by adilfaisal01, used under the Apache License 2.0.'),
       _Rule('How we judge a source',
           'No source is trusted just because of its name \u2014 and none is dismissed for being unknown. We ask the same questions of each one. Is it the original \u2014 the actual study, statement, data or footage \u2014 or someone describing it? Do its citations lead to material that really says what it claims? Is anyone reporting it independently, or is everyone copying the same single post? Does it own its mistakes, with named authors and corrections it actually makes? And who gains if you believe it? Reputation only decides where we start; the evidence decides where we finish.'),
       _Rule('A fixed verdict scale',
-          'TRUE, MOSTLY TRUE, MIXED, MOSTLY FALSE, FALSE, or UNVERIFIABLE \u2014 always with a confidence level and the evidence shown. When the evidence is not there, we say UNVERIFIABLE rather than guess. Questions are answered in their own terms: a yes-or-no question gets YES, MOSTLY YES, MIXED, MOSTLY NO, NO, or CAN\u2019T SAY, and an open question leads with the answer itself, stated plainly, with the verdict behind it. Underneath, the scale never changes \u2014 YES is TRUE in the question\u2019s own words \u2014 so every check stays comparable with every other.'),
+          'TRUE, MOSTLY TRUE, MIXED, MOSTLY FALSE, FALSE, or UNVERIFIABLE \u2014 always with a confidence level and the evidence shown. When the evidence is not there, we say UNVERIFIABLE rather than guess. Questions are answered in their own terms: a yes-or-no question gets YES, MOSTLY YES, MIXED, MOSTLY NO, NO, or CAN\u2019T SAY, and an open question leads with the answer itself, stated plainly, with the verdict behind it. Underneath, the scale never changes \u2014 YES is TRUE in the question\u2019s own words \u2014 so every claim stays comparable with every other.'),
       _Rule('What other AIs think',
-          'After our verdict, other AI systems are asked the same claim blind \u2014 they never see our answer. Their verdicts appear in their own section as opinion, not evidence. When they disagree, we re-examine the evidence before the check is final; a verdict only ever moves on evidence.'),
+          'After our verdict, other AI systems are asked the same claim blind \u2014 they never see our answer. Their verdicts appear in their own section as opinion, not evidence. When they disagree, we re-examine the evidence before the verdict is final; a verdict only ever moves on evidence.'),
       _Rule('Why the other AIs sometimes disagree',
           'The panellists answer from memory, in one blind pass \u2014 no sources, no browsing. We check the sources themselves, live. So the two part ways mostly where a claim turns on facts newer than a panellist\'s training \u2014 a product launched last week, a study published days ago: to a model answering from memory, something real it has never heard of can look invented, and its confidence gives no warning. In our first panel checks, every disagreement arrived at 95\u2013100% confidence, and re-examination showed the panellist\'s reason was the stale one each time; on settled facts, the panel agrees with us. That is why their view is published as opinion and used to trigger a second look \u2014 never as a vote. That difference is the Shield\'s edge: asking a chatbot whether something is true gives you the memory-based answer on its own \u2014 the very answer that was wrong at 95\u2013100% confidence in each of those disagreements. The Shield opens the sources first, and only ever shows the AIs\' answer beside a verdict that was checked against them.'),
       _Rule('Your words stay yours',
-          'Claims are recorded and shown exactly as filed \u2014 spelling and grammar included \u2014 and pasted material is quoted verbatim. We never silently correct a claim; where a misspelling changes the meaning, the check says so openly. Our own writing is proofread before anything is published.'),
+          'Claims are recorded and shown exactly as filed \u2014 spelling and grammar included \u2014 and pasted material is quoted verbatim. We never silently correct a claim; where a misspelling changes the meaning, the claim\u2019s page says so openly. Our own writing is proofread before anything is published.'),
       _Rule('Nothing is ever deleted',
           'Corrections and refreshed verdicts are added as new records; the originals stay. Any claim can be checked again on request, at most once every 24 hours.'),
       _Rule('Tests and garbage are not filed',
@@ -6128,7 +6232,7 @@ class SupportPage extends StatelessWidget {
       _Rule('Checked with care, never guaranteed',
           'Every verdict rests on the sources linked in it, as they stood when the verdict was reached. Sources change, new evidence appears, and mistakes happen — including ours. That is why corrections go on the public record, prominently. No verdict is a warranty of accuracy, completeness, or currency, and the Shield accepts no liability for decisions made in reliance on one.'),
       _Rule('AI takes part',
-          'Checks are researched and drafted with the help of AI systems, and the "What other AIs think" panel is AI opinion, presented as such. AI systems can be wrong, including confidently wrong — the linked sources, not the AI, are the evidence.'),
+          'Claims are researched and drafted with the help of AI systems, and the "What other AIs think" panel is AI opinion, presented as such. AI systems can be wrong, including confidently wrong — the linked sources, not the AI, are the evidence.'),
       _Rule('Independent',
           'The Shield is not affiliated with, endorsed by, or acting on behalf of any source, organization, platform, or AI provider it cites or consults.'),
       _Rule('Links leave the Shield',
@@ -6169,11 +6273,6 @@ class SupportPage extends StatelessWidget {
       Text('Cet avis peut changer; la version sur cette page est la version en vigueur.',
           style: TextStyle(color: kCream)),
         ],
-      ),
-      const SizedBox(height: 28),
-      const Center(
-        child: Text('Shield of Light \u00b7 Version $kAppVersion',
-            style: TextStyle(color: kCream, fontSize: 13)),
       ),
       const SizedBox(height: 8),
       ]),
