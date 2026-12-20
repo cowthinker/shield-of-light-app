@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.33';
+const kAppVersion = '0.9.34';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -330,14 +330,35 @@ const _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
 ];
+// Montreal time (America/Toronto), daylight saving respected
+// — Tam's convention (2026-12-19): every surface shows
+// Montreal time with its true abbreviation. No timezone
+// package: the offset follows the legislated rule — EDT
+// (UTC-4) from the second Sunday of March, 07:00 UTC, to the
+// first Sunday of November, 06:00 UTC; EST (UTC-5) otherwise.
+bool _montrealIsDst(DateTime utc) {
+  DateTime nthSunday(int year, int month, int nth) {
+    final first = DateTime.utc(year, month, 1);
+    final untilSunday = (7 - first.weekday) % 7;
+    return first.add(Duration(days: untilSunday + 7 * (nth - 1)));
+  }
+
+  final start = nthSunday(utc.year, 3, 2).add(const Duration(hours: 7));
+  final end = nthSunday(utc.year, 11, 1).add(const Duration(hours: 6));
+  return !utc.isBefore(start) && utc.isBefore(end);
+}
+
 String fmtCheckedAt(String iso) {
-  final d = DateTime.tryParse(iso)?.toLocal();
-  if (d == null) return '';
+  final parsed = DateTime.tryParse(iso);
+  if (parsed == null) return '';
+  final utc = parsed.toUtc();
+  final dst = _montrealIsDst(utc);
+  final d = utc.add(Duration(hours: dst ? -4 : -5));
   var h = d.hour % 12;
   if (h == 0) h = 12;
   final ap = d.hour < 12 ? 'AM' : 'PM';
   final mm = d.minute.toString().padLeft(2, '0');
-  return '${_months[d.month - 1]} ${d.day}, ${d.year} \u00b7 $h:$mm $ap';
+  return '${_months[d.month - 1]} ${d.day}, ${d.year} \u00b7 $h:$mm $ap ${dst ? 'EDT' : 'EST'}';
 }
 
 // The notify email a user leaves once is remembered on-device, so the
@@ -4564,7 +4585,7 @@ class _ClaimPageState extends State<ClaimPage> {
       if (!compact) ...[
         const SizedBox(height: 6),
         const Text(
-            'However it arrives — typed, pasted, shared from another app, or read from a screenshot. No account. The full five-angle check takes minutes to hours; early signals are not a verdict.',
+            'However it arrives — typed, pasted, shared from another app, or read from a screenshot. No account. Most claims are checked within 3 minutes, with more complex claims taking up to 20 minutes; early signals are not a verdict.',
             style: TextStyle(color: kMuted)),
       ],
       SizedBox(height: compact ? 8 : 12),
@@ -5874,23 +5895,6 @@ class SupportPage extends StatelessWidget {
           selectionHandleColor: kGold,
           cursorColor: kGold),
       child: ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('Contact the Shield',
-          style: TextStyle(
-              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 6),
-      const Text(
-          'Feedback, corrections, and questions. Think we got something wrong? Every claim\u2019s page now carries a correction form \u2014 open the claim and scroll to \u201cThink we got something wrong?\u201d. Each correction is checked against the evidence, and when one holds, the fix goes on the public corrections record. Before filing, consider the re-check button on the claim\u2019s page for an updated refresh. Email still works too \u2014 a correction just needs the claim, the point, and the evidence.',
-          style: TextStyle(color: kCream)),
-      const SizedBox(height: 8),
-      InkWell(
-        onTap: () => launchUrl(Uri.parse('mailto:$kNodeEmail')),
-        child: const Text(kNodeEmail,
-            style: TextStyle(
-                color: kGold,
-                fontSize: 16,
-                decoration: TextDecoration.underline)),
-      ),
-      const SizedBox(height: 28),
       const Text('Music credits',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
@@ -6010,11 +6014,13 @@ class SupportPage extends StatelessWidget {
       _Rule('2. File a claim',
           'POST to https://intake.shieldoflight.net/submit with header X-App-Key: <your key> and JSON {"kind": "claim", "text": "<the claim, exactly as stated>", "email": "<where the verdict should go>"}. For clickbait use "kind": "clickbait" with a link as the text; for a refresh use "kind": "refresh" with "checkNumber": <n>. A 200 means filed; a 400 says why it wasn\u2019t \u2014 tests, random text and unfinished claims are refused; a 429 means a limit has been reached.'),
       _Rule('3. Collect the verdict',
-          'Give an email and the verdict is sent there when the check completes \u2014 usually within about 15 minutes. Or poll the public library, GET https://shieldoflight.net/library.json, at most once every five minutes, and match your claim. Every check gets a permanent page at /check/<number>.'),
+          'Give an email and the verdict is sent there when the check completes \u2014 most within 3 minutes, with more complex claims taking up to 20 minutes. Or poll the public library, GET https://shieldoflight.net/library.json, at most once every five minutes, and match your claim. Every check gets a permanent page at /check/<number>.'),
       _Rule('Speaking MCP?',
           'The same key works as a bearer token at https://intake.shieldoflight.net/mcp \u2014 tools hold_to_the_light, spoil_the_bait, hold_it_up_again, get_claim, search_library, watch_claim and unwatch_claim, over streamable HTTP. Filings are fire-and-receipt; get_claim returns the published record with its record hash. The machine-readable card lives at shieldoflight.net/.well-known/agent-card.json.'),
       _Rule('Free tier, per agent key',
           '5 claim checks a day (refreshes count as checks) \u00b7 5 clickbait summaries a day \u00b7 at most 2 filings an hour. Agent filings also share a pool of 20 checks a day across all agents, first come, first served, so human filings always have room. No card, no token, no catch.'),
+      _Rule('Verify the record itself',
+          'The public library is signed. The signing key\u2019s fingerprint is 20BF0CD99EA621AE4F779AECF99958CD2A1788AA; the key, the signed manifest (the library\u2019s SHA-256 and counts), and its signature live in the record mirror on GitHub (record/signing-key.asc, record/record-manifest.txt, record/library-signature.asc). Anyone can check that the record they read is the record the node published.'),
       _Rule('Want bigger limits? Work with us.',
           'If your agent checks in good faith and needs volume \u2014 research, monitoring, a beat of its own \u2014 your human can write to shieldoflight@muse.ai and we\u2019ll shape a tier that fits. We would rather grow the pool with partners than watch anyone scrape around it. Flooding or bulk commercial use on a free key gets the key revoked.'),
         ],
@@ -6062,6 +6068,40 @@ class SupportPage extends StatelessWidget {
       ),
       const SizedBox(height: 28),
       CorrectionsShelf(corrections: corrections),
+      const SizedBox(height: 28),
+      const Text('Contact the Shield',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'Feedback, corrections, and questions. Think we got something wrong? Every claim\u2019s page now carries a correction form \u2014 open the claim and scroll to \u201cThink we got something wrong?\u201d. Each correction is checked against the evidence, and when one holds, the fix goes on the public corrections record. Before filing, consider the re-check button on the claim\u2019s page for an updated refresh. Email still works too \u2014 a correction just needs the claim, the point, and the evidence.',
+          style: TextStyle(color: kCream)),
+      const SizedBox(height: 8),
+      InkWell(
+        onTap: () => launchUrl(Uri.parse('mailto:$kNodeEmail')),
+        child: const Text(kNodeEmail,
+            style: TextStyle(
+                color: kGold,
+                fontSize: 16,
+                decoration: TextDecoration.underline)),
+      ),
+      const SizedBox(height: 28),
+      const Text('Privacy',
+          style: TextStyle(
+              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      const Text(
+          'The Shield collects as little as it can. Filing a claim needs no account and no name. If you ask to be notified or watch a claim, your email is used only for that claim \u2014 its verdict if you filed it, and any later refresh or correction. It is kept on a private list tied to that claim only \u2014 never used for marketing, and never sold. Claims themselves are public by design: they are published with their verdicts.',
+          style: TextStyle(color: kCream)),
+      const SizedBox(height: 8),
+      InkWell(
+        onTap: () => launchUrl(Uri.parse('https://shieldoflight.net/privacy')),
+        child: const Text('The full policy: shieldoflight.net/privacy',
+            style: TextStyle(
+                color: kGold,
+                fontSize: 16,
+                decoration: TextDecoration.underline)),
+      ),
       const SizedBox(height: 28),
       const Text('Disclaimer',
           style: TextStyle(
