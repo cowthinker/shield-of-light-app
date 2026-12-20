@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.37';
+const kAppVersion = '0.9.38';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -304,7 +304,9 @@ Future<String?> showPriorMatchSheet(
                 child: const Text('Run a full Shield check',
                     style: TextStyle(color: kGold)),
               ),
-              TextButton(
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: kMuted)),
                 onPressed: () => Navigator.of(ctx).pop('none'),
                 child: const Text('That\u2019s all I needed',
                     style: TextStyle(color: kMuted)),
@@ -1558,6 +1560,12 @@ class Check {
   // verdict recorded at the filer's request \u2014 {publisher, rating,
   // date, url}. Null on the Shield's own checks.
   final Map<String, String>? priorCheck;
+  // Whether the record carries a confidence of its own (2026-12-20,
+  // .38). Prior-check records do not \u2014 another checker's verdict
+  // has no Shield confidence. This drives the confidence displays
+  // (never invent one) and the fingerprint recipe, where an absent
+  // confidence contributes "" exactly as the node's hasher does.
+  final bool hasConfidence;
   Check.fromJson(Map<String, dynamic> j)
       : number = j['number'],
         claim = j['claim'],
@@ -1603,7 +1611,8 @@ class Check {
                 'date': (j['priorCheck']['date'] ?? '') as String,
                 'url': (j['priorCheck']['url'] ?? '') as String
               }
-            : null;
+            : null,
+        hasConfidence = j['confidencePct'] != null;
   // One misshaped record must never empty the whole library: parse
   // tolerantly and drop the single bad entry instead of everything.
   static Check? tryFromJson(Map<String, dynamic> j) {
@@ -1661,7 +1670,8 @@ class Check {
         changes = const <String>[],
         questions = const <Map<String, String>>[],
         sensitivity = '',
-        priorCheck = null;
+        priorCheck = null,
+        hasConfidence = j['confidencePct'] != null;
 
   static Check? tryLightFromJson(Map<String, dynamic> j) {
     try {
@@ -1684,7 +1694,7 @@ class Check {
       claim,
       verdict,
       confidenceLabel,
-      '$confidencePct',
+      hasConfidence ? '$confidencePct' : '',
       checkedDate,
       restatement,
       ...evidence.map((e) => "${e['angle']}: ${e['text']}"),
@@ -2509,12 +2519,45 @@ class _HomeShellState extends State<HomeShell>
     await _player.setVolume(0.45);
   }
 
+  // Shelf reachability (2026-12-20, .38 \u2014 the G10 fix): the
+  // stream latch used to survive connectivity changes both ways, so
+  // after an offline stretch the rotation stayed on the bundled pair
+  // until music was toggled off and on, and an offline skip could
+  // stall on a dead stream. A tiny probe (cached 20 s) now decides
+  // the pool on every pick: unreachable means the bundled pair only,
+  // and reachable clears the latch, so the full shelf comes back on
+  // its own when the connection does.
+  bool? _shelfOk;
+  DateTime? _shelfProbedAt;
+
+  Future<bool> _shelfReachable() async {
+    final at = _shelfProbedAt;
+    if (_shelfOk != null &&
+        at != null &&
+        DateTime.now().difference(at) < const Duration(seconds: 20)) {
+      return _shelfOk!;
+    }
+    var ok = false;
+    try {
+      final resp = await http
+          .get(Uri.parse(kLibraryIndexUrl))
+          .timeout(const Duration(seconds: 3));
+      ok = resp.statusCode == 200;
+    } catch (_) {}
+    _shelfOk = ok;
+    _shelfProbedAt = DateTime.now();
+    return ok;
+  }
+
   Future<void> _playRandom({bool announce = true}) async {
-    // Once a stream has failed this session, the pool is the bundled
-    // tracks only - skipping must never stall on dead streams again.
+    final reachable = await _shelfReachable();
+    if (reachable && _streamDown) {
+      _streamDown = false;
+      _streamFails = 0;
+    }
     final pool = <int>[
       for (var j = 0; j < kMusicChannels.length; j++)
-        if (!_streamDown || kMusicChannels[j].asset != null) j
+        if ((reachable && !_streamDown) || kMusicChannels[j].asset != null) j
     ];
     var i = pool[math.Random().nextInt(pool.length)];
     if (pool.length > 1) {
@@ -3865,9 +3908,11 @@ class _CheckCard extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                         fontSize: 13)),
               ),
-              const SizedBox(width: 10),
-              Text('Confidence ${check.confidencePct}% (${check.confidenceLabel})',
-                  style: const TextStyle(color: kMuted, fontSize: 13)),
+              if (check.hasConfidence) ...[
+                const SizedBox(width: 10),
+                Text('Confidence ${check.confidencePct}% (${check.confidenceLabel})',
+                    style: const TextStyle(color: kMuted, fontSize: 13)),
+              ],
             ]),
           ]),
         ),
@@ -4223,26 +4268,56 @@ class CheckDetailPage extends StatefulWidget {
   State<CheckDetailPage> createState() => _CheckDetailPageState();
 }
 
-class _CheckDetailPageState extends State<CheckDetailPage> {
+class _CheckDetailPageState extends State<CheckDetailPage>
+    with WidgetsBindingObserver {
   late Check _check = widget.check;
   bool _resolving = false;
+  int _resolveAttempts = 0;
+  Timer? _resolveTimer;
 
   @override
   void initState() {
     super.initState();
-    if (_check.isLight) {
-      final r = checkResolver;
-      if (r != null) {
-        _resolving = true;
-        r(_check.number).then((full) {
-          if (!mounted) return;
-          setState(() {
-            _resolving = false;
-            if (full != null) _check = full;
-          });
+    WidgetsBinding.instance.addObserver(this);
+    _attemptResolve();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _resolveTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _attemptResolve();
+  }
+
+  // A failed fetch (the page opened offline, a stalled connection)
+  // used to strand the page on the summary record until it was
+  // re-entered \u2014 the #059 evidence-layer miss (2026-12-20, .38).
+  // Now: retry on app resume, plus two timed retries, while the
+  // record in hand is still the summary.
+  void _attemptResolve() {
+    if (!_check.isLight || _resolving) return;
+    final r = checkResolver;
+    if (r == null) return;
+    _resolving = true;
+    _resolveAttempts++;
+    r(_check.number).then((full) {
+      if (!mounted) return;
+      setState(() {
+        _resolving = false;
+        if (full != null) _check = full;
+      });
+      if (full == null && _resolveAttempts < 3) {
+        _resolveTimer =
+            Timer(Duration(seconds: _resolveAttempts == 1 ? 5 : 15), () {
+          if (mounted) _attemptResolve();
         });
       }
-    }
+    });
   }
 
   @override
@@ -4338,7 +4413,7 @@ class _CheckDetailView extends StatelessWidget {
                     color: verdictColor(check.verdict),
                     fontWeight: FontWeight.bold)),
           ),
-          if (check.priorCheck == null) ...[
+          if (check.hasConfidence) ...[
             const SizedBox(width: 10),
             Text('Confidence ${check.confidencePct}% (${check.confidenceLabel})',
                 style: const TextStyle(color: kMuted)),
@@ -5025,7 +5100,7 @@ class _ClaimPageState extends State<ClaimPage> {
       if (!compact) ...[
         const SizedBox(height: 6),
         const Text(
-            'However it arrives — typed, pasted, spoken, shared from another app, or read from a screenshot. No account. Most claims are checked within 3 minutes, with more complex claims taking up to 20 minutes; early signals are not a verdict.',
+            'However it arrives — typed, pasted, spoken, shared from another app, or read from a screenshot. No account. If the claim has already been checked — by the Shield or another fact-checker — you get that verdict instantly. Most other claims are checked within 3 minutes, with more complex claims taking up to 20 minutes; early signals are not a verdict.',
             style: TextStyle(color: kMuted)),
       ],
       SizedBox(height: compact ? 8 : 12),
