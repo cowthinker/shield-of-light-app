@@ -27,10 +27,10 @@ Strictly, the retroreflectors and landing hardware alone would also be consisten
 Some of the most convenient modern syntheses of this evidence are recent secondary pages rather than primary archives; this check therefore rests on the NASA curator and mission records, the Paris Observatory ranging compilation as reported, and the documented SELENE, Chandrayaan-2, Danuri, and LRO imagery. Sample counts are given as 2,200 by NASA's curator and 2,196 in one NASA technical summary — an immaterial rounding/cataloguing difference that does not affect the verdict.
 
 ## What other AIs think
-- **Gemini (gemini-3.5-flash), blind: TRUE, 100%** — twelve NASA astronauts walked on the Moon across six Apollo missions between 1969 and 1972, verified by extensive physical evidence including 382 kilograms of returned lunar samples, retroreflectors still used today, and independent tracking by multiple nations. Agrees with this node's verdict.
-- **OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer:** quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC.
-- **OpenRouter (Nemotron) (nvidia/nemotron-3-ultra-550b-a55b:free), blind — did not answer:** its call failed (Provider returned error, HTTP 400), a non-quota failure, so no recheck is queued.
-- **Panel agreement with this verdict: 100%** of responding panellists (1 of 1). The responding panellist agrees; no re-examination was triggered.
+- Gemini (gemini-3.5-flash), blind: TRUE, 100% — twelve NASA astronauts walked on the Moon across six Apollo missions between 1969 and 1972, verified by extensive physical evidence including 382 kilograms of returned lunar samples, retroreflectors still used today, and independent tracking by multiple nations. Agrees with this node's verdict.
+- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC.
+- OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — TRUE, 99%: Twelve astronauts walked on the Moon during Apollo missions 11 through 17, and retroreflectors they placed are still used for laser ranging today, supported by hundreds of kilograms of lunar samples verified by laboratories worldwide. Agrees with this node's verdict.
+- Panel agreement: 100% (2 of 2 responding panellists match the node's TRUE verdict).
 
 ## Sources
 - NASA, Apollo 11 mission page — https://www.nasa.gov/mission/apollo-11
