@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.30';
+const kAppVersion = '0.9.32';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -1501,6 +1501,14 @@ class Check {
   late final String haystack = [
         claim,
         verdict,
+        // Number forms + headline fields, matching the web index
+        // haystack: typing "42" or "#042" must find Claim #042
+        // (device regression on v0.9.30, 2026-12-19).
+        '#${number.toString().padLeft(3, '0')}',
+        '$number',
+        '$confidencePct%',
+        confidenceLabel,
+        checkedDate,
         restatement,
         counterEvidence,
         caveats,
@@ -1621,6 +1629,7 @@ class CorrectionsShelf extends StatefulWidget {
 
 class _CorrectionsShelfState extends State<CorrectionsShelf> {
   int _page = 0;
+  bool _open = false;
   static const int _pageSize = 5;
 
   @override
@@ -1637,11 +1646,25 @@ class _CorrectionsShelfState extends State<CorrectionsShelf> {
                 ? corrections.length
                 : start + _pageSize);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Corrections \u2014 on the record',
-          style: TextStyle(
-              color: kCream, fontSize: 18, fontWeight: FontWeight.bold)),
+      InkWell(
+        onTap: () => setState(() => _open = !_open),
+        child: Row(children: [
+          const Text('Corrections \u2014 on the record',
+              style: TextStyle(
+                  color: kCream, fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(width: 6),
+          Icon(_open ? Icons.expand_less : Icons.expand_more,
+              color: kGold, size: 20),
+        ]),
+      ),
       const SizedBox(height: 6),
-      if (corrections.isEmpty)
+      const Text(
+          'Every correction we receive is itself checked against the evidence. When one holds, the fix is published here \u2014 dated, linked to its claim, and never quietly edited away.',
+          style: TextStyle(color: kMuted)),
+      const SizedBox(height: 6),
+      if (!_open)
+        const SizedBox.shrink()
+      else if (corrections.isEmpty)
         const Text(
             'No corrections yet. When we get something wrong, the fix is published here \u2014 dated, linked to its check, and never quietly edited away.',
             style: TextStyle(color: kMuted))
@@ -1769,7 +1792,19 @@ class _HomeShellState extends State<HomeShell>
     _initMusic();
     _restoreOverlay();
     FlutterOverlayWindow.overlayListener.listen((event) async {
-      if (event == 'overlay_off') {
+      if (event == 'heal_resized') {
+        // The overlay's size heal just resized its window; a resize
+        // can re-anchor the window to centre-right gravity and
+        // discard the spot (the intermittent wrong wake on the
+        // toggle path, v0.9.30). Answer with a fresh assertion so
+        // the placement move is the last write.
+        if (mounted) {
+          final dpr = MediaQuery.of(context).devicePixelRatio;
+          final screenHeight = MediaQuery.of(context).size.height;
+          await assertShieldOverlaySpot(
+              dpr: dpr, screenHeight: screenHeight);
+        }
+      } else if (event == 'overlay_off') {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('overlay_on', false);
       } else if (event == 'overlay_filed') {
@@ -1789,11 +1824,13 @@ class _HomeShellState extends State<HomeShell>
   // of opening the Shield directly.
   static const _deepLinkChannel = MethodChannel('shield/deeplinks');
 
-  // Home-screen widget (v0.9.30 staging; native side UNVERIFIED):
-  // after each library refresh the Dart side hands the live counts
-  // line and the latest claim's display verdict to MainActivity over
-  // this channel; the activity writes them as JSON into the app's
-  // files directory, where ShieldWidgetProvider reads them.
+  // Home-screen widget (v0.9.30, device-proven in the .30 pass;
+  // latest-verdict block added v0.9.32): after each library refresh
+  // the Dart side hands the live counts line and the latest claim —
+  // its text, display verdict, confidence and number — to
+  // MainActivity over this channel; the activity writes them as
+  // JSON into the app's files directory, where
+  // ShieldWidgetProvider reads them.
   static const _widgetChannel = MethodChannel('shield/widget');
 
   Future<void> _syncWidgetData() async {
@@ -1801,6 +1838,9 @@ class _HomeShellState extends State<HomeShell>
       final counts =
           '${_checks.length} claims checked \u00b7 ${_summaries.length} spoils \u00b7 ${_corrections.length} correction${_corrections.length == 1 ? '' : 's'} on the record';
       var latest = '';
+      var latestClaim = '';
+      var latestMeta = '';
+      var latestNumber = 0;
       if (_checks.isNotEmpty) {
         var top = _checks.first;
         for (final c in _checks) {
@@ -1808,9 +1848,20 @@ class _HomeShellState extends State<HomeShell>
         }
         latest =
             'Claim #${top.number} \u2014 ${displayVerdict(top.verdict, top.form)}';
+        latestClaim = top.claim;
+        latestMeta =
+            'Claim #${top.number} \u00b7 ${displayVerdict(top.verdict, top.form)} \u00b7 ${top.confidencePct}% confidence';
+        latestNumber = top.number;
       }
       await _widgetChannel.invokeMethod(
-          'updateWidget', jsonEncode({'counts': counts, 'latest': latest}));
+          'updateWidget',
+          jsonEncode({
+            'counts': counts,
+            'latest': latest,
+            'latestClaim': latestClaim,
+            'latestMeta': latestMeta,
+            'latestNumber': latestNumber
+          }));
     } catch (_) {
       // No native side answering (an older build, or the channel not
       // wired): the widget simply keeps whatever it last showed.
@@ -2339,10 +2390,23 @@ class _HomeShellState extends State<HomeShell>
   }
 
   Future<void> _restoreOverlay() async {
+    // Captured before any await, for the spot re-assertion below.
+    final dpr = MediaQuery.of(context).devicePixelRatio;
+    final screenHeight = MediaQuery.of(context).size.height;
     final prefs = await SharedPreferences.getInstance();
     if (!(prefs.getBool('overlay_on') ?? false)) return;
     if (!await FlutterOverlayWindow.isPermissionGranted()) return;
-    if (await FlutterOverlayWindow.isActive()) return;
+    if (!mounted) return;
+    if (await FlutterOverlayWindow.isActive()) {
+      // Already up — but possibly at a stale spot: after an
+      // install-over update the window can survive or be recreated
+      // where it last sat, hiding the Settings toggle, and this
+      // early return meant nothing ever re-asserted the spot
+      // until an off/on cycle (device FAIL, v0.9.30, 2026-12-19).
+      // Re-assert size + spot in place; no toggle needed.
+      await assertShieldOverlaySpot(dpr: dpr, screenHeight: screenHeight);
+      return;
+    }
     if (mounted) await showShieldOverlay(context);
   }
 
@@ -2729,6 +2793,7 @@ class _HomeShellState extends State<HomeShell>
             right: false,
             child: NavigationRail(
               backgroundColor: kPanel,
+              indicatorColor: Colors.transparent,
               selectedIndex: _tab,
               onDestinationSelected: onTab,
               labelType: NavigationRailLabelType.selected,
@@ -3018,6 +3083,9 @@ class LibraryPage extends StatefulWidget {
 class _LibraryPageState extends State<LibraryPage> {
   String _q = '';
   bool _spoils = false;
+  // Going Around starts folded (v0.9.31): heading + intro only,
+  // the family list appears on tap — the web fold's app half.
+  bool _gaOpen = false;
   int _page = 0;
   static const int _pageSize = 10;
   // The search field keeps its own controller and focus node, held by
@@ -3121,23 +3189,51 @@ class _LibraryPageState extends State<LibraryPage> {
   // the shelf is the CorrectionsShelf widget, rendered
   // by SupportPage. The Library keeps Going Around.
 
-  // Going around (v0.9.30 staging): the top-50 refresh families,
-  // at the foot of the Library. Root claim text, then one tappable
-  // row per member.
+  // One-line signpost (Tam, 2026-12-19): the corrections
+  // shelf keeps its home in Support; the Library foot points
+  // at it, with the live count.
+  Widget _corrSignpost() {
+    final n =
+        (correctionsProvider?.call() ?? const <CorrectionEntry>[]).length;
+    final text = n == 0
+        ? 'No corrections yet \u2014 when one lands, it goes on the record in Support.'
+        : n == 1
+            ? '1 correction on the record \u2014 see it in Support.'
+            : '$n corrections on the record \u2014 see them in Support.';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+      child: Text(text, style: const TextStyle(color: kMuted, fontSize: 13)),
+    );
+  }
+
+  // Going around (v0.9.30; fold added v0.9.31): the top-50
+  // refresh families, at the foot of the Library. Root claim
+  // text, then one tappable row per member. The list is hidden
+  // until the heading is tapped.
   Widget _goingAround() {
     final ordered = goingAroundRoots(widget.checks);
     if (ordered.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 22),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Going around',
-            style: TextStyle(
-                color: kCream, fontSize: 18, fontWeight: FontWeight.bold)),
+        InkWell(
+          onTap: () => setState(() => _gaOpen = !_gaOpen),
+          child: Row(children: [
+            const Text('Going around',
+                style: TextStyle(
+                    color: kCream,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold)),
+            const SizedBox(width: 6),
+            Icon(_gaOpen ? Icons.expand_less : Icons.expand_more,
+                color: kGold, size: 20),
+          ]),
+        ),
         const SizedBox(height: 6),
         const Text('Some claims keep coming back.',
             style: TextStyle(color: kMuted)),
         const SizedBox(height: 10),
-        for (final r in ordered) ...[
+        for (final r in (_gaOpen ? ordered : const <int>[])) ...[
           Text(
               widget.checks.firstWhere((c) => c.number == r).claim,
               style: const TextStyle(
@@ -3290,6 +3386,7 @@ class _LibraryPageState extends State<LibraryPage> {
               FadeIn(delayMs: k * 70, child: _CheckCard(check: items[k])),
             if (_navVisible(shown.length)) _navBar(shown.length),
             _goingAround(),
+            _corrSignpost(),
           ];
         }
       }
@@ -4101,6 +4198,40 @@ class _CheckDetailView extends StatelessWidget {
           label: const Text('Cite this verdict',
               style: TextStyle(color: kCream)),
         ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            try {
+              final client = HttpClient();
+              final req = await client.getUrl(Uri.parse(
+                  'https://shieldoflight.net/cards/check-${check.number}.png'));
+              final resp = await req.close();
+              if (resp.statusCode != 200) {
+                throw Exception('card fetch ${resp.statusCode}');
+              }
+              final bytes = await resp.fold<List<int>>(
+                  <int>[], (acc, chunk) => acc..addAll(chunk));
+              client.close();
+              await Share.shareXFiles(
+                [
+                  XFile.fromData(Uint8List.fromList(bytes),
+                      name: 'shield-claim-${check.number}.png',
+                      mimeType: 'image/png')
+                ],
+                text:
+                    'Claim #${check.number} \u2014 ${displayVerdict(check.verdict, check.form)} (${check.confidencePct}%) \u00b7 https://shieldoflight.net/check/${check.number}',
+              );
+            } catch (_) {
+              messenger.showSnackBar(const SnackBar(
+                  content: Text(
+                      'Could not fetch the verdict card \u2014 check your connection and try again.')));
+            }
+          },
+          icon: const Icon(Icons.image, color: kGold),
+          label: const Text('Share the verdict card',
+              style: TextStyle(color: kCream)),
+        ),
         const SizedBox(height: 24),
         const _H('Think we got something wrong?'),
         const Text(
@@ -4895,7 +5026,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
 
 Future<void> showShieldOverlay(BuildContext context) async {
   final dpr = MediaQuery.of(context).devicePixelRatio;
-  final screen = MediaQuery.of(context).size;
+  final screenHeight = MediaQuery.of(context).size.height;
   // Default placement history: centre-right originally, bottom-right
   // corner in v0.9.15 (too far down), a fixed 176dp spot in v0.9.16,
   // centre-right again after - every one of them woke the bubble over
@@ -4914,6 +5045,31 @@ Future<void> showShieldOverlay(BuildContext context) async {
     enableDrag: true,
     positionGravity: PositionGravity.auto,
   );
+  await assertShieldOverlaySpot(dpr: dpr, screenHeight: screenHeight);
+  // The overlay window's own size heal can resize (and thereby
+  // re-anchor) the window in its first moments, after this move
+  // has landed — the intermittent wrong-spot wake. Re-assert on a
+  // short fuse so the move ends up the last write. (The heal also
+  // asks for a re-assert directly via 'heal_resized'; this is the
+  // belt to its braces, for re-anchoring that skips the heal.)
+  for (final ms in [600, 1800]) {
+    Future.delayed(Duration(milliseconds: ms), () async {
+      try {
+        if (await FlutterOverlayWindow.isActive()) {
+          await assertShieldOverlaySpot(
+              dpr: dpr, screenHeight: screenHeight);
+        }
+      } catch (_) {}
+    });
+  }
+}
+
+/// Pin the bubble's logical size and Tam's spot (right edge, 40%
+/// up from the bottom) on an overlay that is already showing.
+/// Shared by the show path and the app-launch restore path, so a
+/// window that outlived an update gets corrected in place.
+Future<void> assertShieldOverlaySpot(
+    {required double dpr, required double screenHeight}) async {
   // Assert the size in dp as well: showOverlay takes raw pixels, and a
   // size computed from a stale pixel ratio leaves the window crushed.
   // resizeOverlay takes dp, so this pins the logical size either way.
@@ -4929,7 +5085,7 @@ Future<void> showShieldOverlay(BuildContext context) async {
   // and draggable, never lost off-screen like v0.9.26's.
   try {
     await FlutterOverlayWindow.moveOverlay(
-        OverlayPosition(0, screen.height * 0.10 * dpr));
+        OverlayPosition(0, screenHeight * 0.10 * dpr));
   } catch (_) {}
 }
 
@@ -5010,6 +5166,14 @@ class _OverlayWidgetState extends State<OverlayWidget>
         FlutterOverlayWindow.resizeOverlay(
             bubbles ? 64 : 300, bubbles ? 196 : 296, true);
       } catch (_) {}
+      if (bubbles) {
+        // A resize can re-anchor the window to its gravity and
+        // discard the placement spot; tell the main isolate to
+        // re-assert it (it owns the screen metrics).
+        try {
+          FlutterOverlayWindow.shareData('heal_resized');
+        } catch (_) {}
+      }
     });
   }
   final _controller = TextEditingController();
@@ -5086,6 +5250,11 @@ class _OverlayWidgetState extends State<OverlayWidget>
     });
     await FlutterOverlayWindow.updateFlag(OverlayFlag.defaultFlag);
     await FlutterOverlayWindow.resizeOverlay(64, 196, true);
+    // Same re-anchor risk as the size heal: ask the main isolate
+    // to re-assert the bubble spot after this resize.
+    try {
+      await FlutterOverlayWindow.shareData('heal_resized');
+    } catch (_) {}
   }
 
   Future<void> _close() async {
@@ -5649,13 +5818,21 @@ class SupportPage extends StatelessWidget {
   const SupportPage({super.key, this.corrections = const []});
   @override
   Widget build(BuildContext context) {
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    // No system blue on this page (Tam, 2026-12-19): text
+    // selection in the copyable addresses wears the Shield's
+    // gold instead of the platform default.
+    return TextSelectionTheme(
+      data: const TextSelectionThemeData(
+          selectionColor: Color(0x66D9A441),
+          selectionHandleColor: kGold,
+          cursorColor: kGold),
+      child: ListView(padding: const EdgeInsets.all(16), children: [
       const Text('Contact the Shield',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text(
-          'Feedback, corrections, and questions. Corrections are welcome: each one is checked against the evidence, and when one holds, the fix goes on the public corrections record. A correction email needs three things: the claim (its number or link), the exact point you say we got wrong, and the evidence that shows it. Before sending a correction, consider using the re-check button on the claim\u2019s page to get an updated refresh.',
+          'Feedback, corrections, and questions. Think we got something wrong? Every claim\u2019s page now carries a correction form \u2014 open the claim and scroll to \u201cThink we got something wrong?\u201d. Each correction is checked against the evidence, and when one holds, the fix goes on the public corrections record. Before filing, consider the re-check button on the claim\u2019s page for an updated refresh. Email still works too \u2014 a correction just needs the claim, the point, and the evidence.',
           style: TextStyle(color: kMuted)),
       const SizedBox(height: 8),
       InkWell(
@@ -5912,7 +6089,8 @@ class SupportPage extends StatelessWidget {
             style: TextStyle(color: kCream, fontSize: 13)),
       ),
       const SizedBox(height: 8),
-    ]);
+      ]),
+    );
   }
 }
 
