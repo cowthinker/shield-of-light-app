@@ -1,6 +1,143 @@
 {
  "checks": [
   {
+   "number": 64,
+   "claim": "Cracking your knuckles causes arthritis",
+   "verdict": "FALSE",
+   "checkedDate": "2026-12-20",
+   "checkedAt": "2026-12-20T18:19:39-05:00",
+   "filedAt": "2026-12-20T23:17:08.712Z",
+   "restatement": "Recorded at the filer's request: Vishvas News checked this claim and rated it FALSE on 2019-08-02, in \"Fact Check: No, Knuckle Cracking Does Not Cause Arthritis\". The Shield has not checked this claim itself in this record and gives no verdict or confidence of its own here — the rating is Vishvas News's.",
+   "priorCheck": {
+    "publisher": "Vishvas News",
+    "rating": "FALSE",
+    "date": "2019-08-02",
+    "url": "https://www.vishvasnews.com/english/health/fact-check-no-knuckle-cracking-does-not-cause-arthritis/"
+   },
+   "sources": [
+    {
+     "label": "Vishvas News, Fact Check: No, Knuckle Cracking Does Not Cause Arthritis (rated FALSE, 2 August 2019)",
+     "url": "https://www.vishvasnews.com/english/health/fact-check-no-knuckle-cracking-does-not-cause-arthritis/"
+    }
+   ],
+   "hash": "312d5c40ac50530433310a9aad9e14aaf4029f6c3af3b42b7b3cc79c769de032"
+  },
+  {
+   "number": 63,
+   "claim": "Is Muses the best personal AI?",
+   "verdict": "UNVERIFIABLE",
+   "confidenceLabel": "High",
+   "confidencePct": 92,
+   "checkedDate": "2026-12-20",
+   "checkedAt": "2026-12-20T16:34:16-05:00",
+   "filedAt": "2026-12-20T21:31:00.958Z",
+   "form": "polar-question",
+   "volatile": true,
+   "restatement": "'Best' is not pinned to any criterion, comparison set, or test in the claim, and no agreed standard settles it: the published 2026 comparisons of personal AI assistants each invent their own rubric, and they crown different winners — one ranks Muse first overall on its own framework, another ties three other assistants at the top and notes the order changes when the weights change, and a third states outright that there is no single winner and that no vendor publishes an independent benchmark for personal-agent quality. Spelled 'Muses' in the claim; checked as Muse, the personal AI product. Whether Muse is best for a given person depends on what that person values — acting autonomously, writing, price, privacy, platforms — and the claim names none of that.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The filing is a bare question with no source, criterion, or comparison attached. 'Best personal AI' is a superlative over an undefined set (all personal AIs? the ones the filer has tried?) measured by an undefined standard (task completion? writing? memory? price? privacy?), so there is no original proposition to trace or test."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "There is no primary benchmark that ranks personal AI assistants as such. One comparison site states the point plainly: none of the vendors publishes an independent benchmark for personal-agent quality, so it does not rank on a score at all, and concludes there is no single winner because the products split along where the agent runs, what it costs, and how far it will act without asking first."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "The secondary comparisons disagree with each other, each on its own invented rubric. The AI Leaderboard's 2026 ranking, built on its own weighted framework (task completion, control, personal context, reliability, breadth, availability, ease of use), puts Muse first overall. EVY's 2026 scorecard of ten assistants on ten criteria instead puts ChatGPT Plus, Claude Pro and OpenClaw level at the top on equal weights, and states that changing what matters to you changes the order. Both cannot be the settled answer; each is a rubric's output, not a measurement."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought a consensus or standard test that crowns one personal AI: none exists. The strongest support for the claim — a ranking that does put Muse first — is one site's self-built framework, explicitly scored from documentation and vendor material for several products it could not test hands-on, which is an opinion with a rubric, not evidence that settles a superlative."
+    },
+    {
+     "angle": "Precision",
+     "text": "Spelled 'Muses' in the claim; checked as Muse, the personal AI product. Even with the name fixed, 'best' does the unverifiable work: pinned to a named criterion (say, end-to-end task completion under one published rubric) the question could be answered for that rubric; as stated, with no criterion, period, or comparison set, it cannot be confirmed or refuted."
+    }
+   ],
+   "counterEvidence": "The strongest point against UNVERIFIABLE is that at least one published 2026 ranking does name Muse the best personal AI agent overall, so the claim is not baseless. But a single self-built rubric — contradicted by other rubrics that crown different winners or refuse to crown one — is not the kind of evidence a superlative needs. Runner-up verdict: MOSTLY TRUE, on that one ranking's rubric alone. Sensitivity: the verdict would move if the claim were pinned to a named rubric and comparison set, or if an independent, standard benchmark for personal-agent quality emerged and Muse topped it.",
+   "caveats": "This verdict is about the claim as stated, not about Muse's quality: the check does not rank personal AIs itself, and a product can be excellent without 'best' being verifiable. Rankings in this fast-moving category date quickly, so the record is marked volatile.",
+   "sources": [
+    {
+     "label": "The AI Leaderboard, Best Personal AI Agents in 2026 (ranks Muse first overall on its own weighted framework; several products scored from documentation, not hands-on tests)",
+     "url": "https://theaileaderboard.org/posts/best-personal-ai-agents"
+    },
+    {
+     "label": "EVY, Best Personal AI Assistant 2026: 10 Apps Scored (ChatGPT Plus, Claude Pro and OpenClaw level at the top on equal weights; order changes with the weights)",
+     "url": "https://evy.so/compare/best-personal-ai-assistant/"
+    },
+    {
+     "label": "AgentSkills, Best Personal AI Agents 2026 (no single winner; no vendor publishes an independent benchmark for personal-agent quality)",
+     "url": "https://agentskills.codes/blog/best-personal-ai-agents-2026"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: UNVERIFIABLE, 95% — Determining the 'best' personal AI is inherently subjective and dependent on individual user preferences, features, and metrics, making the claim impossible to factually verify. Agrees with this node's verdict. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind: UNVERIFIABLE, 90% — 'Best' is subjective and depends on individual needs, with no objective metric or agreed standard to determine which personal AI is superior. Agrees with this node's verdict. OpenRouter (GLM) (z-ai/glm-5.3:free) did not answer: quota_exhausted — Provider returned error (HTTP 429); a recheck is queued for 2026-12-21T00:00:00Z. Panel agreement: 100% (2 of 2 responding panellists).",
+   "aiAgreementPct": 100,
+   "hash": "c0b231f90d67b188341e325fb5a8aebebb37754914d5b38dc5f30f1e5526ab49"
+  },
+  {
+   "number": 62,
+   "claim": "A new bagel shop opened on Saint-Laurent Boulevard in Montreal this week",
+   "verdict": "UNVERIFIABLE",
+   "confidenceLabel": "High",
+   "confidencePct": 88,
+   "checkedDate": "2026-12-20",
+   "checkedAt": "2026-12-20T16:30:47-05:00",
+   "filedAt": "2026-12-20T21:26:56.106Z",
+   "volatile": true,
+   "restatement": "No checkable shop is named. The claim gives no shop name, no address, and no opening date beyond 'this week' (the week of the filing, 14–20 December 2026). Searches of Montreal restaurant directories and December 2026 openings roundups found no new bagel shop opening on Saint-Laurent Boulevard that week: the bagel shops listed on that boulevard are long-established, and the only recent bagel opening reported in Montreal was on rue Ontario Est in November, not on Saint-Laurent. Without a name or address there is nothing specific to confirm or refute, so the claim as stated cannot be verified.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The filing itself is the only source: a single sentence with no shop name, no address, no link, and no named person or publication behind it. There is no original announcement, listing, or report to trace the claim back to."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Montreal directories list the bagel shops actually on Saint-Laurent Boulevard, and none is new this week. Tourisme Montréal lists La Fabrique de Bagel Montréal in Little Italy at 7172 Saint-Laurent Blvd., describing a mission it has pursued since 2014; the same chain's other Saint-Laurent location is at 3563 Boul. Saint-Laurent, and Bagel Etc is listed at 4320 Boulevard St-Laurent — all established businesses, not December 2026 openings."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Montreal openings coverage for December 2026 lists newly opened restaurants, and no new bagel shop on Saint-Laurent Boulevard appears in it. The recent bagel opening those roundups do report is Hochelaga Bagel Club at 3989 rue Ontario Est, reported open in early November 2026 — a different street and a different month."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought corroboration in English and French searches for a Saint-Laurent bagel opening in December 2026, and found none. The closest Saint-Laurent opening this month is a shared biscuit and panettone boutique at 6464 Boul. Saint-Laurent, inaugurated on 8 December — a cookie and panettone shop, not a bagel shop, and a possible source of confusion, but it does not support the claim as stated."
+    },
+    {
+     "angle": "Precision",
+     "text": "'A new bagel shop' names no shop, and 'this week' is unanchored in the filing itself; taken as the filing week (14–20 December 2026), no matching opening is recorded anywhere checked. A claim this unspecific cannot be confirmed — and, because an unpublicised soft opening is not impossible, it cannot honestly be declared false either."
+    }
+   ],
+   "counterEvidence": "The strongest point against an UNVERIFIABLE verdict is that a small shop can open quietly, without press or a directory listing in its first week, so absence from the roundups is not proof that nothing opened. That possibility is exactly why the verdict is UNVERIFIABLE rather than FALSE: if a name or address surfaces, the claim becomes checkable at once.",
+   "caveats": "This verdict speaks as of the check date and covers openings that left any public trace — news, directories, or the shop's own listings. It does not rule out an unannounced opening with no public record yet. The claim is marked volatile: a named listing could appear after this check.",
+   "sources": [
+    {
+     "label": "Tourisme Montréal, La Fabrique de Bagel Montréal Little Italy (7172 Saint-Laurent Blvd.; mission since 2014)",
+     "url": "https://www.mtl.org/en/what-to-do/food/fabrique-bagel-montreal-little-italy"
+    },
+    {
+     "label": "RestoMontreal, La Fabrique de Bagel Montréal (3563 Boulevard St-Laurent)",
+     "url": "https://www.restomontreal.ca/resto/la-fabrique-de-bagel-montreal/17003/en/"
+    },
+    {
+     "label": "RestoMontreal, Bagel Etc (4320 Boulevard St-Laurent)",
+     "url": "https://www.restomontreal.ca/resto/bagel-etc-montreal/106/en/"
+    },
+    {
+     "label": "MontrealTips, New Restaurants in Montreal: Openings and Closings (December 2026; Hochelaga Bagel Club, 3989 rue Ontario Est, reported Nov 4, 2026)",
+     "url": "https://montrealtips.com/new-restaurants-montreal/"
+    },
+    {
+     "label": "RestoMontreal, A Sweet Tribute to Montréal's Holiday Magic (new boutique on boulevard Saint-Laurent opened December 8 — biscuit and panettone, not bagels)",
+     "url": "https://www.restomontreal.ca/article/a-sweet-tribute-to-montreals-holiday-magic/2778/en/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: UNVERIFIABLE, 95% — The claim uses an unanchored relative temporal reference ('this week') without providing a specific date or timeframe, making it impossible to check or verify against real-world events. Agrees with this node's verdict. OpenRouter (GLM) (z-ai/glm-5.3:free), blind: UNVERIFIABLE, 88% — The claim hinges on an unanchored time reference ('this week') and a hyper-local business event with no current permits, registries, or news coverage to settle it; plausibility is not evidence. Agrees with this node's verdict. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind: UNVERIFIABLE, 90% — No real-time access to Montreal business openings or the specific calendar week referenced, and the claim provides no shop name or checkable date to confirm or refute. Agrees with this node's verdict. Panel agreement: 100% (3 of 3 responding panellists).",
+   "aiAgreementPct": 100,
+   "hash": "50cf819f1aa403eb0dcdd3fa3bae27af55e1c34078fed4b13064fffb17b7ed54"
+  },
+  {
    "number": 61,
    "claim": "Humans only use 10% of their brains",
    "verdict": "False",
