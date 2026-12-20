@@ -21,10 +21,10 @@ A reader could argue for MOSTLY TRUE: the base rate is extraordinary (the specie
 Checked 2026-12-19. This verdict can only ever be settled by time: it becomes checkable in hindsight, and any refresh before about 2126 would face the same limit — new risk estimates could shift the likelihood discussion but could not convert a prediction into a verified fact. The expert percentages quoted are judgements published between 2008 and 2024, not measurements, and they measure slightly different things (extinction vs. the broader "existential catastrophe"); they are presented as a range, not averaged into a single figure.
 
 ## What other AIs think
-- Gemini (gemini-3.6-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED: free-tier daily request limit exceeded; provider advised retry in about 8 hours). A recheck is scheduled for 2026-12-20 00:00 PT.
-- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-20 00:00 UTC.
-- OpenRouter (Nemotron) (nvidia/nemotron-3-ultra-550b-a55b:free), blind — did not answer: its call failed (Provider returned error, HTTP 400), a non-quota failure.
-- Panel agreement: no panellist responded, so no agreement percentage is reported. The verdict was not delayed for the panel, per the node's quota rule.
+- Gemini (gemini-3.6-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED: free-tier daily request limit exceeded). A recheck is scheduled for 2026-12-20 00:00 America/Los_Angeles.
+- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC.
+- OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — UNVERIFIABLE, 95%: The claim concerns a future event—human survival over the next 100 years—that cannot be confirmed or refuted by any available evidence until the period has passed, so it cannot be settled as stated. Agrees with this node's verdict.
+- Panel agreement: 100% (1 of 1 responding panellists match the node's UNVERIFIABLE verdict).
 
 ## Sources
 - United Nations, World Population Prospects 2024: Summary of Results — https://population.un.org/wpp/assets/Files/WPP2024_Summary-of-Results.pdf
