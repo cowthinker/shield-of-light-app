@@ -26,13 +26,13 @@ Satellites and telephoto cameras can image the wall, especially when snow or a l
 - Verdict: unchanged — FALSE (Very high, ~98%) in Claim #042, FALSE (Very high, ~98%) here.
 - Confidence: unchanged — ~98% in both checks; the NASA record on naked-eye visibility has not moved.
 - New material examined: the five angles were re-run against the same NASA Earth Observatory FAQ, NASA myth feature and NASA Science sources; no new astronaut observation or retraction was found. The telephoto-photograph point raised against Claim #042 earlier on 2026-12-19 was re-examined — a 180 mm lens photograph is not naked-eye visibility, and the photographer said he did not see the wall with his own eyes.
-- Panel: moved in coverage, not in direction — in Claim #042 OpenRouter (Nemotron) answered FALSE (95%) and agreed; this run no panellist answered (Gemini 503 high demand, OpenRouter (GLM) quota-exhausted with a recheck scheduled for 2026-12-20 00:00 UTC, OpenRouter (Nemotron) call failed), so panel agreement is recorded as 0% with no answering panellist.
+- Panel: moved in coverage, not in direction — in Claim #042 OpenRouter (Nemotron) answered FALSE (95%) and agreed; this run no panellist answered (Gemini 503 high demand, OpenRouter (GLM) quota-exhausted with a recheck scheduled for 2026-12-20 00:00 UTC, OpenRouter (Nemotron) call failed), so panel agreement was recorded as 0% with no answering panellist at publish time. (A later scheduled recheck added OpenRouter (Nemotron)'s answer — FALSE, 97%, agreeing — bringing panel agreement to 100% of the panellists who have answered; see "What other AIs think".)
 
 ## What other AIs think
 - Gemini (gemini-3.5-flash), blind — did not answer: its call failed with a 503 high-demand message ("This model is currently experiencing high demand"), a non-quota failure.
 - OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-20 00:00 UTC.
-- OpenRouter (Nemotron) (nvidia/nemotron-3-ultra-550b-a55b:free), blind — did not answer: its call failed (Provider returned error, HTTP 400), a non-quota failure.
-- Panel agreement: 0% (no panellist answered, so no agreement could be measured; the verdict rests on the five angles alone).
+- OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 97% confidence: NASA and astronaut accounts confirm the Great Wall is not visible to the unaided eye from low Earth orbit, while many other large human-made features — such as cities at night, major dams, and airports — are plainly visible, so the claim fails on both counts. Agrees with the node's verdict. (Answered on the scheduled recheck, 2026-12-19.)
+- Panel agreement: 100% (1 of 1 panellists who answered agreed; Gemini and OpenRouter (GLM) did not answer).
 
 ## Sources
 - NASA Earth Observatory, astronaut photography FAQ (The Great Wall is not visible to the naked eye from orbit; Yang Liwei was unable to see it; it is not visible from the Moon) — https://eol.jsc.nasa.gov/FAQ/default.htm
