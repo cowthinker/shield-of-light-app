@@ -1,6 +1,70 @@
 {
  "checks": [
   {
+   "number": 57,
+   "claim": "Swarm Network (Rollup News) has verified over 3 million posts.",
+   "verdict": "MOSTLY FALSE",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-20",
+   "checkedAt": "2026-12-20T00:32:41-05:00",
+   "refreshOf": 56,
+   "volatile": true,
+   "filedAt": "2026-12-20T05:31:16.432Z",
+   "restatement": "Rollup News reports having processed over 3 million tagged posts (its own dated on-chain count was 1,649,746 user-minted claims as of July 2025), issuing automated verdicts — which may be likely true, questionable, likely false, or unverifiable — with no published accuracy rate; its ~128,000 users are cumulative activated accounts, not active users.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The figure is Swarm Network's own: 'more than 3 million posts verified' in its 27 August 2025 Chainwire press release announcing a $13M raise; the founder's contemporaneous interview uses the weaker word 'processed' for the same figure. Every third-party repetition traces to that press release."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The only precise, dated metric the project publishes is still 1,649,746 claims minted on-chain (July 2025), alongside 128,000 activated users and 58,381 connected wallets — RootData's current project profile repeats exactly those figures. Since one post decomposes into multiple claims, that count cannot support 3 million verified posts. No public dashboard, API, or audit lets an outsider recount anything."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "No outlet has independently verified the volume or the accuracy. The repetitions still circulating in December 2026 recycle the identical August 2025 wording — '128,000 users have verified more than three million posts' — with no new date, count, or audit."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "About two hours after the previous refresh (Claim #056, 19 December 2026), nothing has changed: no updated count, no accuracy rate, no independent audit, and the project's public emphasis remains its Vault, Markets and agent-licence lines rather than new Rollup News metrics."
+    },
+    {
+     "angle": "Precision",
+     "text": "'Verified' in this system means a verdict was issued and recorded on-chain — verdicts include 'Questionable,' 'Unverifiable,' and 'In Progress.' It never means a verdict was shown correct: no accuracy rate, error rate, benchmark, or independent audit exists anywhere in the record."
+    }
+   ],
+   "counterEvidence": "The activity underneath the marketing is real: a functioning product, millions of on-chain transactions, real users, and a verification design that is serious on paper. 'Processed 3 million' may well be roughly true under some counting definition. This is why the verdict is MOSTLY FALSE rather than FALSE — what fails is 'verified,' the unaudited round number, and the frozen user figure, not the existence of the system.",
+   "caveats": "Absence of a newer count is not proof the count never grew; it is proof the claim remains unsubstantiated by anything beyond the original self-report, sixteen months on. Search covered public web sources; a private dashboard could hold newer figures, but none is public.",
+   "sources": [
+    {
+     "label": "Swarm Network press release (Chainwire, 27 Aug 2025)",
+     "url": "https://chainwire.org/2025/08/27/swarm-network-secures-13m-with-support-from-sui-to-advance-decentralized-ai-verification/"
+    },
+    {
+     "label": "RootData — Swarm Network project profile (1.64M claims minted, 128,000 users, 58,381 wallets)",
+     "url": "https://www.rootdata.com/projects/detail/Swarm%20Network?k=MTYwMzU%3D"
+    },
+    {
+     "label": "Gate, Swarm Network Secures $13M (recycling the August 2025 figures)",
+     "url": "https://www.gate.com/news/detail/13342312"
+    },
+    {
+     "label": "CryptoBoost, Swarm Network Raises $13M (19 Dec 2026, recycling the August 2025 figures)",
+     "url": "https://www.cryptoboostnews.com/en/posts/swarm-network-raises-13m-to-advance-ai-driven-data-verification-protocol"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED free-tier daily limit, HTTP 429). A recheck is scheduled for 2026-12-20 00:00 America/Los_Angeles. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — UNVERIFIABLE, 75%: no independent, reliable source documents a post-verification count, the figure traces only to the project's own marketing, and no time period or definition of a 'verified post' is given. Disagrees with this node's verdict. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — UNVERIFIABLE, 65%: no reliable evidence about Rollup News or any public tally of verified posts, and no independently checkable source. Disagrees with this node's verdict. Re-examination (Dimension 6 disagreement): both panellists' point — that no reliable record confirms the figure — is the node's own core finding, but the node also has positive evidence on the point: Swarm's only precise, dated metric is 1,649,746 claims minted on-chain (July 2025), which cannot support over 3 million verified posts, and 'verified' in this system means only that an automated verdict was issued, with no published accuracy rate. On re-examination the verdict stands. Panel agreement: 0% (0 of 2 responding panellists match the node's MOSTLY FALSE verdict).",
+   "aiAgreementPct": 0,
+   "changes": [
+    "Verdict unchanged — MOSTLY FALSE, the same as Claim #056, Claim #052, Claim #025 and Claim #003.",
+    "Confidence unchanged — High (~85%), the same as Claim #056.",
+    "New material examined: a fresh search on 20 December 2026 — the repetitions still circulating and RootData's current project profile all still carry the August 2025 figures verbatim (128,000 users; 1,649,746 claims minted; 58,381 wallets), with no updated count, audit, or accuracy rate.",
+    "Panel: OpenRouter (GLM) answered this time (UNVERIFIABLE, 75%) and OpenRouter (Nemotron) answered again (UNVERIFIABLE, 65%); both were re-examined and the verdict stands. Gemini was quota-exhausted (recheck scheduled) — panel agreement 0% (0 of 2 responding), against 0% (0 of 1 responding) in Claim #056."
+   ],
+   "hash": "4af257244f81dfadb9eea5a0514f19bbd80210911b61853e3ba9546cd47856f4"
+  },
+  {
    "number": 56,
    "claim": "Swarm Network (Rollup News) has verified over 3 million posts.",
    "verdict": "MOSTLY FALSE",
