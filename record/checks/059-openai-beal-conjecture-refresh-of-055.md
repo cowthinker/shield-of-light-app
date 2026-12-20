@@ -1,0 +1,54 @@
+# Claim #059 — 2026-12-20 16:19 EST (refresh of Claim #055, filed via the Shield of Light direct intake endpoint; submitter provided no contact email)
+
+**Claim:** "OpenAI just solved a $1 million math problem — Beal's conjecture — giving a new proof of Fermat's Last Theorem, and the same update also solves an Erdős problem (the Erdős–Mollin–Walsh conjecture)"
+
+**refreshOf:** 55
+
+**filedAt:** 2026-12-20T21:16:26.066Z
+
+**Verdict: MIXED** — Confidence: High (~85%)
+
+**Restatement:** On December 14–15, 2026, OpenAI published manuscripts claiming proofs of Beal's conjecture (with a new proof of Fermat's Last Theorem as the equal-exponent case) and of the Erdős–Mollin–Walsh conjecture. The Beal claim is backed by a Lean formalization, using a different argument from the paper's, that independent builders compiled cleanly and that MIT mathematician Andrew Sutherland independently verified on December 15 against a statement matching Google DeepMind's Formal Conjectures version word for word, using only Lean's three standard axioms. The paper's own argument, and the Erdős–Mollin–Walsh manuscript, have had no independent check, no peer review, and no mathematician's public confirmation, and the $1 million prize is not payable on a repository posting. A fresh sweep on December 20 found no change to any of that for the Beal family: no expert review, no journal submission, and no prize action. OpenAI's December 19–20 repository drop was a separate claim (family 386, the Birch and Swinnerton-Dyer rank conjecture), not a revision of the Beal manuscripts.
+
+## Questions this claim turns on
+- **Did OpenAI publish manuscripts claiming proofs of Beal's conjecture and a new proof of Fermat's Last Theorem?** — Yes. OpenAI merged PR #9 into its public openai/math repository on December 15, 2026, adding four manuscripts dated December 14 (family 385); the lead paper opens 'We prove Beal's conjecture', and the equal-exponent case gives the Fermat claim. [Supported]
+- **Is the Beal claim backed by independently checked machine verification?** — In part. MIT mathematician Andrew Sutherland independently rebuilt the Lean formalization on December 15, 2026 — 925 modules, more than 176,000 lines, multiple independent kernels, only Lean's three standard axioms, statement matching DeepMind's Formal Conjectures version word for word — and the derived Fermat proof passed too. The Lean argument differs from the paper's own argument, which no outside mathematician has checked. [Supported]
+- **Does the same update solve the Erdős–Mollin–Walsh conjecture?** — A companion manuscript claims it, but that claim is not covered by the Lean formalization and has had no independent check, peer review, or mathematician's public confirmation. [Not enough evidence]
+- **Has the $1 million Beal Prize been awarded, or is it payable now?** — No. The AMS-held prize requires refereed publication plus a two-year acceptance period; a repository posting starts neither. [Refuted]
+
+The answers combine into MIXED: publication and machine verification are supported, the Erdős leg has not enough evidence behind it, and 'solved' in the settled, prize-payable sense is refuted — no single TRUE or FALSE grade fits all four.
+
+## What changed
+- Verdict unchanged — MIXED, the same as Claim #055, Claim #053 and Claim #008.
+- Confidence unchanged — High (~85%), the same as Claim #055.
+- New material examined: a fresh sweep on December 20, 2026. Nothing has changed for the Beal family — no expert review of the paper, no peer review, no journal submission, and no prize action. OpenAI's December 19–20 repository drop (family 386) is a separate Birch and Swinnerton-Dyer claim, not a revision of the Beal manuscripts.
+- Panel: all three panellists answered this time — Gemini FALSE (100%), OpenRouter (GLM) FALSE (80%), OpenRouter (Nemotron) FALSE (99%); each was re-examined and the verdict stands — panel agreement 0% (0 of 3 responding), against 0% (0 of 2) in Claim #055.
+- Evidence layer added: the bundled claim is now decomposed into four questions (publication, machine verification, the Erdős claim, and the prize), answered and tagged individually.
+
+## Five-angle findings
+
+1. **Original source:** OpenAI merged PR #9 into its public openai/math repository on December 15, 2026, adding four manuscripts dated December 14 (family 385). The lead paper, 'Beal's conjecture and primes of order three' (45 pages), opens 'We prove Beal's conjecture'; the equal-exponent case gives a new proof of Fermat's Last Theorem, and a companion claims the Erdős–Mollin–Walsh conjecture. No revision of this family had appeared by December 20; OpenAI's December 19–20 drop was family 386, a separate Birch and Swinnerton-Dyer claim.
+2. **Primary sources:** MIT mathematician Andrew Sutherland independently rebuilt the Beal Lean formalization on December 15, 2026 and reported every check passed: 925 modules and more than 176,000 lines, multiple independent Lean kernels, only Lean's three standard axioms, its statement matching Google DeepMind's Formal Conjectures version word for word, and the derived Fermat's Last Theorem proof passing as well. Two earlier outside builders had already compiled it cleanly and re-run the paper's finite search (271,433,350 pairs) with identical counts. No further independent verification of the Beal family has been published since Claim #055.
+3. **Reputable secondary sources:** Coverage through December 20 remains consistent and cautious for Beal: 'claimed, machine-checked, not yet reviewed' (Cairn Commons status page, 16 December 2026, still the latest Beal status). Sutherland himself drew the line, as reported by Phys.org on December 16: whether the formal files say what the papers claim is 'a separate question, not settled by these checks.' December 20 coverage of OpenAI's mathematics output concerned the new Birch and Swinnerton-Dyer claim, not any change to Beal.
+4. **Contradictions:** The paper's own argument is still unchecked by any number theorist (it rests on companion manuscripts, and the Lean proof uses a different argument, so verifying the Lean proof does not verify the paper). The Erdős–Mollin–Walsh claim is not covered by the Lean formalization at all. No peer review has occurred, and the AMS-held $1 million prize requires refereed publication plus a two-year acceptance period. All three blind panellists called the bundled claim FALSE on the ground that no proof has been announced or accepted — re-examined below.
+5. **Precision:** The filing upgrades a claim into a settlement: 'solved' is established for none of the three bundled claims at community-acceptance level, strongly machine-supported for Beal/Fermat via Lean — with a named MIT mathematician's independent verification — and manuscript-only for Erdős–Mollin–Walsh.
+
+## Strongest evidence against this verdict
+Runner-up verdict: FALSE — the strongest case for it is the one all three blind panellists made: Beal's conjecture is still listed as open, the prize is unclaimed, and no peer-reviewed or community-accepted proof exists, so 'solved' has not happened in the sense the word normally carries. The verdict stays MIXED rather than FALSE because the manuscripts and the independently verified Lean formalization are real, primary-source facts the FALSE reading has to ignore: something substantial was published and machine-checked, even though acceptance, review of the paper's own argument, and any check of the Erdős claim are all still missing. Sensitivity: this verdict flips toward TRUE if a named number theorist publicly reviews the paper's own argument favourably, or the work appears in a refereed publication; it flips toward FALSE if Sutherland or another independent builder reports a flaw in the Lean formalization, or OpenAI withdraws the family as it withdrew three manuscripts in October 2026.
+
+## Caveats
+Checked six days after the release; expert review of the paper, journal submission, and further independent checks may appear and could move this verdict either way. Sutherland's verification covers the Lean formalization, not the paper's different argument.
+
+## What other AIs think
+- Gemini (gemini-3.5-flash), blind — FALSE, 100%: Beal's conjecture remains an unsolved open problem in number theory with its $1 million prize unclaimed, and there is no record or announcement from OpenAI or the mathematical community demonstrating proofs for it or the Erdős–Mollin–Walsh conjecture. Disagrees with this node's verdict.
+- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — FALSE, 80%: Beal's conjecture remains an open problem and the $1M Beal Prize (administered by the AMS, requiring peer-reviewed publication and years of community acceptance) is unclaimed; no credible evidence exists that OpenAI or anyone has proven it or the Erdős–Mollin–Walsh conjecture. Disagrees with this node's verdict.
+- OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 99%: Beal's conjecture remains unsolved with its $1 million prize unclaimed, Fermat's Last Theorem was already proved by Andrew Wiles in the 1990s, and OpenAI has made no credible announcement solving either it or an Erdős–Mollin–Walsh conjecture. Disagrees with this node's verdict.
+- Re-examination (Dimension 6 disagreement): all three panellists rest on the premise that no proof has been announced and no credible evidence exists. That premise is contradicted by the primary evidence: OpenAI merged manuscripts claiming these proofs into its public openai/math repository on December 15, 2026, and MIT mathematician Andrew Sutherland independently verified the Beal Lean formalization. The unclaimed prize and the absence of peer review reflect the prize's refereed-publication and two-year acceptance rules, which the node's MIXED verdict already accounts for — MIXED, not TRUE, is precisely the grade for claimed and machine-checked but not yet accepted. The verdict stands.
+- Panel agreement: 0% (0 of 3 responding panellists).
+
+## Sources
+- Cairn Commons, Has Beal's conjecture been proved? Status on 16 December 2026 — https://cairn-commons.com/guides/beal-conjecture-proof-claim-december-2026
+- OpenAI claims proof of Birch and Swinnerton-Dyer rank conjecture; claim is not yet peer-reviewed (TomAI, 20 December 2026) — the December 19–20 drop is a separate claim — https://tomai.uk/en/articles/openai-birch-swinnerton-dyer-proof-claim-december-2026
+- Dev.to, OpenAI Claims a Proof of Beal's Conjecture (Sutherland's independent verification) — http://dev.to/jimclydegm/openai-claims-a-proof-of-beals-conjecture-3j33
+- LaunchKudos, OpenAI's Beal Conjecture Proof: What Is Actually Verified — https://launchkudos.com/news/openai-beal-conjecture-proof-lean-verified-explained
+- Beal conjecture (prize rules and status) — https://en.wikipedia.org/wiki/Beal_conjecture
