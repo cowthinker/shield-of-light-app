@@ -1,6 +1,359 @@
 {
  "checks": [
   {
+   "number": 54,
+   "claim": "An Instagram carousel by God of Prompt claims GPT-6.3 Astra can turn any guitar video into a lesson — generating note-by-note tabs, note overlays, and error corrections, and building a sellable lesson page — and that music teachers make $4,000 a month doing this, selling the breakdowns for $40 each.",
+   "verdict": "MIXED",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-19",
+   "checkedAt": "2026-12-19T20:12:00-05:00",
+   "refreshOf": 9,
+   "restatement": "GPT-6.3 Astra (released December 11, 2026) natively understands audio and video, and in its first days users demonstrably used it to turn guitar recordings and videos into tabs, synced note overlays, and lesson material — though the flagship Hendrix lesson's own end credit says its tablature was adapted from an existing tab and timed to the live audio, with fingering inferred. The claim that teachers make $4,000 a month selling these breakdowns at $40 each is the carousel's own sales arithmetic, with no documented earner, sale, or accuracy guarantee behind it — and 'any' video overstates a capability its maker says can be incomplete or inaccurate.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "OpenAI's launch post (December 11, 2026) announces GPT-6.3 Astra, rolling out in ChatGPT and Codex and in the API as gpt-6.3-astra. For the first time in the Astra line it can perceive motion and sound directly and process sound directly as tokens; users can simply drop in a video or audio recording and ask Astra a question about it."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Independent users did the guitar work within days: a guitarist of 22 years had Astra annotate Hendrix's 'Little Wing' (1969) note by note with synced fretboard and tab (over 1 million views); others received complete tab videos from a guitar-only performance video and lesson videos with each note highlighted in sync. A detailed independent breakdown of the Hendrix lesson notes its end credit: the tablature was adapted from an existing tab and timed to the live audio, and the fingering is inferred."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Reuters, MacRumors, and specialist round-ups of the music demos agree the model and its native audio/video understanding are real and the demos happened — while noting they are curated early demos with no independent accuracy benchmark for guitar transcription. A December 13, 2026 round-up of ways to turn Astra demos into income opens by noting almost no one is actually making money from them yet."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "No source shows any teacher earning $4,000 a month selling Astra-made breakdowns; the figure is the carousel's own arithmetic (100 sales at $40). OpenAI cautions its audio/video analysis may be incomplete or inaccurate, testers report wrong bars and missed techniques, and the same pitch can be played at several fret positions, so tab fingering can be a guess — 'any guitar video' overstates the capability."
+    },
+    {
+     "angle": "Precision",
+     "text": "The carousel bundles a demonstrated capability with an undemonstrated income. The workflow (tabs, overlays, error-spotting, practice plan, lesson page) is real; the $4,000-a-month earnings claim has no documented earner or sale behind it, eight days after release."
+    }
+   ],
+   "counterEvidence": "A reader could fairly argue MIXED is too generous to the earnings half: an income claim with zero documented earners, presented as what music teachers make, is usually rated MOSTLY FALSE by this node. The verdict stays MIXED because the filing's centre of gravity is the capability — roughly six of its seven slides are the workflow, which is real and independently demonstrated — and the $4,000 figure is framed as the arithmetic of the final slide's pricing ($40 x 100).",
+   "caveats": "Checked eight days after the model's release (2026-12-19); accuracy testing and any real seller reports may appear later and could move this verdict. The carousel's slides were read through Instagram's intake capture summary.",
+   "sources": [
+    {
+     "label": "The Instagram post as filed",
+     "url": "https://www.instagram.com/p/Dg_JCHgnKFN/"
+    },
+    {
+     "label": "OpenAI, Introducing GPT-6.3 Astra",
+     "url": "https://openai.com/index/introducing-gpt-6-3-astra/"
+    },
+    {
+     "label": "Aaron Guo, GPT-6.3 Astra (Hendrix lesson end credit: tab adapted from an existing tab)",
+     "url": "https://www.aaronguo.com/blogs/gpt-6-3-astra"
+    },
+    {
+     "label": "Xtracticle, GPT-6.3 Astra: 10 Ways to Turn AI Demos Into Actual Income (13 Dec 2026)",
+     "url": "https://xtracticle.com/lucent0x/status/2132210161942991215"
+    },
+    {
+     "label": "Muzer, GPT-6.3 Astra music transcription: tabs, scores and apps from X",
+     "url": "https://muzer.ai/news/gpt-6-3-astra-music-transcription-tabs-scores-audio-apps-x"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: its call failed (read operation timed out), a non-quota failure, so no recheck is queued. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC. OpenRouter (Nemotron) (nvidia/nemotron-3-ultra-550b-a55b:free), blind — did not answer: its call failed (Provider returned error, HTTP 400), a non-quota failure, so no recheck is queued. Panel agreement: 0% (no panellist answered, so no agreement could be measured; the verdict rests on the five angles alone).",
+   "aiAgreementPct": 0,
+   "changes": [
+    "Verdict unchanged — MIXED, the same as Claim #009.",
+    "Confidence unchanged — High (~85%), the same as Claim #009.",
+    "New material examined: a detailed independent breakdown of the Hendrix lesson showing its end credit — the tablature was adapted from an existing tab and timed to the live audio, with fingering inferred — plus a December 13, 2026 income round-up noting almost no one is actually making money from Astra demos yet, and further play-along and transcription builds through December 17. No documented $4,000-a-month teacher or $40 breakdown sale has appeared.",
+    "Panel: no panellist answered this time — Gemini timed out and OpenRouter (Nemotron) failed with non-quota errors, and OpenRouter (GLM) was quota-exhausted (recheck scheduled) — so panel agreement is 0% with no responding panellists, against 0% (0 of 2) in Claim #009."
+   ],
+   "hash": "a35ea5a9f0d0f552616ea63159fffdb05b8deed040c979611fb1547b5f8ec21e"
+  },
+  {
+   "number": 53,
+   "claim": "OpenAI just solved a $1 million math problem — Beal's conjecture — giving a new proof of Fermat's Last Theorem, and the same update also solves an Erdős problem (the Erdős–Mollin–Walsh conjecture)",
+   "verdict": "MIXED",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-19",
+   "checkedAt": "2026-12-19T20:12:00-05:00",
+   "refreshOf": 8,
+   "volatile": true,
+   "restatement": "On December 14–15, 2026, OpenAI published manuscripts claiming proofs of Beal's conjecture (with a new proof of Fermat's Last Theorem as the equal-exponent case) and of the Erdős–Mollin–Walsh conjecture. The Beal claim is backed by a Lean formalization, using a different argument from the paper's, that independent builders compiled cleanly and that MIT mathematician Andrew Sutherland independently verified on December 15 against a statement matching Google DeepMind's Formal Conjectures version word for word, using only Lean's three standard axioms. The paper's own argument, and the Erdős–Mollin–Walsh manuscript, have had no independent check, no peer review, and no mathematician's public confirmation, and the $1 million prize is not payable on a repository posting.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "OpenAI merged PR #9 into its public openai/math repository on December 15, 2026, adding four manuscripts dated December 14 (family 385). The lead paper, 'Beal's conjecture and primes of order three' (45 pages), opens 'We prove Beal's conjecture'; the equal-exponent case gives a new proof of Fermat's Last Theorem, and a companion claims the Erdős–Mollin–Walsh conjecture."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "MIT mathematician Andrew Sutherland independently rebuilt the Lean formalization on December 15, 2026 and reported every check passed: 925 modules and more than 176,000 lines, multiple independent Lean kernels, only Lean's three standard axioms, its statement matching Google DeepMind's Formal Conjectures version word for word, and the derived Fermat's Last Theorem proof passing as well. Two earlier outside builders had already compiled it cleanly and re-run the paper's finite search (271,433,350 pairs) with identical counts."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Coverage through December 19 remains consistent and cautious: 'claimed, machine-checked, not yet reviewed' (Cairn Commons status page, 16 December 2026). Sutherland himself drew the line, as reported by Phys.org on December 16: whether the formal files say what the papers claim is 'a separate question, not settled by these checks.'"
+    },
+    {
+     "angle": "Contradictions",
+     "text": "The paper's own argument is still unchecked by any number theorist (it rests on companion manuscripts, and the Lean proof uses a different argument, so verifying the Lean proof does not verify the paper). The Erdős–Mollin–Walsh claim is not covered by the Lean formalization at all. No peer review has occurred, and the AMS-held $1 million prize requires refereed publication plus a two-year acceptance period."
+    },
+    {
+     "angle": "Precision",
+     "text": "The filing upgrades a claim into a settlement: 'solved' is established for none of the three bundled claims at community-acceptance level, strongly machine-supported for Beal/Fermat via Lean — now with a named MIT mathematician's independent verification — and manuscript-only for Erdős–Mollin–Walsh."
+    }
+   ],
+   "counterEvidence": "A reader could fairly argue MIXED is now too cautious about Beal itself: a Lean proof that a named MIT mathematician independently rebuilt through multiple kernels, against a statement verified word for word against DeepMind's Formal Conjectures library, with no 'sorry' in the submitted solutions and only the standard axioms, is close to proof in the formal sense. The verdict stays MIXED because the filing bundles three claims at one certainty level: the Erdős claim has no formalization or outside check, the paper's own proof remains unread by any outside mathematician, and no prize or peer-review milestone has been reached.",
+   "caveats": "Checked four days after the release; expert review of the paper, journal submission, and further independent checks may appear and could move this verdict either way. Sutherland's verification covers the Lean formalization, not the paper's different argument.",
+   "sources": [
+    {
+     "label": "Cairn Commons, Has Beal's conjecture been proved? Status on 16 December 2026",
+     "url": "https://cairn-commons.com/guides/beal-conjecture-proof-claim-december-2026"
+    },
+    {
+     "label": "Dev.to, OpenAI Claims a Proof of Beal's Conjecture (Sutherland's independent verification)",
+     "url": "http://dev.to/jimclydegm/openai-claims-a-proof-of-beals-conjecture-3j33"
+    },
+    {
+     "label": "LaunchKudos, OpenAI's Beal Conjecture Proof: What Is Actually Verified",
+     "url": "https://launchkudos.com/news/openai-beal-conjecture-proof-lean-verified-explained"
+    },
+    {
+     "label": "The Superintelligence News, OpenAI Beal Conjecture Proof: What Is Verified",
+     "url": "https://thesuperintelligencenews.com/articles/openai-beal-conjecture-proof-claim-lean-checked-what-is-and-is-not-verified-december-15-2026"
+    },
+    {
+     "label": "Beal conjecture (prize rules and status)",
+     "url": "https://en.wikipedia.org/wiki/Beal_conjecture"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED free-tier daily limit, HTTP 429). A recheck is scheduled for 2026-12-20 00:00 America/Los_Angeles. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC. OpenRouter (Nemotron) (nvidia/nemotron-3-ultra-550b-a55b:free), blind — did not answer: its call failed (Provider returned error, HTTP 400), a non-quota failure, so no recheck is queued. Panel agreement: 0% (no panellist answered, so no agreement could be measured; the verdict rests on the five angles alone).",
+   "aiAgreementPct": 0,
+   "changes": [
+    "Verdict unchanged — MIXED, the same as Claim #008.",
+    "Confidence rose — from High (~80%) in Claim #008 to High (~85%): the Lean leg of the Beal claim is materially stronger than it was on release day.",
+    "New material examined: MIT mathematician Andrew Sutherland's independent verification of December 15, 2026 (multiple Lean kernels, statement matching DeepMind's Formal Conjectures word for word, Fermat derivation passing), the Cairn Commons status page of December 16, and Sutherland's own caution, reported by Phys.org, that whether the files say what the papers claim is a separate question.",
+    "Panel: no panellist answered this time — Gemini and OpenRouter (GLM) were quota-exhausted (rechecks scheduled) and OpenRouter (Nemotron) failed with a non-quota error, so panel agreement is 0% with no responding panellists, against 0% (0 of 1) in Claim #008."
+   ],
+   "hash": "c4cb90a6133554aea8a8953b640482f2a6a0f314140921b5f6cdce3079c5f2bb"
+  },
+  {
+   "number": 52,
+   "claim": "Swarm Network (Rollup News) has verified over 3 million posts.",
+   "verdict": "MOSTLY FALSE",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-19",
+   "checkedAt": "2026-12-19T20:12:00-05:00",
+   "refreshOf": 3,
+   "restatement": "Rollup News reports having processed over 3 million tagged posts (its own dated on-chain count was 1,649,746 user-minted claims as of July 2025), issuing automated verdicts — which may be likely true, questionable, likely false, or unverifiable — with no published accuracy rate; its ~128,000 users are cumulative activated accounts, not active users.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The figure is Swarm Network's own: 'more than 3 million posts verified' in its 27 August 2025 Chainwire press release announcing a $13M raise; the founder's contemporaneous interview uses the weaker word 'processed' for the same figure. Every third-party repetition traces to that press release."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The only precise, dated metric the project publishes is still 1,649,746 claims minted on-chain (July 2025), alongside 128,000 activated users and 58,381 connected wallets. Since one post decomposes into multiple claims, that count cannot support 3 million verified posts. No public dashboard, API, or audit lets an outsider recount anything."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "No outlet has independently verified the volume or the accuracy. December 2026 repetitions (Gate, CryptoBoost, 19 December 2026) still recycle the identical August 2025 wording — '128,000 users have verified more than three million posts' — with no new date, count, or audit."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Two days after the previous refresh (Claim #025, 17 December 2026), nothing has changed: no updated count, no accuracy rate, no independent audit, and the project's public emphasis remains its Vault, Markets and agent-licence lines rather than new Rollup News metrics."
+    },
+    {
+     "angle": "Precision",
+     "text": "'Verified' in this system means a verdict was issued and recorded on-chain — verdicts include 'Questionable,' 'Unverifiable,' and 'In Progress.' It never means a verdict was shown correct: no accuracy rate, error rate, benchmark, or independent audit exists anywhere in the record."
+    }
+   ],
+   "counterEvidence": "The activity underneath the marketing is real: a functioning product, millions of on-chain transactions, real users, and a verification design that is serious on paper. 'Processed 3 million' may well be roughly true under some counting definition. This is why the verdict is MOSTLY FALSE rather than FALSE — what fails is 'verified,' the unaudited round number, and the frozen user figure, not the existence of the system.",
+   "caveats": "Absence of a newer count is not proof the count never grew; it is proof the claim remains unsubstantiated by anything beyond the original self-report, sixteen months on. Search covered public web sources; a private dashboard could hold newer figures, but none is public.",
+   "sources": [
+    {
+     "label": "Swarm Network press release (Chainwire, 27 Aug 2025)",
+     "url": "https://chainwire.org/2025/08/27/swarm-network-secures-13m-with-support-from-sui-to-advance-decentralized-ai-verification/"
+    },
+    {
+     "label": "Gate, Swarm Network Secures $13M (recycling the August 2025 figures)",
+     "url": "https://www.gate.com/news/detail/13342312"
+    },
+    {
+     "label": "CoinStats deep-dive (figures not confirmed independently)",
+     "url": "https://coinstats.app/news/97f1ccc32e89026574fa021541fba86512ea35e5c61e936a7bbbeb4e69d1580d_Swarm-TRUTH-How-Verifiable-Data-Connects-With-Token-Utility/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED free-tier daily limit, HTTP 429). A recheck is scheduled for 2026-12-20 00:00 America/Los_Angeles. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC. OpenRouter (Nemotron) (nvidia/nemotron-3-ultra-550b-a55b:free), blind — did not answer: its call failed (Provider returned error, HTTP 400), a non-quota failure, so no recheck is queued. Panel agreement: 0% (no panellist answered, so no agreement could be measured; the verdict rests on the five angles alone).",
+   "aiAgreementPct": 0,
+   "changes": [
+    "Verdict unchanged — MOSTLY FALSE, the same as Claim #003 and its refresh Claim #025.",
+    "Confidence unchanged — High (~85%), the same as Claim #003 and Claim #025.",
+    "New material examined: December 2026 repetitions of the claim (Gate; CryptoBoost, 19 December 2026) — all still recycle the August 2025 figures verbatim, with no updated count, audit, or accuracy rate.",
+    "Panel: no panellist answered this time — Gemini and OpenRouter (GLM) were quota-exhausted (rechecks scheduled) and OpenRouter (Nemotron) failed with a non-quota error, so panel agreement is 0% with no responding panellists, against 0 of 1 responding in Claim #025."
+   ],
+   "hash": "defd5327b9125d2715ae8d88d98ee11bf56412dee4db86d28cb3afe0f2e71da7"
+  },
+  {
+   "number": 51,
+   "claim": "An AI chatbot passed the Turing test in 2014.",
+   "verdict": "MIXED",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-19",
+   "checkedAt": "2026-12-19T19:59:00-05:00",
+   "restatement": "On 7 June 2014, at a Royal Society event in London organised by the University of Reading, the chatbot Eugene Goostman — performing as a 13-year-old Ukrainian boy — was judged human in 33% of its five-minute conversations, clearing the 30% threshold the organisers had set, and the organisers announced that a machine had passed the Turing test for the first time. That event happened and that announcement was made. Whether it amounts to passing the Turing test is disputed by many AI researchers to this day: Turing never set a 30% pass mark, and the persona was engineered so that its errors looked like a non-native-speaking teenager's.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The University of Reading's June 2014 announcement of its \"Turing Test 2014\" event, organised by Kevin Warwick and Huma Shah to mark the 60th anniversary of Alan Turing's death. Warwick declared: \"We are proud to declare that Alan Turing's test was passed for the first time.\" The university later corrected its release to call Goostman a computer program rather than a supercomputer."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Warwick and Shah's own peer-reviewed report of the event (Journal of Experimental & Theoretical Artificial Intelligence, 2015): in simultaneous three-participant tests, interrogators compared a hidden human with a hidden machine over five-minute unrestricted conversations, and in 10 of Goostman's 30 tests (33%) the judge failed to identify it correctly — the basis on which the authors conclude it \"became the first to pass the Turing test, as set out by Alan Turing.\" IEEE Spectrum's contemporary account confirms the mechanics: five competing programs, 30 conversations each, a 30% cut-off, and Goostman's 33% score (it had scored 29% in 2012)."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Smithsonian Magazine's contemporary coverage reported the announced pass and the immediate scepticism in the same breath: NYU's Gary Marcus said Goostman succeeds \"by executing a series of 'ploys' designed to mask the program's limitations,\" and cognitive scientist Steven Harnad called the pass claim \"complete nonsense.\" Later explainers surveying the episode conclude that what happened is a matter of record and what it means is not settled."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought, and they are substantial. (a) The threshold: in his 1950 paper Turing predicted that by about 2000 an average interrogator would have no more than a 70% chance of identifying the machine correctly after five minutes — a forecast about the future, which critics argue Warwick converted into a 30% pass mark Turing never set. (b) The persona: Goostman's developers said openly that the 13-year-old Ukrainian character made its gaps in knowledge and imperfect English plausible — misdirection critics say is the opposite of demonstrating human-like intelligence. (c) Priority: Cleverbot was reported to have been rated human 59.3% of the time at a 2011 event, which complicates \"first ever\" even on the organisers' own terms. Against all that, the organisers' defence is also on the record: the conversations were unrestricted, with no preset topics, and the three-participant format is stricter than one-at-a-time tests."
+    },
+    {
+     "angle": "Precision",
+     "text": "The claim's verb does the damage. \"Passed the Turing test\" presents a contested interpretation as a settled result. There is no official Turing test with a certifying body and a pass mark; there is an event, a self-set threshold that was cleared, an announcement, and a decade of expert disagreement about whether the threshold, the persona and the five-minute format measure what Turing proposed. The precise statement is: a chatbot was declared to have passed, by the event's own criteria, in 2014 — and much of the field disputes the declaration."
+    }
+   ],
+   "counterEvidence": "The strongest case for grading this TRUE is that the only concrete, dated \"Turing test\" event with announced criteria went the way the claim says: the threshold was published in advance, Goostman cleared it in unrestricted conversation under a stricter three-participant format, and the organisers' account survived peer review. If a claim only needs the event it points to to have happened, this one happened. The verdict stays MIXED because the claim does not say \"an event's organisers declared a pass\" — it asserts the pass itself, and on that assertion the expert record is genuinely split, with named researchers calling it nonsense on grounds (the invented pass mark, the engineered persona) that go to validity, not sour grapes.",
+   "caveats": "This verdict grades the historical claim, not the technology: chatbots of 2026 are far stronger than Goostman, and informal modern runs of Turing-style tests are a separate question from what occurred in 2014. Transcripts of the 2014 event were only partly published, so some of the dispute runs on the organisers' selected material. The verdict could move if the field ever converged on a standard test and a pass mark; it has not.",
+   "sources": [
+    {
+     "label": "Warwick & Shah, Can machines think? A report on Turing test experiments at the Royal Society (Journal of Experimental & Theoretical Artificial Intelligence, 2015)",
+     "url": "https://pure.coventry.ac.uk/ws/portalfiles/portal/4019869/warwickcomb.pdf"
+    },
+    {
+     "label": "IEEE Spectrum, Virtual Tween Passes Turing Test (June 2014; event mechanics, 33% score, 30% cut-off, developers' persona rationale)",
+     "url": "https://spectrum.ieee.org/virtual-tween-passes-turing-test"
+    },
+    {
+     "label": "Smithsonian Magazine, The Turing Test Measures Something, But It's Not \"Intelligence\" (June 2014; the announcement and critics' responses)",
+     "url": "https://www.smithsonianmag.com/innovation/turing-test-measures-something-but-not-intelligence-180951702/"
+    },
+    {
+     "label": "Guide to Artificial Intelligence, Did the chatbot Eugene Goostman really pass the Turing test in 2014? (event account and the experts' objections, including the 30% threshold dispute)",
+     "url": "https://www.guidetoartificialintelligence.com/en/learn/did-eugene-goostman-pass-the-turing-test/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: its calls failed with non-quota errors (first \"UNAVAILABLE: This model is currently experiencing high demand,\" HTTP 503, then read timeouts on retries); a non-quota failure, so no recheck is queued. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429); a recheck is scheduled for 2026-12-21 00:00 UTC. OpenRouter (Nemotron) (nvidia/nemotron-3-ultra-550b-a55b:free), blind — did not answer: its call failed (Provider returned error, HTTP 400), a non-quota failure, so no recheck is queued. Panel agreement: 0% (no panellist answered, so no agreement could be measured; the verdict rests on the five angles alone).",
+   "aiAgreementPct": 0,
+   "hash": "ecae8545afda8f211b846bd2eaca54954df03063affd9816264cfdcfa673abe7"
+  },
+  {
+   "number": 50,
+   "claim": "The Great Barrier Reef is dead.",
+   "verdict": "FALSE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 97,
+   "checkedDate": "2026-12-19",
+   "checkedAt": "2026-12-19T19:58:00-05:00",
+   "restatement": "The Great Barrier Reef is alive. It has been badly damaged by repeated mass bleaching — worst in 2016, again in 2017, 2020, 2022, 2024 and 2025 — and parts of it have died, but the Australian Institute of Marine Science's 2025/26 surveys of 121 reefs measured living hard coral cover of 35.1% in the Northern region, 31.6% in the Central region and 26.4% in the Southern region, with cover rising or holding steady on most surveyed reefs and the first signs of recovery from the 2024 bleaching event. A dead reef does not regrow coral cover.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim traces to a viral October 2016 piece in Outside magazine, \"Obituary: Great Barrier Reef (25 Million BC–2016),\" which announced that the reef \"passed away in 2016 after a long illness.\" It was a rhetorical eulogy written over the real data of that year's record bleaching — not a scientific finding — and it was widely passed on as if scientists had declared the reef dead. They had not."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The Australian Institute of Marine Science (AIMS) Long-Term Monitoring Program, which has surveyed the reef since 1985. Its Annual Summary Report of Coral Reef Condition 2025/26 (11 August 2026), based on manta-tow surveys of 121 reefs between August 2025 and June 2026, found regional hard coral cover increased in the Northern GBR (30.0% to 35.1%, above its 27.0% long-term average) and Central GBR (28.6% to 31.6%, above its 20.0% long-term average), and held roughly stable in the Southern GBR (26.9% to 26.4%). Only 3 of 121 surveyed reefs had coral cover below 10%; 28% of reefs gained cover, 56% showed no net change, and 16% declined. AIMS reads the season as the start of recovery from the 2024 mass bleaching event."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Coral scientists objected to the obituary at the time and have kept objecting to the framing since: Terry Hughes, whose team's surveys the obituary leaned on, publicly rejected writing the reef off, and AIMS researchers stressed that bleached coral is stressed coral, not dead coral — it can recover if the water cools. Reporting on the 2025/26 AIMS results likewise describes a living reef whose cover \"remained stable or increased across all three regions.\""
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought. The strongest material for the claim is real: the 2016 event bleached roughly 91% of surveyed reefs and killed an estimated 22% of the reef system's hard corals, the northern third was hit hardest, and mass bleachings have recurred roughly every two years since, with the gaps between them now shorter than the time corals need to recover; the 2024/25 season recorded the largest single-year coral-cover declines since monitoring began in parts of the reef. All of that establishes a reef in serious, worsening trouble. None of it establishes death: mortality has been partial and regional, surviving coral keeps reproducing, and measured living cover in 2026 sits at or above long-term averages in two of three regions."
+    },
+    {
+     "angle": "Precision",
+     "text": "\"Dead\" is a total claim about a system of nearly 3,000 individual reefs stretching some 2,300 km. It admits no degrees, and the measured facts are all degrees: cover percentages, regional differences, declines and recoveries. The precise statement is that the reef is alive, diminished, and under accelerating stress — a worse prognosis than a healthy reef and a categorically different one from a dead reef, because a living reef can still recover and a dead one cannot."
+    }
+   ],
+   "counterEvidence": "The best argument for the claim is trajectory, not current state: bleaching now recurs faster than recovery, the 2025 season brought record single-year losses in the north and south, crown-of-thorns starfish outbreaks are building again, and scientists who reject the word \"dead\" still describe the reef's long-term outlook under current warming as dire. If the claim is read as a forecast — \"as good as dead\" — it voices a fear many reef scientists share. But the claim as stated is present tense and absolute, and on present-tense evidence it is simply wrong: the reef's own monitoring programme measured living, in places growing, coral cover across all three regions in 2026.",
+   "caveats": "Hard coral cover is the share of surveyed reef slope covered by living hard coral — not a census of every organism on the reef, and the LTMP surveys the upper reef slope of a sample of reefs, not all ~3,000. Coral cover can also be dominated by fast-growing species that are the most bleaching-sensitive, so cover alone flatters resilience. The reef's condition changes year to year; this verdict grades the claim as of the 2025/26 AIMS report, and a future refresh could find a worse season — worse, however, would still have to reach total death before this claim became true.",
+   "sources": [
+    {
+     "label": "Australian Institute of Marine Science, Annual Summary Report of Coral Reef Condition 2025/26 (Long-Term Monitoring Program; 121 reefs surveyed, regional coral cover and recovery findings)",
+     "url": "https://www.aims.gov.au/monitoring-great-barrier-reef/gbr-condition-summary-2025-26"
+    },
+    {
+     "label": "Outside, Obituary: Great Barrier Reef (25 Million BC–2016), October 2016 (the viral piece the claim descends from)",
+     "url": "http://adam.curry.com/art/1476412798_4VrXjzSw.html"
+    },
+    {
+     "label": "Oceana, Give Up on Coral Reefs? There's Plenty Left to Fight for, Scientists Say (2016; scientists' objections to the obituary, 2016 bleaching and mortality figures)",
+     "url": "https://oceana.org/blog/give-coral-reefs-theres-plenty-left-fight-scientists-say/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind: FALSE, 95% — while the Great Barrier Reef has suffered severe damage and widespread coral bleaching due to climate change, large portions of the ecosystem remain alive and actively support marine life. Agrees with this node's verdict. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429); a recheck is scheduled for 2026-12-21 00:00 UTC. OpenRouter (Nemotron) (nvidia/nemotron-3-ultra-550b-a55b:free), blind — did not answer: its call failed (Provider returned error, HTTP 400), a non-quota failure, so no recheck is queued. Panel agreement with this verdict: 100% of responding panellists (1 of 1).",
+   "aiAgreementPct": 100,
+   "volatile": true,
+   "hash": "dca846a94a1ac38651c3737681936209effb7572953be2dfc3fbc1ec91bb94cb"
+  },
+  {
+   "number": 49,
+   "claim": "Earth has lost half of its wildlife since 1970.",
+   "verdict": "MOSTLY FALSE",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-19",
+   "checkedAt": "2026-12-19T19:57:00-05:00",
+   "restatement": "What the evidence actually shows is narrower and, in one way, worse: the Living Planet Index — an average of population trends across monitored vertebrate populations — fell 52% between 1970 and 2010 in the 2014 report, and the 2024 report puts the average decline in the size of monitored wildlife populations at 73% between 1970 and 2020. That is an average rate of shrinkage across tracked populations. It is not a count of wildlife lost: not half of Earth's species, not half of its individual animals, and not half of its populations — about half of the monitored populations were stable or increasing.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The claim descends from WWF and the Zoological Society of London's 2014 Living Planet Report, whose headline was that the Living Planet Index had declined 52% between 1970 and 2010 — widely reported at the time as \"wildlife populations down by half since 1970.\" Even that report's own summary phrased it as population sizes dropping by half, which is where the looser \"lost half its wildlife\" wording comes from."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The Living Planet Index itself, as published in the 2024 Living Planet Report: almost 35,000 population trends covering 5,495 vertebrate species from 1970 to 2020, showing a 73% average decline in population size — freshwater populations down 85%, terrestrial 69%, marine 56%. WWF's own footnote states that the percentage reflects the average proportional change in monitored animal population sizes at sites around the world, not the number of individual animals lost, nor the number of populations lost."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Our World in Data's guide to the 2024 index is explicit that headlines claiming \"we've lost 73% of wildlife,\" \"73% of species have gone extinct,\" or \"73% of species are declining\" are incorrect, and that the index says nothing about the number of species lost, the number of individuals lost, or the share of species declining. It also records the split the headline hides: across the dataset, 50% of studied populations were in decline, 43% were increasing, and 7% were stable."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought in both directions. Against a harsher verdict: the underlying trend is real and severe, and on the index's own terms the average monitored population in 2020 was well under half its 1970 size — so the claim understates the index while misdescribing it. Against the claim as stated: no source counts Earth's wildlife and finds half of it gone; the index covers monitored vertebrates only (no invertebrates, no plants), successive editions are not directly comparable because they contain different sets of species, and a steep average can be driven by steep declines in some populations while roughly half of populations hold steady or grow."
+    },
+    {
+     "angle": "Precision",
+     "text": "This is where the claim fails. \"Lost half of its wildlife\" reads as a tally — half of all wild animals, or half of all species, gone. The source measures neither. It measures how much, on average, the sizes of a monitored sample of vertebrate populations changed relative to their own 1970 baselines, with each population counting equally regardless of how many animals it contains. A claim that converts an average rate of decline into a share of wildlife lost is a different claim from the one its source supports."
+    }
+   ],
+   "counterEvidence": "The strongest case for the claim is WWF's own 2014 language: its summary said population sizes of vertebrate species had \"dropped by half,\" and National Geographic reported that populations of some wild animals had fallen by half in four decades. If \"wildlife\" is read loosely as \"the size of wildlife populations on average,\" the claim tracks its source. The verdict stays MOSTLY FALSE because that is not what the sentence says, and the keepers of the index themselves warn against exactly this reading — the honest version is worse in trend and different in kind: monitored populations have shrunk by nearly three-quarters on average, while no one has counted, or can count, a loss of \"half of Earth's wildlife.\"",
+   "caveats": "The Living Planet Index is a modelled index built from the populations scientists happen to monitor, weighted to represent vertebrate diversity; coverage is thinner in the tropics, where most wildlife lives, and each new edition revises the dataset, so the 52% (2014) and 73% (2024) figures are not two readings of one fixed series. None of that rescues the claim as stated — it cuts against treating any single percentage as a census of Earth's wildlife.",
+   "sources": [
+    {
+     "label": "WWF, Living Planet Report 2024 press release (73% average decline in monitored wildlife populations, 1970–2020; footnote on what the percentage does and does not mean)",
+     "url": "https://www.worldwildlife.org/news/press-releases/catastrophic-73-decline-in-the-average-size-of-global-wildlife-populations-in-just-50-years-reveals-a-system-in-peril/"
+    },
+    {
+     "label": "Our World in Data, The 2024 Living Planet Index reports a 73% average decline in wildlife populations — what it does and doesn't mean",
+     "url": "https://archive.ourworldindata.org/20261211-132346/2024-living-planet-index.html"
+    },
+    {
+     "label": "WWF, Living Planet Report 2014 summary (52% index decline, 1970–2010; \"population sizes of vertebrate species have dropped by half\")",
+     "url": "https://wwfin.awsassets.panda.org/downloads/lpr2014_summary_low_res.pdf"
+    },
+    {
+     "label": "National Geographic, Has Half of World's Wildlife Been Lost in Past 40 Years? (2014)",
+     "url": "https://www.nationalgeographic.com/animals/article/1409030-animals-wildlife-wwf-decline-science-world"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: its calls failed with non-quota errors (first \"UNAVAILABLE: This model is currently experiencing high demand,\" HTTP 503, then a read timeout on retry); a non-quota failure, so no recheck is queued. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429); a recheck is scheduled for 2026-12-21 00:00 UTC. OpenRouter (Nemotron) (nvidia/nemotron-3-ultra-550b-a55b:free), blind — did not answer: its call failed (Provider returned error, HTTP 400), a non-quota failure, so no recheck is queued. Panel agreement: 0% (no panellist answered, so no agreement could be measured; the verdict rests on the five angles alone).",
+   "aiAgreementPct": 0,
+   "hash": "daff866aa702138af9c4b8de73ac16f5096c48c8a2b3248aab05591157b35244"
+  },
+  {
    "number": 48,
    "claim": "Humans really walked on the moon",
    "verdict": "TRUE",
