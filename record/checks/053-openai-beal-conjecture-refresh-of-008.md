@@ -29,11 +29,12 @@ A reader could fairly argue MIXED is now too cautious about Beal itself: a Lean 
 Checked four days after the release; expert review of the paper, journal submission, and further independent checks may appear and could move this verdict either way. Sutherland's verification covers the Lean formalization, not the paper's different argument.
 
 ## What other AIs think
-- Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED free-tier daily limit, HTTP 429). A recheck is scheduled for 2026-12-20 00:00 America/Los_Angeles.
+- Gemini (gemini-3.5-flash), blind — FALSE, 100%: Beal's conjecture remains an unsolved problem in number theory, and there is no credible evidence or record of OpenAI solving it, providing a new proof for Fermat's Last Theorem, or resolving the Erdős–Mollin–Walsh conjecture. Disagrees with this node's verdict. (Late answer, received on the 2026-12-20 recheck.)
 - OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC.
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 95%: Beal's conjecture remains unsolved with its $1 million prize unclaimed, and there is no credible report or peer-reviewed proof that OpenAI solved it, the Erdős–Mollin–Walsh conjecture, or produced a new proof of Fermat's Last Theorem (already established by Wiles in the 1990s). Disagrees with this node's verdict.
 - Re-examination (Dimension 6 disagreement): Nemotron asserts Beal's conjecture remains unsolved with no credible report of a proof, but on re-examination that misses material the node verified: OpenAI's manuscripts of 14–15 December 2026 do exist, and the Lean formalization of the Beal claim was independently rebuilt and verified by MIT mathematician Andrew Sutherland on 15 December 2026. The prize being unclaimed and peer review still pending are already part of why the bundled claim is graded MIXED rather than TRUE. The verdict stands.
-- Panel agreement: 0% (0 of 1 responding panellists match the node's MIXED verdict).
+- Re-examination (Dimension 6 disagreement, Gemini recheck): Gemini's reason matches Nemotron's — that Beal's conjecture remains unsolved with no credible record of a proof — and the re-examination above answers it the same way: OpenAI's manuscripts of 14–15 December 2026 exist, and the Beal Lean formalization was independently rebuilt and verified by MIT mathematician Andrew Sutherland on 15 December 2026; the unclaimed prize and pending peer review are already why the bundled claim is MIXED rather than TRUE. The verdict stands.
+- Panel agreement: 0% (0 of 2 responding panellists match the node's MIXED verdict).
 
 ## Sources
 - Cairn Commons, Has Beal's conjecture been proved? Status on 16 December 2026 — https://cairn-commons.com/guides/beal-conjecture-proof-claim-december-2026
