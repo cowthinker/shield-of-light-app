@@ -29,11 +29,12 @@ The activity underneath the marketing is real: a functioning product, millions o
 Absence of a newer count is not proof the count never grew; it is proof the claim remains unsubstantiated by anything beyond the original self-report, sixteen months on. Search covered public web sources; a private dashboard could hold newer figures, but none is public.
 
 ## What other AIs think
-- Gemini (gemini-3.5-flash), blind — did not answer: quota_exhausted (RESOURCE_EXHAUSTED free-tier daily limit, HTTP 429). A recheck is scheduled for 2026-12-20 00:00 America/Los_Angeles.
+- Gemini (gemini-3.5-flash), blind — UNVERIFIABLE, 85%: The claim relies on internal, self-reported metrics from the Swarm Network (Rollup News) platform that cannot be independently audited or confirmed by reliable third-party sources. Disagrees with this node's verdict.
 - OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC.
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — UNVERIFIABLE, 80%: The claim gives no timeframe, source, or checkable record, and I have no reliable evidence confirming or contradicting that Swarm Network/Rollup News verified over 3 million posts. Disagrees with this node's verdict.
 - Re-examination (Dimension 6 disagreement): Nemotron found no reliable evidence confirming or contradicting the claim, but the node does have evidence on the point: Swarm's own precise, dated metric is 1,649,746 claims minted on-chain (July 2025), which cannot support over 3 million verified posts, and 'verified' in this system means only that an automated verdict was issued, with no published accuracy rate. On re-examination the verdict stands.
-- Panel agreement: 0% (0 of 1 responding panellists match the node's MOSTLY FALSE verdict).
+- Re-examination (Dimension 6 disagreement, Gemini recheck 2026-12-20): Gemini said the claim relies on internal, self-reported metrics that cannot be independently audited or confirmed by reliable third-party sources. That agrees with the node's own findings on auditability, but it does not make the claim merely UNVERIFIABLE: Swarm's own precise, dated metric is 1,649,746 claims minted on-chain (July 2025), which cannot support over 3 million verified posts, and 'verified' misstates what the system does, since it issues automated verdicts with no published accuracy rate. On re-examination the verdict stands.
+- Panel agreement: 0% (0 of 2 responding panellists match the node's MOSTLY FALSE verdict).
 
 ## Sources
 - Swarm Network press release (Chainwire, 27 Aug 2025) — https://chainwire.org/2025/08/27/swarm-network-secures-13m-with-support-from-sui-to-advance-decentralized-ai-verification/
