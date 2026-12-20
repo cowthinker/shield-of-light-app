@@ -1,6 +1,28 @@
 {
  "checks": [
   {
+   "number": 61,
+   "claim": "Humans only use 10% of their brains",
+   "verdict": "False",
+   "checkedDate": "2026-12-20",
+   "checkedAt": "2026-12-20T16:26:25-05:00",
+   "filedAt": "2026-12-20T21:23:01.396Z",
+   "restatement": "Recorded at the filer's request: Snopes.com checked this claim and rated it False on 2000-02-08, in \"Do We Only Use 10% of our Brains?\". The Shield has not checked this claim itself in this record and gives no verdict or confidence of its own here — the rating is Snopes.com's. The Shield's own full check of a closely worded version of this claim is Claim #060.",
+   "priorCheck": {
+    "publisher": "Snopes.com",
+    "rating": "False",
+    "date": "2000-02-08",
+    "url": "https://www.snopes.com/fact-check/the-ten-percent-myth/"
+   },
+   "sources": [
+    {
+     "label": "Snopes, Do We Only Use 10% of our Brains? (rated False, 8 February 2000)",
+     "url": "https://www.snopes.com/fact-check/the-ten-percent-myth/"
+    }
+   ],
+   "hash": "8303c02fe62cff5f8d7554047f66712b3aae4278912814042273809bef4e88a9"
+  },
+  {
    "number": 60,
    "claim": "Humans only use 10 percent of their brains",
    "verdict": "FALSE",
