@@ -24,15 +24,13 @@ const kGold = Color(0xFFD9A441);
 const kCream = Color(0xFFF3EAD3);
 const kMuted = Color(0xFF9AA3AF);
 const kNodeEmail = 'shieldoflight@muse.ai';
-const kReferralCode = 'OJ5M18';
 const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.35';
-const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
+const kAppVersion = '0.9.36';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -425,7 +423,6 @@ Future<void> recordRefreshRequest(String claim, int targetNumber) async {
   await prefs.setStringList('my_requests', raw);
 }
 
-const kBtcAddress = 'bc1qwjlee7q3w6rdpwggsx38a3tc4nr05h9w9qxkev';
 
 void main() => runApp(const ShieldApp());
 
@@ -743,65 +740,65 @@ class MusicChannel {
 
 const kMusicChannels = [
   MusicChannel('Night Cave', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20Cave.mp3',
+      'https://shieldoflight.net/music/Night%20Cave.mp3',
       asset: 'music/night-cave.mp3', bpm: 102),
   MusicChannel('Crypto', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crypto.mp3', bpm: 80),
+      'https://shieldoflight.net/music/Crypto.mp3', bpm: 80),
   MusicChannel('Ice Demon', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ice%20Demon.mp3', bpm: 128),
+      'https://shieldoflight.net/music/Ice%20Demon.mp3', bpm: 128),
   MusicChannel('Mystery Bazaar', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mystery%20Bazaar.mp3', bpm: 75),
+      'https://shieldoflight.net/music/Mystery%20Bazaar.mp3', bpm: 75),
   MusicChannel('Covert Affair', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Covert%20Affair.mp3', bpm: 68),
+      'https://shieldoflight.net/music/Covert%20Affair.mp3', bpm: 68),
   MusicChannel('Mesmerize', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mesmerize.mp3', bpm: 137),
+      'https://shieldoflight.net/music/Mesmerize.mp3', bpm: 137),
   MusicChannel('Darkest Child', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Darkest%20Child.mp3', bpm: 134),
+      'https://shieldoflight.net/music/Darkest%20Child.mp3', bpm: 134),
   MusicChannel('The Descent', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Descent.mp3', bpm: 103),
+      'https://shieldoflight.net/music/The%20Descent.mp3', bpm: 103),
   MusicChannel('Lightless Dawn', 'mystery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3', bpm: 106),
+      'https://shieldoflight.net/music/Lightless%20Dawn.mp3', bpm: 106),
   MusicChannel('Floating Cities', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Floating%20Cities.mp3',
+      'https://shieldoflight.net/music/Floating%20Cities.mp3',
       asset: 'music/floating-cities.mp3', bpm: 120),
   MusicChannel('Expeditionary', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Expeditionary.mp3', bpm: 114),
+      'https://shieldoflight.net/music/Expeditionary.mp3', bpm: 114),
   MusicChannel('Enchanted Journey', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Enchanted%20Journey.mp3', bpm: 96),
+      'https://shieldoflight.net/music/Enchanted%20Journey.mp3', bpm: 96),
   MusicChannel('Perspectives', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Perspectives.mp3', bpm: 59),
+      'https://shieldoflight.net/music/Perspectives.mp3', bpm: 59),
   MusicChannel('Wisps of Whorls', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wisps%20of%20Whorls.mp3', bpm: 134),
+      'https://shieldoflight.net/music/Wisps%20of%20Whorls.mp3', bpm: 134),
   MusicChannel('Water Prelude', 'discovery - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Water%20Prelude.mp3', bpm: 134),
+      'https://shieldoflight.net/music/Water%20Prelude.mp3', bpm: 134),
   MusicChannel('Ambiment', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ambiment.mp3', bpm: 125),
+      'https://shieldoflight.net/music/Ambiment.mp3', bpm: 125),
   MusicChannel('Long Note One', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20One.mp3', bpm: 126),
+      'https://shieldoflight.net/music/Long%20Note%20One.mp3', bpm: 126),
   MusicChannel('Long Note Two', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Two.mp3', bpm: 122),
+      'https://shieldoflight.net/music/Long%20Note%20Two.mp3', bpm: 122),
   MusicChannel('Long Note Three', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Three.mp3', bpm: 121),
+      'https://shieldoflight.net/music/Long%20Note%20Three.mp3', bpm: 121),
   MusicChannel('Long Note Four', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Four.mp3', bpm: 126),
+      'https://shieldoflight.net/music/Long%20Note%20Four.mp3', bpm: 126),
   MusicChannel('Healing', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Healing.mp3', bpm: 124),
+      'https://shieldoflight.net/music/Healing.mp3', bpm: 124),
   MusicChannel('Music for Manatees', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Music%20for%20Manatees.mp3', bpm: 128),
+      'https://shieldoflight.net/music/Music%20for%20Manatees.mp3', bpm: 128),
   MusicChannel('Peace of Mind', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Peace%20of%20Mind.mp3', bpm: 117),
+      'https://shieldoflight.net/music/Peace%20of%20Mind.mp3', bpm: 117),
   MusicChannel('Meditation Impromptu 01', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3', bpm: 67),
+      'https://shieldoflight.net/music/Meditation%20Impromptu%2001.mp3', bpm: 67),
   MusicChannel('Satiate', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Satiate.mp3', bpm: 90),
+      'https://shieldoflight.net/music/Satiate.mp3', bpm: 90),
   MusicChannel('Deep Haze', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deep%20Haze.mp3', bpm: 124),
+      'https://shieldoflight.net/music/Deep%20Haze.mp3', bpm: 124),
   MusicChannel('Blue Feather', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Blue%20Feather.mp3', bpm: 120),
+      'https://shieldoflight.net/music/Blue%20Feather.mp3', bpm: 120),
   MusicChannel('Immersed', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Immersed.mp3', bpm: 64),
+      'https://shieldoflight.net/music/Immersed.mp3', bpm: 64),
   MusicChannel('Quasi Motion', 'focus - Kevin MacLeod',
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Quasi%20Motion.mp3', bpm: 100),
+      'https://shieldoflight.net/music/Quasi%20Motion.mp3', bpm: 100),
 ];
 
 /// A slow light source that wanders the whole app on a pseudo-random
@@ -1789,6 +1786,7 @@ class _HomeShellState extends State<HomeShell>
   String? _sharedLink;
   StreamSubscription? _shareSub;
   final AudioPlayer _player = AudioPlayer();
+  int _streamFails = 0;
   bool _musicOn = true;
   final AudioPlayer _sfxPlayer = AudioPlayer();
   late final AnimationController _flashC = AnimationController(
@@ -2315,16 +2313,20 @@ class _HomeShellState extends State<HomeShell>
     if (ch.asset != null) {
       await _player.play(AssetSource(ch.asset!));
     } else {
-      // A streamed track that stalls (offline, most likely) must not
-      // hold the music hostage: give it a short window, then mark
-      // streams down for this session so skips go straight to the
-      // bundled tracks (device session polish, 2026-12-18).
+      // Streams come from the Shield's own music shelf
+      // (shieldoflight.net/music, 2026-12-20, .36): incompetech's
+      // slow server could not start a track inside the old 2.5 s
+      // window, so one stall latched the whole session onto the two
+      // bundled tracks even online. The window is 8 s now, and only
+      // three consecutive stalls mark streams down for the session.
       try {
         await _player.play(UrlSource(ch.url)).timeout(
-            const Duration(milliseconds: 2500),
+            const Duration(seconds: 8),
             onTimeout: () => throw Exception('stream stalled'));
+        _streamFails = 0;
       } catch (_) {
-        _streamDown = true;
+        _streamFails++;
+        if (_streamFails >= 3) _streamDown = true;
         rethrow;
       }
     }
@@ -2841,8 +2843,13 @@ class _HomeShellState extends State<HomeShell>
           SafeArea(
             top: false,
             right: false,
-            child: NavigationRail(
-              backgroundColor: kPanel,
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height),
+                child: IntrinsicHeight(
+                  child: NavigationRail(
+                    backgroundColor: kPanel,
               indicatorColor: Colors.transparent,
               selectedIndex: _tab,
               onDestinationSelected: onTab,
@@ -2889,6 +2896,9 @@ class _HomeShellState extends State<HomeShell>
                         selected: true),
                     label: Text('Settings')),
               ],
+                  ),
+                ),
+              ),
             ),
           ),
         Expanded(
@@ -3385,22 +3395,6 @@ class _LibraryPageState extends State<LibraryPage> {
             ),
           ),
         ),
-        if (!_spoils) ...[
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 2, 16, 4),
-            child: Text(
-                'Every completed claim, newest first. From Claim #007 onward, each verdict also carries a blind consensus cross-check from an independent AI \u2014 reported openly, never counted as evidence.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: kMuted, fontSize: 13)),
-          ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: Text(
-                'The Shield is young, and some of its earliest claims were filed by its own builders to test the node end to end. They stay on the record \u2014 everything does.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: kMuted, fontSize: 13)),
-          ),
-        ],
         Padding(
           padding: EdgeInsets.all(compact ? 8 : 12),
           child: TextField(
@@ -3615,7 +3609,7 @@ class _SpoilCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             TextButton.icon(
-              onPressed: () => shareSummaryCard(b),
+              onPressed: () => shareSummaryCard(context, b),
               icon: const Icon(Icons.share, color: kGold, size: 18),
               label:
                   const Text('Share card', style: TextStyle(color: kGold)),
@@ -3709,7 +3703,8 @@ class _CheckCard extends StatelessWidget {
 // Verdict cards (2026-12-18): share the published card PNG from the
 // front door; if it cannot be fetched (offline, not yet rendered),
 // fall back to sharing the words and the link.
-Future<void> shareCheckCard(Check c) async {
+Future<void> shareCheckCard(BuildContext context, Check c) async {
+  final messenger = ScaffoldMessenger.of(context);
   final text = 'Claim #${c.number.toString().padLeft(3, '0')} \u2014 '
       '${displayVerdict(c.verdict, c.form)} (${c.confidencePct}%) \u00b7 '
       'shieldoflight.net/check/${c.number}';
@@ -3725,10 +3720,14 @@ Future<void> shareCheckCard(Check c) async {
       return;
     }
   } catch (_) {}
+  messenger.showSnackBar(const SnackBar(
+      content: Text('No verdict card within reach \u2014 sharing the words and the link instead.')));
+  await Future.delayed(const Duration(milliseconds: 900));
   await Share.share(text);
 }
 
-Future<void> shareSummaryCard(BaitSummary s) async {
+Future<void> shareSummaryCard(BuildContext context, BaitSummary s) async {
+  final messenger = ScaffoldMessenger.of(context);
   final text = 'Clickbait Summary \u2014 ${s.verdict}: ${s.headline} \u00b7 '
       'shieldoflight.net';
   try {
@@ -3744,6 +3743,9 @@ Future<void> shareSummaryCard(BaitSummary s) async {
       return;
     }
   } catch (_) {}
+  messenger.showSnackBar(const SnackBar(
+      content: Text('No summary card within reach \u2014 sharing the words and the link instead.')));
+  await Future.delayed(const Duration(milliseconds: 900));
   await Share.share(text);
 }
 
@@ -4060,27 +4062,14 @@ class _CheckDetailPageState extends State<CheckDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Expanded(child: _CheckDetailView(check: _check)),
-      if (_check.isLight)
-        Container(
-          width: double.infinity,
-          color: kPanel,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text(
-            _resolving
-                ? 'Fetching the full record\u2026'
-                : 'Showing the summary record \u2014 the full evidence loads with a connection.',
-            style: const TextStyle(color: kMuted, fontSize: 12),
-          ),
-        ),
-    ]);
+    return _CheckDetailView(check: _check, resolving: _resolving);
   }
 }
 
 class _CheckDetailView extends StatelessWidget {
   final Check check;
-  const _CheckDetailView({required this.check});
+  final bool resolving;
+  const _CheckDetailView({required this.check, this.resolving = false});
   @override
   Widget build(BuildContext context) {
     // Filing heat (v0.9.30 staging): how many times this claim's
@@ -4100,6 +4089,20 @@ class _CheckDetailView extends StatelessWidget {
       appBar:
           AppBar(title: Text('Claim #${check.number.toString().padLeft(3, '0')}')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        if (check.isLight) ...[
+          Container(
+            width: double.infinity,
+            color: kPanel,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Text(
+              resolving
+                  ? 'Fetching the full record\u2026'
+                  : 'Showing the summary record \u2014 the full evidence loads with a connection.',
+              style: const TextStyle(color: kMuted, fontSize: 12),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         Text(check.claim,
             style: const TextStyle(
                 color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
@@ -4167,7 +4170,7 @@ class _CheckDetailView extends StatelessWidget {
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: kGold)),
-            onPressed: () => shareCheckCard(check),
+            onPressed: () => shareCheckCard(context, check),
             icon: const Icon(Icons.share, color: kGold, size: 18),
             label: const Text('Share the verdict card',
                 style: TextStyle(color: kGold)),
@@ -4198,7 +4201,8 @@ class _CheckDetailView extends StatelessWidget {
               )),
           const SizedBox(height: 16),
         ],
-        const _H('Evidence — five angles'),
+        if (check.evidence.isNotEmpty) ...[
+          const _H('Evidence — five angles'),
         ...check.evidence.map((e) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Column(
@@ -4210,18 +4214,24 @@ class _CheckDetailView extends StatelessWidget {
                     Text(e['text']!, style: const TextStyle(color: kCream)),
                   ]),
             )),
-        const _H('Strongest evidence against this verdict'),
+        ],
+        if (check.counterEvidence.isNotEmpty) ...[
+          const _H('Strongest evidence against this verdict'),
         Text(check.counterEvidence, style: const TextStyle(color: kCream)),
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
+        ],
         if (check.aiConsensus.isNotEmpty) ...[
           const _H('What other AIs think'),
           Text(check.aiConsensus, style: const TextStyle(color: kCream)),
           const SizedBox(height: 16),
         ],
-        const _H('Caveats'),
+        if (check.caveats.isNotEmpty) ...[
+          const _H('Caveats'),
         Text(check.caveats, style: const TextStyle(color: kCream)),
-        const SizedBox(height: 16),
-        const _H('Sources'),
+          const SizedBox(height: 16),
+        ],
+        if (check.sources.isNotEmpty) ...[
+          const _H('Sources'),
         ...check.sources.map((s) => InkWell(
               onTap: () => launchUrl(Uri.parse(s['url']!),
                   mode: LaunchMode.externalApplication),
@@ -4232,6 +4242,7 @@ class _CheckDetailView extends StatelessWidget {
                         color: kGold, decoration: TextDecoration.underline)),
               ),
             )),
+        ],
         const SizedBox(height: 24),
         const _H('Has something changed?'),
         const Text(
@@ -4669,7 +4680,7 @@ class _ClaimPageState extends State<ClaimPage> {
       if (!compact) ...[
         const SizedBox(height: 6),
         const Text(
-            'However it arrives — typed, pasted, shared from another app, or read from a screenshot. No account. Most claims are checked within 3 minutes, with more complex claims taking up to 20 minutes; early signals are not a verdict.',
+            'However it arrives — typed, pasted, spoken, shared from another app, or read from a screenshot. No account. Most claims are checked within 3 minutes, with more complex claims taking up to 20 minutes; early signals are not a verdict.',
             style: TextStyle(color: kMuted)),
       ],
       SizedBox(height: compact ? 8 : 12),
@@ -6001,14 +6012,13 @@ class SupportPage extends StatelessWidget {
       const SizedBox(height: 6),
       const Text(
           'The background music is by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0). Twenty-nine tracks rotate at random; a new one is dealt whenever a verdict lands in the library.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       const SizedBox(height: 28),
       const Text('Keep the Light Strong',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
-      if (kPlayBuild)
-        Wrap(children: [
+      Wrap(children: [
           const Text('Want to help? Visit ',
               style: TextStyle(color: kGold, fontSize: 16)),
           InkWell(
@@ -6019,83 +6029,7 @@ class SupportPage extends StatelessWidget {
                     fontSize: 16,
                     decoration: TextDecoration.underline)),
           ),
-        ])
-      else ...[
-      const Text(
-          'Shield of Light is free, with no ads and no token. It runs on donations, applied transparently in this strict order:',
-          style: TextStyle(color: kCream)),
-      const SizedBox(height: 14),
-      const Text('Current goal',
-          style: TextStyle(
-              color: kCream, fontSize: 16, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 6),
-      const Text(
-          'The next dollar goes to costs already incurred: the shieldoflight.net domain fee (US\$11.86 a year), the one-time Google Play developer registration (US\$25), and this month\u2019s compute \u2014 and then to the Cloudflare Workers Paid plan (US\$5 a month), which lifts the free tier\u2019s daily write ceiling. Nothing else, until those are covered.',
-          style: TextStyle(color: kCream)),
-      const SizedBox(height: 10),
-      const _Priority('1',
-          'Keep the Shield running \u2014 a full year of compute, secured in advance, plus domain fees, app store fees and app maintenance. The Shield runs on free-tier compute wherever possible.'),
-      const SizedBox(height: 6),
-      const _Priority('2',
-          'Features expansion (nice to have) \u2014 more AI voices on the consensus panel, and licensed music for the app.'),
-      const _Priority('3', 'A college fund for the founder\u2019s daughter.'),
-      const _Priority('4', 'An emergency family fund.'),
-      const SizedBox(height: 14),
-      const Text('BTC donation address',
-          style: TextStyle(color: kGold, fontWeight: FontWeight.w600)),
-      const SizedBox(height: 6),
-      Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-            color: kPanel, borderRadius: BorderRadius.circular(10)),
-        child: const SelectableText(kBtcAddress,
-            style: TextStyle(color: kCream, fontFamily: 'monospace')),
-      ),
-      const SizedBox(height: 8),
-      OutlinedButton.icon(
-        onPressed: () async {
-          await Clipboard.setData(const ClipboardData(text: kBtcAddress));
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Donation address copied.')));
-          }
-        },
-        icon: const Icon(Icons.copy, color: kGold),
-        label: const Text('Copy address', style: TextStyle(color: kCream)),
-      ),
-      const SizedBox(height: 28),
-      const Text('Support the compute',
-          style: TextStyle(
-              color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 6),
-      const Text(
-          'No Bitcoin? Join Muse with referral code OJ5M18 and you will both get 1 billion Muse tokens when you redeem the code in Settings within 48 hours of joining \u2014 yours to use, and the Shield\u2019s share runs this node. First 30 referrals gets it.',
-          style: TextStyle(color: kCream)),
-      const SizedBox(height: 10),
-      const Text('Muse referral code',
-          style: TextStyle(color: kGold, fontWeight: FontWeight.w600)),
-      const SizedBox(height: 6),
-      Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-            color: kPanel, borderRadius: BorderRadius.circular(10)),
-        child: const SelectableText(kReferralCode,
-            style: TextStyle(
-                color: kCream, fontFamily: 'monospace', fontSize: 18)),
-      ),
-      const SizedBox(height: 8),
-      OutlinedButton.icon(
-        onPressed: () async {
-          await Clipboard.setData(const ClipboardData(text: kReferralCode));
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Referral code copied.')));
-          }
-        },
-        icon: const Icon(Icons.copy, color: kGold),
-        label: const Text('Copy code', style: TextStyle(color: kCream)),
-      ),
-      ],
+        ]),
       const SizedBox(height: 28),
       const Text('For agents',
           style: TextStyle(
@@ -6307,23 +6241,4 @@ class SettingsPage extends StatelessWidget {
       OverlayToggle(),
     ]);
   }
-}
-
-class _Priority extends StatelessWidget {
-  final String n, text;
-  const _Priority(this.n, this.text);
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          CircleAvatar(
-              radius: 11,
-              backgroundColor: kGold,
-              child: Text(n,
-                  style: const TextStyle(
-                      color: kInk, fontSize: 12, fontWeight: FontWeight.bold))),
-          const SizedBox(width: 10),
-          Expanded(child: Text(text, style: const TextStyle(color: kCream))),
-        ]),
-      );
 }
