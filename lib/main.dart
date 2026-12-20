@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.40';
+const kAppVersion = '0.9.41';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -215,7 +215,10 @@ Future<(int, String?, Map<String, dynamic>?)> postClaimPriorStatus(
 // The filer's answer to an instant-answer match: record (publish the
 // prior check as a record), full (run a full Shield check anyway), or
 // none (let the held filing go). The filing id is the capability.
-Future<bool> postPriorDecide(String id, String choice) async {
+// Returns 'ok', 'recheck_too_soon' (the 24h rule refused a full
+// check), or 'error'. The refusal is a policy answer, not a
+// failure, and the filing page words it differently (2026-12-20).
+Future<String> postPriorDecide(String id, String choice) async {
   try {
     final resp = await http
         .post(
@@ -228,9 +231,18 @@ Future<bool> postPriorDecide(String id, String choice) async {
           body: jsonEncode({'id': id, 'choice': choice}),
         )
         .timeout(const Duration(seconds: 15));
-    return resp.statusCode == 200;
+    if (resp.statusCode == 200) return 'ok';
+    if (resp.statusCode == 429) {
+      try {
+        final j = jsonDecode(resp.body);
+        if (j is Map && j['code'] == 'recheck_too_soon') {
+          return 'recheck_too_soon';
+        }
+      } catch (_) {}
+    }
+    return 'error';
   } catch (_) {
-    return false;
+    return 'error';
   }
 }
 
@@ -1741,6 +1753,10 @@ class FiledRequest {
   // up again. The entry closes its loop when a check whose refreshOf
   // equals this number publishes.
   final int? refreshOf;
+  // The standing record a filing was deduped against (2026-12-20):
+  // the row closes provisionally on that record and still upgrades
+  // to the filer's own check if one later publishes.
+  final int? dedupedNumber;
   final bool queued;
   FiledRequest(this.claim, this.filedAt,
       {this.verdict,
@@ -1748,6 +1764,7 @@ class FiledRequest {
       this.checkNumber,
       this.summaryId,
       this.refreshOf,
+      this.dedupedNumber,
       this.queued = false});
   FiledRequest copyWith(
           {String? verdict,
@@ -1755,13 +1772,19 @@ class FiledRequest {
           int? checkNumber,
           int? summaryId,
           int? refreshOf,
+          int? dedupedNumber,
+          bool clearConfidence = false,
+          bool clearDeduped = false,
           bool? queued}) =>
       FiledRequest(claim, filedAt,
           verdict: verdict ?? this.verdict,
-          confidencePct: confidencePct ?? this.confidencePct,
+          confidencePct:
+              clearConfidence ? null : (confidencePct ?? this.confidencePct),
           checkNumber: checkNumber ?? this.checkNumber,
           summaryId: summaryId ?? this.summaryId,
           refreshOf: refreshOf ?? this.refreshOf,
+          dedupedNumber:
+              clearDeduped ? null : (dedupedNumber ?? this.dedupedNumber),
           queued: queued ?? this.queued);
   Map<String, dynamic> toJson() => {
         'claim': claim,
@@ -1771,6 +1794,7 @@ class FiledRequest {
         'checkNumber': checkNumber,
         'summaryId': summaryId,
         'refreshOf': refreshOf,
+        'dedupedNumber': dedupedNumber,
         'queued': queued,
       };
   static FiledRequest fromJson(Map<String, dynamic> j) => FiledRequest(
@@ -1781,6 +1805,7 @@ class FiledRequest {
         checkNumber: j['checkNumber'] as int?,
         summaryId: j['summaryId'] as int?,
         refreshOf: j['refreshOf'] as int?,
+        dedupedNumber: (j['dedupedNumber'] as num?)?.toInt(),
         queued: (j['queued'] ?? false) as bool,
       );
 }
@@ -2880,7 +2905,21 @@ class _HomeShellState extends State<HomeShell>
         }
         continue;
       }
-      if (r.checkNumber != null) continue;
+      if (r.checkNumber != null) {
+        // Finding A repair (2026-12-20): a row closed against a
+        // prior-check record may carry a stored 0% from before
+        // hasConfidence reached this surface; the record has no
+        // confidence, so the row must not print one.
+        if (r.confidencePct != null) {
+          final self =
+              _checks.where((c) => c.number == r.checkNumber).toList();
+          if (self.isNotEmpty && !self.first.hasConfidence) {
+            _requests[i] = r.copyWith(clearConfidence: true);
+            changed = true;
+          }
+        }
+        continue;
+      }
       if (r.refreshOf != null) {
         // A re-check request closes its loop only when the refreshed
         // check publishes — matched by refreshOf, never by the claim
@@ -2899,7 +2938,8 @@ class _HomeShellState extends State<HomeShell>
         if (rc != null) {
           _requests[i] = r.copyWith(
               verdict: displayVerdict(rc.verdict, rc.form),
-              confidencePct: rc.confidencePct,
+              confidencePct: rc.hasConfidence ? rc.confidencePct : null,
+              clearConfidence: !rc.hasConfidence,
               checkNumber: rc.number);
           changed = true;
         }
@@ -2928,9 +2968,54 @@ class _HomeShellState extends State<HomeShell>
       if (c != null) {
         _requests[i] = r.copyWith(
             verdict: displayVerdict(c.verdict, c.form),
-            confidencePct: c.confidencePct,
-            checkNumber: c.number);
+            confidencePct: c.hasConfidence ? c.confidencePct : null,
+            clearConfidence: !c.hasConfidence,
+            checkNumber: c.number,
+            clearDeduped: true);
         changed = true;
+      } else if (r.dedupedNumber == null) {
+        // Dedupe closure (Finding B, 2026-12-20): the pipeline
+        // dedupes paraphrases this exact matcher cannot see (word
+        // order, "10%" vs "10 percent"), and without this the row
+        // hangs at "awaiting its verdict" forever. A strong
+        // word-set match against a standing record closes the row
+        // provisionally; the exact match above still upgrades it
+        // if the filer's own full check later publishes. Ties
+        // prefer the node's own check over a prior record, then
+        // the newest.
+        final a =
+            _normClaim(r.claim).split(' ').where((w) => w.length > 2).toSet();
+        if (a.length >= 4) {
+          Check? best;
+          var bestScore = 0.0;
+          for (final cand in _checks) {
+            final b = _normClaim(cand.claim)
+                .split(' ')
+                .where((w) => w.length > 2)
+                .toSet();
+            if (b.length < 4) continue;
+            final hit = a.intersection(b).length;
+            final score = hit / (a.length < b.length ? a.length : b.length);
+            if (score < 0.85) continue;
+            if (score > bestScore ||
+                (best != null &&
+                    score == bestScore &&
+                    ((cand.hasConfidence && !best.hasConfidence) ||
+                        (cand.hasConfidence == best.hasConfidence &&
+                            cand.number > best.number)))) {
+              best = cand;
+              bestScore = score;
+            }
+          }
+          if (best != null) {
+            _requests[i] = r.copyWith(
+                verdict: displayVerdict(best.verdict, best.form),
+                confidencePct: best.hasConfidence ? best.confidencePct : null,
+                clearConfidence: !best.hasConfidence,
+                dedupedNumber: best.number);
+            changed = true;
+          }
+        }
       }
     }
     if (changed) {
@@ -5036,8 +5121,17 @@ class _ClaimPageState extends State<ClaimPage> {
         return;
       }
       if (choice == 'record' || choice == 'full') {
-        final ok = await postPriorDecide(filingId, choice!);
-        if (!ok) {
+        final decideResult = await postPriorDecide(filingId, choice!);
+        if (decideResult == 'recheck_too_soon') {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text(
+                    'This claim was checked less than 24 hours ago \u2014 the Shield re-checks a claim at most once a day, the same rule as a refresh. The existing record stands.')));
+            setState(() => _sending = false);
+          }
+          return;
+        }
+        if (decideResult != 'ok') {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                 content: Text(
@@ -5206,7 +5300,9 @@ class _ClaimPageState extends State<ClaimPage> {
                     r.queued
                         ? 'Queued — will be sent when you are back online'
                         : r.checkNumber != null
-                            ? 'Checked \u2713 \u00b7 ${r.verdict} \u00b7 ${r.confidencePct}% — tap to read the check'
+                            ? 'Checked \u2713 \u00b7 ${r.verdict}${r.confidencePct != null ? ' \u00b7 ${r.confidencePct}%' : ''} — tap to read the check'
+                            : r.dedupedNumber != null
+                                ? 'Already on the record \u2713 \u00b7 ${r.verdict}${r.confidencePct != null ? ' \u00b7 ${r.confidencePct}%' : ''} — tap to read the check'
                             : r.summaryId != null
                                 ? 'Summarised \u2713 \u00b7 ${r.verdict} — tap to read the summary'
                                 : r.refreshOf != null
@@ -5216,7 +5312,9 @@ class _ClaimPageState extends State<ClaimPage> {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (r.checkNumber != null || r.summaryId != null)
+                    if (r.checkNumber != null ||
+                        r.dedupedNumber != null ||
+                        r.summaryId != null)
                       const Icon(Icons.chevron_right, color: kGold),
                     if (widget.onRemove != null)
                       IconButton(
@@ -5228,12 +5326,14 @@ class _ClaimPageState extends State<ClaimPage> {
                       ),
                   ],
                 ),
-                onTap: (r.checkNumber == null && r.summaryId == null)
+                onTap: (r.checkNumber == null &&
+                        r.dedupedNumber == null &&
+                        r.summaryId == null)
                     ? null
                     : () {
-                        if (r.checkNumber != null) {
-                          final matches = widget.checks
-                              .where((c) => c.number == r.checkNumber);
+                        if (r.checkNumber != null || r.dedupedNumber != null) {
+                          final matches = widget.checks.where((c) =>
+                              c.number == (r.checkNumber ?? r.dedupedNumber));
                           if (matches.isNotEmpty) {
                             Navigator.of(context).push(MaterialPageRoute(
                                 builder: (_) =>
