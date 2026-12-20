@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -30,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.36';
+const kAppVersion = '0.9.37';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -173,6 +174,145 @@ Future<(int, String?)> postCorrectionStatus(
   } catch (_) {
     return (0, null);
   }
+}
+
+// Prior-check instant answers (2026-12-20, .37 \u2014 the app twin of
+// the web panel): a claim filing that sends priorChoice asks the
+// intake to hold the filing when it strongly matches a check that
+// already exists \u2014 ours, or another fact-checker's \u2014 and to
+// say so in the response. Returns (status, serverError, decodedBody).
+Future<(int, String?, Map<String, dynamic>?)> postClaimPriorStatus(
+    String text, String email) async {
+  try {
+    final resp = await http
+        .post(
+          Uri.parse(kIntakeUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': kAppKey,
+            'X-App-Version': kAppVersion,
+          },
+          body: jsonEncode({
+            'kind': 'claim',
+            'text': text,
+            'email': email,
+            'priorChoice': true
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    Map<String, dynamic>? j;
+    try {
+      j = jsonDecode(resp.body) as Map<String, dynamic>;
+    } catch (_) {}
+    if (resp.statusCode == 200) return (200, null, j);
+    final err = (j?['error'] ?? '').toString();
+    return (resp.statusCode, err.isEmpty ? null : err, j);
+  } catch (_) {
+    return (0, null, null);
+  }
+}
+
+// The filer's answer to an instant-answer match: record (publish the
+// prior check as a record), full (run a full Shield check anyway), or
+// none (let the held filing go). The filing id is the capability.
+Future<bool> postPriorDecide(String id, String choice) async {
+  try {
+    final resp = await http
+        .post(
+          Uri.parse('https://intake.shieldoflight.net/prior-decide'),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': kAppKey,
+            'X-App-Version': kAppVersion,
+          },
+          body: jsonEncode({'id': id, 'choice': choice}),
+        )
+        .timeout(const Duration(seconds: 15));
+    return resp.statusCode == 200;
+  } catch (_) {
+    return false;
+  }
+}
+
+// The instant-answer sheet: the matched verdict, credited to whoever
+// made it, and the filer's three choices \u2014 the same words as the
+// web. Not dismissible: the filing is held until a choice is made.
+Future<String?> showPriorMatchSheet(
+    BuildContext context, Map<String, dynamic> pm) {
+  final own = pm['kind'] == 'own';
+  final rating = (pm['rating'] ?? '').toString();
+  final String headline;
+  if (own) {
+    final n = (pm['number'] as num?)?.toInt() ?? 0;
+    headline =
+        'The Shield has already checked this claim \u2014 Claim #${n.toString().padLeft(3, '0')}: $rating.';
+  } else {
+    final source = (pm['source'] ?? 'Another fact-checker').toString();
+    final date = (pm['date'] ?? '').toString();
+    headline =
+        'This claim was already checked by $source \u2014 their verdict: $rating${date.isEmpty ? '' : ' ($date)'}.';
+  }
+  final title = (pm['title'] ?? '').toString();
+  final url = (pm['url'] ?? '').toString();
+  return showModalBottomSheet<String>(
+    context: context,
+    isDismissible: false,
+    enableDrag: false,
+    backgroundColor: kPanel,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+        child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(headline,
+                  style: const TextStyle(
+                      color: kCream,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600)),
+              if (!own && title.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text('Their summary: \u201C$title\u201D',
+                    style: const TextStyle(color: kMuted)),
+              ],
+              if (url.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => launchUrl(Uri.parse(url),
+                        mode: LaunchMode.externalApplication),
+                    child: Text(own ? 'See the check' : 'Read their check',
+                        style: const TextStyle(
+                            color: kGold,
+                            decoration: TextDecoration.underline)),
+                  ),
+                ),
+              const SizedBox(height: 10),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: kGold),
+                onPressed: () => Navigator.of(ctx).pop('record'),
+                child: const Text('Add to the record as is',
+                    style:
+                        TextStyle(color: kInk, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: kGold)),
+                onPressed: () => Navigator.of(ctx).pop('full'),
+                child: const Text('Run a full Shield check',
+                    style: TextStyle(color: kGold)),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop('none'),
+                child: const Text('That\u2019s all I needed',
+                    style: TextStyle(color: kMuted)),
+              ),
+            ]),
+      ),
+    ),
+  );
 }
 
 // The offline outbox: a filing that cannot reach the Shield waits on the
@@ -821,6 +961,10 @@ final verdictLandings = ValueNotifier<int>(0);
 // page uses it when it opens on a light index entry (2026-12-19).
 Future<Check?> Function(int number)? checkResolver;
 
+/// Set by _HomeShellState: switch the home shell's tab (the claim
+/// detail's "File it" line returns the filer to the filing tab).
+void Function(int tab)? tabSwitcher;
+
 // Set by _HomeShellState alongside checkResolver: the library as
 // currently loaded (light entries once the index has applied). The
 // detail view reads it for the filing-heat count, and the Library
@@ -1404,13 +1548,23 @@ class Check {
   // "What changed" highlights on a refresh or after a correction
   // (Tam, 2026-12-17); empty on a first-time check.
   final List<String> changes;
+  // Evidence layer (2026-12-20, .37): a compound claim's
+  // decomposition \u2014 the questions it turns on, each with its own
+  // answer and tag \u2014 and the sensitivity line naming what would
+  // change the verdict. Absent on older records; both parse empty.
+  final List<Map<String, String>> questions;
+  final String sensitivity;
+  // A prior-check record (2026-12-20, .37): another fact-checker's
+  // verdict recorded at the filer's request \u2014 {publisher, rating,
+  // date, url}. Null on the Shield's own checks.
+  final Map<String, String>? priorCheck;
   Check.fromJson(Map<String, dynamic> j)
       : number = j['number'],
         claim = j['claim'],
         verdict = j['verdict'],
-        confidenceLabel = j['confidenceLabel'],
-        confidencePct = j['confidencePct'],
-        checkedDate = j['checkedDate'],
+        confidenceLabel = (j['confidenceLabel'] ?? '') as String,
+        confidencePct = (j['confidencePct'] ?? 0) as int,
+        checkedDate = (j['checkedDate'] ?? '') as String,
         checkedAt = (j['checkedAt'] ?? '') as String,
         aiConsensus = (j['aiConsensus'] ?? '') as String,
         form = (j['form'] ?? '') as String,
@@ -1419,21 +1573,37 @@ class Check {
         aiAgreementPct = j['aiAgreementPct'] as int?,
         refreshOf = j['refreshOf'] as int?,
         volatile = j['volatile'] == true,
-        restatement = j['restatement'],
-        counterEvidence = j['counterEvidence'],
-        caveats = j['caveats'],
-        evidence = (j['evidence'] as List)
+        restatement = (j['restatement'] ?? '') as String,
+        counterEvidence = (j['counterEvidence'] ?? '') as String,
+        caveats = (j['caveats'] ?? '') as String,
+        evidence = ((j['evidence'] ?? []) as List)
             .map((e) =>
                 {'angle': e['angle'] as String, 'text': e['text'] as String})
             .toList(),
-        sources = (j['sources'] as List)
+        sources = ((j['sources'] ?? []) as List)
             .map((e) => e is String
                 ? {'label': e, 'url': e}
                 : {'label': e['label'] as String, 'url': e['url'] as String})
             .toList(),
         changes = ((j['changes'] ?? []) as List)
             .map((e) => e as String)
-            .toList();
+            .toList(),
+        questions = ((j['questions'] ?? []) as List)
+            .map((e) => {
+                  'q': (e['q'] ?? '') as String,
+                  'a': (e['a'] ?? '') as String,
+                  'tag': (e['tag'] ?? '') as String
+                })
+            .toList(),
+        sensitivity = (j['sensitivity'] ?? '') as String,
+        priorCheck = j['priorCheck'] is Map
+            ? {
+                'publisher': (j['priorCheck']['publisher'] ?? '') as String,
+                'rating': (j['priorCheck']['rating'] ?? '') as String,
+                'date': (j['priorCheck']['date'] ?? '') as String,
+                'url': (j['priorCheck']['url'] ?? '') as String
+              }
+            : null;
   // One misshaped record must never empty the whole library: parse
   // tolerantly and drop the single bad entry instead of everything.
   static Check? tryFromJson(Map<String, dynamic> j) {
@@ -1472,9 +1642,9 @@ class Check {
       : number = j['number'],
         claim = j['claim'],
         verdict = j['verdict'],
-        confidenceLabel = j['confidenceLabel'],
-        confidencePct = j['confidencePct'],
-        checkedDate = j['checkedDate'],
+        confidenceLabel = (j['confidenceLabel'] ?? '') as String,
+        confidencePct = (j['confidencePct'] ?? 0) as int,
+        checkedDate = (j['checkedDate'] ?? '') as String,
         checkedAt = (j['checkedAt'] ?? '') as String,
         aiConsensus = '',
         form = (j['form'] ?? '') as String,
@@ -1488,7 +1658,10 @@ class Check {
         caveats = '',
         evidence = const <Map<String, String>>[],
         sources = const <Map<String, String>>[],
-        changes = const <String>[];
+        changes = const <String>[],
+        questions = const <Map<String, String>>[],
+        sensitivity = '',
+        priorCheck = null;
 
   static Check? tryLightFromJson(Map<String, dynamic> j) {
     try {
@@ -1802,6 +1975,9 @@ class _HomeShellState extends State<HomeShell>
   void initState() {
     super.initState();
     checkResolver = _resolveFullCheck;
+    tabSwitcher = (i) {
+      if (mounted) setState(() => _tab = i);
+    };
     libraryProvider = () => _checks;
     correctionsProvider = () => _corrections;
     _loadChecks();
@@ -4031,6 +4207,15 @@ class _CorrectionFormState extends State<CorrectionForm> {
 // record (from the index — claim, verdict, confidence, date). The full
 // record is fetched on open via checkResolver and swapped in when it
 // lands; offline, the light record stays and the strip below says so.
+// Dimension 6 honesty marker (2026-12-20, .37 \u2014 mirrors the
+// web): the consensus text names every panellist who did not answer;
+// when two or more are missing, the panel's section says so up front.
+String? panelDegradedNote(String consensus) {
+  final misses = 'did not answer'.allMatches(consensus).length;
+  if (misses < 2) return null;
+  return 'Panel degraded \u2014 only ${3 - misses} of the 3 blind panellists answered; the rest are named below. Read this as a single voice, not a panel.';
+}
+
 class CheckDetailPage extends StatefulWidget {
   final Check check;
   const CheckDetailPage({super.key, required this.check});
@@ -4107,6 +4292,40 @@ class _CheckDetailView extends StatelessWidget {
             style: const TextStyle(
                 color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
         const SizedBox(height: 10),
+        if (check.priorCheck != null) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              border: Border.all(color: kGold),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                      'Checked by ${check.priorCheck!['publisher']} \u2014 their verdict: ${check.verdict}${check.priorCheck!['date']!.isEmpty ? '' : ' \u00b7 ${check.priorCheck!['date']}'}',
+                      style: const TextStyle(color: kCream)),
+                  const SizedBox(height: 4),
+                  const Text(
+                      'Another fact-checker made this check; it is recorded here at the filer\u2019s request. The Shield has not checked this claim itself.',
+                      style: TextStyle(color: kMuted, fontSize: 13)),
+                  if (check.priorCheck!['url']!.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    InkWell(
+                      onTap: () => launchUrl(
+                          Uri.parse(check.priorCheck!['url']!),
+                          mode: LaunchMode.externalApplication),
+                      child: const Text('Read their check',
+                          style: TextStyle(
+                              color: kGold,
+                              decoration: TextDecoration.underline)),
+                    ),
+                  ],
+                ]),
+          ),
+          const SizedBox(height: 12),
+        ],
         Row(children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -4119,15 +4338,19 @@ class _CheckDetailView extends StatelessWidget {
                     color: verdictColor(check.verdict),
                     fontWeight: FontWeight.bold)),
           ),
-          const SizedBox(width: 10),
-          Text('Confidence ${check.confidencePct}% (${check.confidenceLabel})',
-              style: const TextStyle(color: kMuted)),
+          if (check.priorCheck == null) ...[
+            const SizedBox(width: 10),
+            Text('Confidence ${check.confidencePct}% (${check.confidenceLabel})',
+                style: const TextStyle(color: kMuted)),
+          ],
         ]),
         const SizedBox(height: 6),
         Text(
-            check.checkedAt.isNotEmpty
-                ? 'Checked ${fmtCheckedAt(check.checkedAt)}'
-                : 'Checked ${check.checkedDate}',
+            check.priorCheck != null
+                ? 'Checked by ${check.priorCheck!['publisher']} \u2014 recorded at the filer\u2019s request'
+                : check.checkedAt.isNotEmpty
+                    ? 'Checked ${fmtCheckedAt(check.checkedAt)}'
+                    : 'Checked ${check.checkedDate}',
             style: const TextStyle(color: kMuted, fontSize: 13)),
         if (check.volatile) ...[
           const SizedBox(height: 6),
@@ -4222,12 +4445,67 @@ class _CheckDetailView extends StatelessWidget {
         ],
         if (check.aiConsensus.isNotEmpty) ...[
           const _H('What other AIs think'),
+          if (panelDegradedNote(check.aiConsensus) != null) ...[
+            Text(panelDegradedNote(check.aiConsensus)!,
+                style: const TextStyle(color: kGold)),
+            const SizedBox(height: 6),
+          ],
           Text(check.aiConsensus, style: const TextStyle(color: kCream)),
           const SizedBox(height: 16),
         ],
         if (check.caveats.isNotEmpty) ...[
           const _H('Caveats'),
         Text(check.caveats, style: const TextStyle(color: kCream)),
+          const SizedBox(height: 16),
+        ],
+        if (check.questions.isNotEmpty) ...[
+          const _H('Questions this claim turns on'),
+          ...check.questions.map((q) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(q['q']!,
+                          style: const TextStyle(
+                              color: kCream, fontWeight: FontWeight.w600)),
+                      Text(q['a']!, style: const TextStyle(color: kCream)),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: verdictColor(q['tag'] == 'Supported'
+                                  ? 'TRUE'
+                                  : q['tag'] == 'Refuted'
+                                      ? 'FALSE'
+                                      : 'UNVERIFIABLE')
+                              .withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(q['tag']!,
+                            style: TextStyle(
+                                color: verdictColor(q['tag'] == 'Supported'
+                                    ? 'TRUE'
+                                    : q['tag'] == 'Refuted'
+                                        ? 'FALSE'
+                                        : 'UNVERIFIABLE'),
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold)),
+                      ),
+                    ]),
+              )),
+          const SizedBox(height: 16),
+        ],
+        if (check.sensitivity.isNotEmpty) ...[
+          Text.rich(TextSpan(children: [
+            const TextSpan(
+                text: 'What would change this verdict: ',
+                style:
+                    TextStyle(color: kCream, fontWeight: FontWeight.bold)),
+            TextSpan(
+                text: check.sensitivity,
+                style: const TextStyle(color: kCream)),
+          ])),
           const SizedBox(height: 16),
         ],
         if (check.sources.isNotEmpty) ...[
@@ -4331,6 +4609,32 @@ class _CheckDetailView extends StatelessWidget {
             style: TextStyle(color: kCream)),
         const SizedBox(height: 10),
         CorrectionForm(checkNumber: check.number),
+        const SizedBox(height: 24),
+        Center(
+          child: Text.rich(
+            TextSpan(children: [
+              const TextSpan(
+                  text: 'Heard a claim like this one? ',
+                  style: TextStyle(color: kMuted)),
+              TextSpan(
+                text: 'File it',
+                style: const TextStyle(
+                    color: kGold, decoration: TextDecoration.underline),
+                recognizer: TapGestureRecognizer()
+                  ..onTap = () {
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
+                    }
+                    tabSwitcher?.call(1);
+                  },
+              ),
+              const TextSpan(
+                  text: ' \u2014 and hold it to the light.',
+                  style: TextStyle(color: kMuted)),
+            ]),
+            textAlign: TextAlign.center,
+          ),
+        ),
         const SizedBox(height: 24),
       ]),
     );
@@ -4630,8 +4934,49 @@ class _ClaimPageState extends State<ClaimPage> {
     }
     setState(() => _sending = true);
     if (email.isNotEmpty) await rememberNotifyEmail(email);
-    final (status, serverError) =
-        await postIntakeStatus('claim', claim, email);
+    final (status, serverError, priorBody) =
+        await postClaimPriorStatus(claim, email);
+    if (status == 200 &&
+        priorBody != null &&
+        priorBody['priorMatch'] is Map &&
+        priorBody['id'] is String) {
+      if (!mounted) return;
+      final choice = await showPriorMatchSheet(context,
+          (priorBody['priorMatch'] as Map).cast<String, dynamic>());
+      final filingId = priorBody['id'] as String;
+      if (choice == 'none') {
+        await postPriorDecide(filingId, 'none');
+        _controller.clear();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('All good \u2014 nothing was recorded.')));
+          setState(() => _sending = false);
+        }
+        return;
+      }
+      if (choice == 'record' || choice == 'full') {
+        final ok = await postPriorDecide(filingId, choice!);
+        if (!ok) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text(
+                    'The Shield could not be reached to record your choice \u2014 the filing stays on hold and fades within the hour.')));
+            setState(() => _sending = false);
+          }
+          return;
+        }
+      } else {
+        // The sheet closed without a choice: the filing stays held
+        // and fades on its own; never pretend it was filed.
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text(
+                  'That filing is on hold \u2014 file it again whenever you are ready to choose.')));
+          setState(() => _sending = false);
+        }
+        return;
+      }
+    }
     if (status == 200) {
       await widget.onFiled(claim);
       _controller.clear();
@@ -6082,10 +6427,14 @@ class SupportPage extends StatelessWidget {
         children: [
       _Rule('Five angles, every time',
           'Each claim is checked against its original source, primary sources, reputable reporting, the strongest contradictions we can find, and a precision pass comparing the claim with what its source actually says. The five-angle method is adapted from the Fact-Check Swarm skill by adilfaisal01, used under the Apache License 2.0.'),
+      _Rule('Already checked? You hear it instantly',
+          'Before a new check begins, the claim is compared with our own library and with the shared record of the world\u2019s fact-checkers. If it strongly matches a check that already exists \u2014 ours, or another checker\u2019s such as Snopes or PolitiFact \u2014 you see that verdict on the spot, credited to whoever made it, with their summary and a link to their check. Then the choice is yours: add it to the record as is, have the Shield run its own full check anyway, or leave it there. Another checker\u2019s verdict is always shown as theirs, never as a Shield verdict. Our own checks are published in the same shared format (ClaimReview), so other tools can find and cite them the same way.'),
       _Rule('How we judge a source',
           'No source is trusted just because of its name \u2014 and none is dismissed for being unknown. We ask the same questions of each one. Is it the original \u2014 the actual study, statement, data or footage \u2014 or someone describing it? Do its citations lead to material that really says what it claims? Is anyone reporting it independently, or is everyone copying the same single post? Does it own its mistakes, with named authors and corrections it actually makes? And who gains if you believe it? Reputation only decides where we start; the evidence decides where we finish.'),
       _Rule('A fixed verdict scale',
           'TRUE, MOSTLY TRUE, MIXED, MOSTLY FALSE, FALSE, or UNVERIFIABLE \u2014 always with a confidence level and the evidence shown. When the evidence is not there, we say UNVERIFIABLE rather than guess. Questions are answered in their own terms: a yes-or-no question gets YES, MOSTLY YES, MIXED, MOSTLY NO, NO, or CAN\u2019T SAY, and an open question leads with the answer itself, stated plainly, with the verdict behind it. Underneath, the scale never changes \u2014 YES is TRUE in the question\u2019s own words \u2014 so every claim stays comparable with every other.'),
+      _Rule('Compound claims are taken apart',
+          'When a claim bundles several assertions into one sentence, the check first splits it into the questions it turns on, and answers each one on its own evidence \u2014 supported, refuted, or not enough evidence. The verdict then shows its working: how those answers combine. A part that rests on no evidence earns the verdict no credit, and when the missing piece is decisive, the claim is UNVERIFIABLE rather than confidently labelled. On contested claims, the check also names the runner-up verdict and prints, on the claim\u2019s page, the specific evidence that would change ours: \u201cWhat would change this verdict.\u201d'),
       _Rule('What other AIs think',
           'After our verdict, other AI systems are asked the same claim blind \u2014 they never see our answer. Their verdicts appear in their own section as opinion, not evidence. When they disagree, we re-examine the evidence before the verdict is final; a verdict only ever moves on evidence.'),
       _Rule('Why the other AIs sometimes disagree',
