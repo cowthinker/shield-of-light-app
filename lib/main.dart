@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.39';
+const kAppVersion = '0.9.40';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -297,13 +297,19 @@ Future<String?> showPriorMatchSheet(
                         TextStyle(color: kInk, fontWeight: FontWeight.bold)),
               ),
               const SizedBox(height: 8),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: kGold)),
-                onPressed: () => Navigator.of(ctx).pop('record'),
-                child: const Text('Add to the record as is',
-                    style: TextStyle(color: kGold)),
-              ),
+              // The record choice exists only for an outside
+              // check not yet in the library (2026-12-20, .40):
+              // when the match is the Shield's own record there
+              // is nothing to add, so the sheet offers the exit
+              // and the re-check only.
+              if (!own)
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: kGold)),
+                  onPressed: () => Navigator.of(ctx).pop('record'),
+                  child: const Text('Add to the record as is',
+                      style: TextStyle(color: kGold)),
+                ),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: kMuted)),
