@@ -12,7 +12,7 @@
 - Verdict unchanged — MIXED, the same as Claim #053 and Claim #008.
 - Confidence unchanged — High (~85%), the same as Claim #053.
 - New material examined: coverage and status pages through the evening of December 19, 2026, including a December 19 Techno-Science recap of Sutherland's verification. Nothing new has appeared since Claim #053 — no expert review of the paper, no peer review, no journal submission, and no prize action.
-- Panel: no panellist answered this time — Gemini timed out, OpenRouter (GLM) was quota-exhausted, and OpenRouter (Nemotron) failed with a non-quota error (rechecks scheduled for all three), so panel agreement is 0% with no responding panellists, against 0% (0 of 1) in Claim #053.
+- Panel: OpenRouter (Nemotron) answered on recheck (FALSE, 97%; re-examined, verdict stands); Gemini timed out again on recheck and OpenRouter (GLM) was quota-exhausted, rechecks scheduled — panel agreement 0% (0 of 1 responding), against 0% (0 of 1) in Claim #053.
 
 ## Five-angle findings
 
@@ -29,10 +29,10 @@ A reader could fairly argue MIXED is now too cautious about Beal itself: a Lean 
 Checked five days after the release; expert review of the paper, journal submission, and further independent checks may appear and could move this verdict either way. Sutherland's verification covers the Lean formalization, not the paper's different argument.
 
 ## What other AIs think
-- Gemini (gemini-3.5-flash), blind — did not answer: call_failed (The read operation timed out). A recheck is scheduled for 2026-12-20T04:41:26Z.
+- Gemini (gemini-3.5-flash), blind — did not answer: call_failed (The read operation timed out). The recheck on 2026-12-20 timed out the same way as the original call; a further recheck is scheduled for 2026-12-20T05:44:19Z.
 - OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC.
-- OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — did not answer: all free models failed (Expecting value: line 1 column 50 (char 49)). A recheck is scheduled for 2026-12-20T04:41:26Z.
-- Panel agreement: 0% (no panellists responded).
+- OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 97% confidence: Beal's conjecture remains unsolved with its $1 million prize unclaimed, and OpenAI has not announced any proof of it or of the Erdős–Mollin–Walsh conjecture; Fermat's Last Theorem was already proved by Andrew Wiles in 1994. Disagrees with the node's verdict. Re-examination (angle 4): the panellist's premise that OpenAI has not announced any proof is contradicted by the primary evidence — OpenAI merged manuscripts claiming these proofs into its public openai/math repository on December 15, 2026, and MIT mathematician Andrew Sutherland independently verified the Beal Lean formalization; the unclaimed prize reflects the prize's refereed-publication and two-year acceptance rules, which the node's MIXED verdict already accounts for. The verdict stands.
+- Panel agreement: 0% (0 of 1 responding panellists).
 
 ## Sources
 - Cairn Commons, Has Beal's conjecture been proved? Status on 16 December 2026 — https://cairn-commons.com/guides/beal-conjecture-proof-claim-december-2026
