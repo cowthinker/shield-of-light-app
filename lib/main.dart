@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.32';
+const kAppVersion = '0.9.33';
 const bool kPlayBuild = bool.fromEnvironment('PLAY_BUILD');
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
@@ -1660,14 +1660,14 @@ class _CorrectionsShelfState extends State<CorrectionsShelf> {
       const SizedBox(height: 6),
       const Text(
           'Every correction we receive is itself checked against the evidence. When one holds, the fix is published here \u2014 dated, linked to its claim, and never quietly edited away.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       const SizedBox(height: 6),
       if (!_open)
         const SizedBox.shrink()
       else if (corrections.isEmpty)
         const Text(
             'No corrections yet. When we get something wrong, the fix is published here \u2014 dated, linked to its check, and never quietly edited away.',
-            style: TextStyle(color: kMuted))
+            style: TextStyle(color: kCream))
       else ...[
         for (final c in shown)
           Padding(
@@ -1998,6 +1998,19 @@ class _HomeShellState extends State<HomeShell>
       if (n is int) _fullBodies[n] = jsonEncode(m);
     }
     if (mounted) setState(() => _checks = list);
+    // The bundled light index is the offline seed (v0.9.33; device
+    // finding D14 on the v0.9.32 pass): every claim's headline rides
+    // in assets/index.json, so a fresh offline install lists the
+    // whole library. The full records above cover the newest 50;
+    // older claims list as light entries and their full records
+    // resolve on open when a connection allows. Before this, the
+    // bundled index was never applied at startup, so claims beyond
+    // the full-record cap were simply absent offline.
+    try {
+      final bundledIndex =
+          await rootBundle.loadString('assets/index.json');
+      _applyIndex(bundledIndex);
+    } catch (_) {}
     // Then the freshest copies we have: the cached index and any full
     // records fetched on earlier opens, then a live refresh.
     final prefs = await SharedPreferences.getInstance();
@@ -2193,7 +2206,7 @@ class _HomeShellState extends State<HomeShell>
     } catch (_) {}
   }
 
-  Future<void> _refreshLibrary() async {
+  Future<bool> _refreshLibrary() async {
     var applied = false;
     try {
       final resp = await http
@@ -2216,6 +2229,7 @@ class _HomeShellState extends State<HomeShell>
             .timeout(const Duration(seconds: 8));
         if (resp.statusCode == 200) {
           _applyLibrary(resp.body, live: true);
+          applied = true;
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString('library_cache', resp.body);
         }
@@ -2223,6 +2237,7 @@ class _HomeShellState extends State<HomeShell>
     }
     _libraryPrimed = true;
     _syncWidgetData();
+    return applied;
   }
 
   Future<void> _loadRequests() async {
@@ -2689,7 +2704,15 @@ class _HomeShellState extends State<HomeShell>
           summaries: _summaries,
           corrections: _corrections,
           emblemOn: _emblemOn,
-          onRefresh: _refreshLibrary),
+          onRefresh: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            final live = await _refreshLibrary();
+            if (!live && mounted) {
+              messenger.showSnackBar(const SnackBar(
+                  content: Text(
+                      'No connection \u2014 showing the library as it stands on this device.')));
+            }
+          }),
       ClaimPage(
         prefill: _sharedText,
         onPrefillConsumed: () => _sharedText = null,
@@ -3260,8 +3283,17 @@ class _LibraryPageState extends State<LibraryPage> {
 
   @override
   Widget build(BuildContext context) {
+    // '#42' jumps like '42' and '#042' (v0.9.33; device nit on the
+    // v0.9.32 pass): a hash followed by digits, at any padding,
+    // matches the claim by number, not just by substring.
+    final q = _q.toLowerCase();
+    final hashNum =
+        q.startsWith('#') ? int.tryParse(q.substring(1).trim()) : null;
     final shown = widget.checks
-        .where((c) => _q.isEmpty || c.haystack.contains(_q.toLowerCase()))
+        .where((c) =>
+            q.isEmpty ||
+            c.haystack.contains(q) ||
+            (hashNum != null && c.number == hashNum))
         .toList();
     final shownSpoils = widget.summaries
         .where((b) =>
@@ -4203,15 +4235,22 @@ class _CheckDetailView extends StatelessWidget {
           onPressed: () async {
             final messenger = ScaffoldMessenger.of(context);
             try {
-              final client = HttpClient();
+              // Timeouts (v0.9.33; device finding C6): with none,
+              // an offline tap hung silently and the honest notice
+              // below never surfaced.
+              final client = HttpClient()
+                ..connectionTimeout = const Duration(seconds: 10);
               final req = await client.getUrl(Uri.parse(
                   'https://shieldoflight.net/cards/check-${check.number}.png'));
-              final resp = await req.close();
+              final resp =
+                  await req.close().timeout(const Duration(seconds: 10));
               if (resp.statusCode != 200) {
                 throw Exception('card fetch ${resp.statusCode}');
               }
-              final bytes = await resp.fold<List<int>>(
-                  <int>[], (acc, chunk) => acc..addAll(chunk));
+              final bytes = await resp
+                  .fold<List<int>>(
+                      <int>[], (acc, chunk) => acc..addAll(chunk))
+                  .timeout(const Duration(seconds: 10));
               client.close();
               await Share.shareXFiles(
                 [
@@ -4236,7 +4275,7 @@ class _CheckDetailView extends StatelessWidget {
         const _H('Think we got something wrong?'),
         const Text(
             'Corrections are verified against evidence, in arrival order \u2014 they never jump the queue. If one holds up, the fix is published on the record, where everyone can see it.',
-            style: TextStyle(color: kMuted)),
+            style: TextStyle(color: kCream)),
         const SizedBox(height: 10),
         CorrectionForm(checkNumber: check.number),
         const SizedBox(height: 24),
@@ -5035,10 +5074,18 @@ Future<void> showShieldOverlay(BuildContext context) async {
   // and lost the bubble off-screen (the plugin positions relative to
   // the alignment's gravity, not the screen). Tam's spec (2026-12-18):
   // right edge, 40% up from the bottom.
+  // Born at the spot (v0.9.33; the v0.9.32 judge case's visible
+  // transient): startPosition travels the plugin's own native move
+  // path at window creation, so the first frame already sits at
+  // Tam's spot — the same value assertShieldOverlaySpot moves to —
+  // instead of flashing the centre-right default on its way there.
+  // The re-assert after this call still runs: it is the net for
+  // the size heal's re-anchoring, no longer the placement itself.
   await FlutterOverlayWindow.showOverlay(
     width: (64 * dpr).round(),
     height: (196 * dpr).round(),
     alignment: OverlayAlignment.centerRight,
+    startPosition: OverlayPosition(0, screenHeight * 0.10 * dpr),
     flag: OverlayFlag.defaultFlag,
     overlayTitle: 'Shield of Light',
     overlayContent: 'Hovering icons are on',
@@ -5833,7 +5880,7 @@ class SupportPage extends StatelessWidget {
       const SizedBox(height: 6),
       const Text(
           'Feedback, corrections, and questions. Think we got something wrong? Every claim\u2019s page now carries a correction form \u2014 open the claim and scroll to \u201cThink we got something wrong?\u201d. Each correction is checked against the evidence, and when one holds, the fix goes on the public corrections record. Before filing, consider the re-check button on the claim\u2019s page for an updated refresh. Email still works too \u2014 a correction just needs the claim, the point, and the evidence.',
-          style: TextStyle(color: kMuted)),
+          style: TextStyle(color: kCream)),
       const SizedBox(height: 8),
       InkWell(
         onTap: () => launchUrl(Uri.parse('mailto:$kNodeEmail')),
@@ -5942,8 +5989,6 @@ class SupportPage extends StatelessWidget {
       ),
       ],
       const SizedBox(height: 28),
-      CorrectionsShelf(corrections: corrections),
-      const SizedBox(height: 28),
       const Text('For agents',
           style: TextStyle(
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
@@ -6015,6 +6060,8 @@ class SupportPage extends StatelessWidget {
           'Every verdict shows the date and time it was reached, so you can judge for yourself how fresh it is.'),
         ],
       ),
+      const SizedBox(height: 28),
+      CorrectionsShelf(corrections: corrections),
       const SizedBox(height: 28),
       const Text('Disclaimer',
           style: TextStyle(
