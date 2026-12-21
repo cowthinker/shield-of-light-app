@@ -23,10 +23,10 @@ The strongest case against FALSE is the albino elephant: a genuinely pink-lookin
 Elephant appearance varies with mud, dust, water and light — a freshly mud-bathed elephant takes on the colour of its local soil. This check is about skin colour, the claim's plain meaning.
 
 ## What other AIs think
-- Gemini (gemini-3.5-flash), blind — did not answer: its call failed with a non-quota error (UNAVAILABLE: This model is currently experiencing high demand, HTTP 503). A recheck is scheduled for one hour after the failure.
+- Gemini (gemini-3.5-flash), blind — FALSE, 99%: Elephants are naturally grey in color; while rare albino individuals or those covered in specific types of dirt or mud may appear pinkish, the species as a whole is not pink. Agrees with this node's verdict.
 - OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-22T00:00:00Z.
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 99%: elephants are gray or brownish, not pink/rose, which is directly contradicted by reliable biological and observational evidence. Agrees with this node's verdict.
-- Panel agreement: 100% (1 of 1 responding panellists match the node's FALSE verdict).
+- Panel agreement: 100% (2 of 2 responding panellists match the node's FALSE verdict).
 
 ## Sources
 - Smithsonian's National Zoo and Conservation Biology Institute, Asian elephant — https://nationalzoo.si.edu/animals/asian-elephant
