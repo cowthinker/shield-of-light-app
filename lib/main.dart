@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.41';
+const kAppVersion = '0.9.42';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -2043,8 +2043,9 @@ class _HomeShellState extends State<HomeShell>
         if (mounted) {
           final dpr = MediaQuery.of(context).devicePixelRatio;
           final screenHeight = MediaQuery.of(context).size.height;
+          final screenWidth = MediaQuery.of(context).size.width;
           await assertShieldOverlaySpot(
-              dpr: dpr, screenHeight: screenHeight);
+              dpr: dpr, screenWidth: screenWidth, screenHeight: screenHeight);
         }
       } else if (event == 'overlay_off') {
         final prefs = await SharedPreferences.getInstance();
@@ -2188,10 +2189,14 @@ class _HomeShellState extends State<HomeShell>
       _cacheClipboard();
       _onResume();
     }
+    if (state == AppLifecycleState.paused) {
+      _captureOverlaySpot();
+    }
     if (state == AppLifecycleState.detached) {
       // The main app is closing, so the hovering icons close with it
       // (Tam, 2026-12-15). The persisted toggle is deliberately left
       // on: the icons return the next time the app is opened.
+      _captureOverlaySpot();
       FlutterOverlayWindow.closeOverlay();
     }
   }
@@ -2683,11 +2688,32 @@ class _HomeShellState extends State<HomeShell>
     await prefs.setBool('emblem_on', _emblemOn);
   }
 
+  /// Remember where the bubble is sitting right now, so the
+  /// next show - above all the first show after an install-over
+  /// update recreates the window - puts it back there instead of
+  /// at the fixed spec spot (device finding, .41 session). The
+  /// restore clamps what this saves, so even a spot captured
+  /// mid-loss comes back grabbable.
+  Future<void> _captureOverlaySpot() async {
+    try {
+      if (!await FlutterOverlayWindow.isActive()) return;
+      final pos = await FlutterOverlayWindow.getOverlayPosition();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble('overlay_pos_x', pos.x);
+      await prefs.setDouble('overlay_pos_y', pos.y);
+    } catch (_) {}
+  }
+
   Future<void> _restoreOverlay() async {
     // Captured before any await, for the spot re-assertion below.
     final dpr = MediaQuery.of(context).devicePixelRatio;
     final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
     final prefs = await SharedPreferences.getInstance();
+    // The overlay isolate writes overlay_on itself now (see
+    // _close()); this isolate's cached store may predate that
+    // write, so re-read from disk before judging the toggle.
+    await prefs.reload();
     if (!(prefs.getBool('overlay_on') ?? false)) return;
     if (!await FlutterOverlayWindow.isPermissionGranted()) return;
     if (!mounted) return;
@@ -2697,8 +2723,14 @@ class _HomeShellState extends State<HomeShell>
       // where it last sat, hiding the Settings toggle, and this
       // early return meant nothing ever re-asserted the spot
       // until an off/on cycle (device FAIL, v0.9.30, 2026-12-19).
+      // Capture the spot it already sits at BEFORE the
+      // re-assert below - that spot is the user's, and the
+      // assert now targets the saved spot, so the pair keeps
+      // the bubble exactly where it was left.
+      await _captureOverlaySpot();
       // Re-assert size + spot in place; no toggle needed.
-      await assertShieldOverlaySpot(dpr: dpr, screenHeight: screenHeight);
+      await assertShieldOverlaySpot(
+          dpr: dpr, screenWidth: screenWidth, screenHeight: screenHeight);
       return;
     }
     if (mounted) await showShieldOverlay(context);
@@ -4960,6 +4992,7 @@ class _ClaimPageState extends State<ClaimPage> {
   bool _shotBusy = false;
   bool _voiceBusy = false;
   bool _sending = false;
+  bool _introOpen = false;
 
   @override
   void didUpdateWidget(ClaimPage old) {
@@ -5199,9 +5232,24 @@ class _ClaimPageState extends State<ClaimPage> {
               fontWeight: FontWeight.bold)),
       if (!compact) ...[
         const SizedBox(height: 6),
-        const Text(
-            'However it arrives — typed, pasted, spoken, shared from another app, or read from a screenshot. No account. If the claim has already been checked — by the Shield or another fact-checker — you get that verdict instantly. Most other claims are checked within 3 minutes, with more complex claims taking up to 20 minutes; early signals are not a verdict.',
-            style: TextStyle(color: kMuted)),
+        // The instructions are a fold now (Tam, .41 session,
+        // 2026-12-20): collapsed by default, tapped open - the
+        // form is the content. Web twin is live.
+        InkWell(
+          onTap: () => setState(() => _introOpen = !_introOpen),
+          child: Row(children: [
+            const Text('How filing works',
+                style: TextStyle(color: kGold)),
+            Icon(_introOpen ? Icons.expand_less : Icons.expand_more,
+                color: kGold, size: 20),
+          ]),
+        ),
+        if (_introOpen) ...[
+          const SizedBox(height: 4),
+          const Text(
+              'However it arrives — typed, pasted, spoken, shared from another app, or read from a screenshot. No account. If the claim has already been checked — by the Shield or another fact-checker — you get that verdict instantly. Most other claims are checked within 3 minutes, with more complex claims taking up to 20 minutes; early signals are not a verdict.',
+              style: TextStyle(color: kMuted)),
+        ],
       ],
       SizedBox(height: compact ? 8 : 12),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -5705,9 +5753,35 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
 
 // ---------- Hovering icons: shield + magnifier over other apps ----------
 
+/// The spot the bubble belongs at: where the user last left it,
+/// once that has been captured (overlay_pos_x/y, in the plugin's
+/// own dp terms), else Tam's spec spot. The saved offsets are
+/// CLAMPED, never trusted: the plugin's drag does not clamp
+/// vertically and its snap is horizontal-only, so a bubble can
+/// be dragged off the top or bottom edge and released there -
+/// restoring that faithfully would lose it for good. The bands
+/// keep at least half the bubble on screen vertically (centre
+/// within half a screen of the middle) and at least 32dp of its
+/// width horizontally, so any saved spot restores grabbable.
+Future<OverlayPosition> overlaySpotTarget(
+    double screenWidth, double screenHeight, double dpr) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final sx = prefs.getDouble('overlay_pos_x');
+    final sy = prefs.getDouble('overlay_pos_y');
+    if (sx != null && sy != null) {
+      final cy = sy.clamp(-screenHeight / 2, screenHeight / 2);
+      final cx = sx.clamp(-32.0, screenWidth - 32.0);
+      return OverlayPosition(cx, cy);
+    }
+  } catch (_) {}
+  return OverlayPosition(0, screenHeight * 0.10 * dpr);
+}
+
 Future<void> showShieldOverlay(BuildContext context) async {
   final dpr = MediaQuery.of(context).devicePixelRatio;
   final screenHeight = MediaQuery.of(context).size.height;
+  final screenWidth = MediaQuery.of(context).size.width;
   // Default placement history: centre-right originally, bottom-right
   // corner in v0.9.15 (too far down), a fixed 176dp spot in v0.9.16,
   // centre-right again after - every one of them woke the bubble over
@@ -5727,14 +5801,15 @@ Future<void> showShieldOverlay(BuildContext context) async {
     width: (64 * dpr).round(),
     height: (196 * dpr).round(),
     alignment: OverlayAlignment.centerRight,
-    startPosition: OverlayPosition(0, screenHeight * 0.10 * dpr),
+    startPosition: await overlaySpotTarget(screenWidth, screenHeight, dpr),
     flag: OverlayFlag.defaultFlag,
     overlayTitle: 'Shield of Light',
     overlayContent: 'Hovering icons are on',
     enableDrag: true,
     positionGravity: PositionGravity.auto,
   );
-  await assertShieldOverlaySpot(dpr: dpr, screenHeight: screenHeight);
+  await assertShieldOverlaySpot(
+          dpr: dpr, screenWidth: screenWidth, screenHeight: screenHeight);
   // The overlay window's own size heal can resize (and thereby
   // re-anchor) the window in its first moments, after this move
   // has landed — the intermittent wrong-spot wake. Re-assert on a
@@ -5746,7 +5821,7 @@ Future<void> showShieldOverlay(BuildContext context) async {
       try {
         if (await FlutterOverlayWindow.isActive()) {
           await assertShieldOverlaySpot(
-              dpr: dpr, screenHeight: screenHeight);
+              dpr: dpr, screenWidth: screenWidth, screenHeight: screenHeight);
         }
       } catch (_) {}
     });
@@ -5758,7 +5833,9 @@ Future<void> showShieldOverlay(BuildContext context) async {
 /// Shared by the show path and the app-launch restore path, so a
 /// window that outlived an update gets corrected in place.
 Future<void> assertShieldOverlaySpot(
-    {required double dpr, required double screenHeight}) async {
+    {required double dpr,
+    required double screenWidth,
+    required double screenHeight}) async {
   // Assert the size in dp as well: showOverlay takes raw pixels, and a
   // size computed from a stale pixel ratio leaves the window crushed.
   // resizeOverlay takes dp, so this pins the logical size either way.
@@ -5774,7 +5851,7 @@ Future<void> assertShieldOverlaySpot(
   // and draggable, never lost off-screen like v0.9.26's.
   try {
     await FlutterOverlayWindow.moveOverlay(
-        OverlayPosition(0, screenHeight * 0.10 * dpr));
+        await overlaySpotTarget(screenWidth, screenHeight, dpr));
   } catch (_) {}
 }
 
@@ -5947,6 +6024,19 @@ class _OverlayWidgetState extends State<OverlayWidget>
   }
 
   Future<void> _close() async {
+    // Record the OFF - and the spot the bubble was left at - HERE,
+    // in the isolate that took the tap. The shareData below rides a
+    // channel that depends on the main engine listening; a missed
+    // event used to leave overlay_on true in the store, and the
+    // bubble resurrected itself, at the fixed spot, after the next
+    // install-over update (device finding, .41 session, 2026-12-20).
+    try {
+      final pos = await FlutterOverlayWindow.getOverlayPosition();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble('overlay_pos_x', pos.x);
+      await prefs.setDouble('overlay_pos_y', pos.y);
+      await prefs.setBool('overlay_on', false);
+    } catch (_) {}
     // shareData rides a message channel whose reply depends on the main
     // app's engine listening; if that engine is asleep the send can hang
     // forever - and it must never block the close itself.
