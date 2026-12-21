@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.48';
+const kAppVersion = '0.9.49';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -4215,12 +4215,19 @@ class _SpoilCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Text('Summary #${b.id.toString().padLeft(3, '0')}',
+                style: const TextStyle(color: kMuted, fontSize: 12)),
+            const Spacer(),
+            Text(b.date,
+                style: const TextStyle(color: kMuted, fontSize: 12)),
+          ]),
+          const SizedBox(height: 6),
           Text(b.headline,
               style: const TextStyle(
                   color: kCream, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          Text(b.date.isEmpty ? b.source : '${b.source} \u00b7 ${b.date}',
-              style: const TextStyle(color: kMuted, fontSize: 12)),
+          Text(b.source, style: const TextStyle(color: kMuted, fontSize: 12)),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -5692,7 +5699,7 @@ class _ClaimPageState extends State<ClaimPage> {
                             : r.dedupedNumber != null
                                 ? 'Already on the record \u2713 \u00b7 ${r.verdict}${r.confidencePct != null ? ' \u00b7 ${r.confidencePct}%' : ''} — tap to read the check'
                             : r.summaryId != null
-                                ? 'Summarised \u2713 \u00b7 ${r.verdict} — tap to read the summary'
+                                ? 'Summarised \u2713 \u00b7 Summary #${r.summaryId!.toString().padLeft(3, '0')} \u00b7 ${r.verdict} — tap to read the summary'
                                 : r.refused != null
                                     ? 'Not filed \u00b7 ${r.refused}'
                                     : r.outcome == 'no-claim'
@@ -6016,7 +6023,7 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
                     r.queued
                         ? 'Queued \u2014 will be sent when you are back online'
                         : r.summaryId != null
-                            ? 'Summarised \u2713 \u00b7 ${r.verdict} \u2014 tap to read the summary'
+                            ? 'Summarised \u2713 \u00b7 Summary #${r.summaryId!.toString().padLeft(3, '0')} \u00b7 ${r.verdict} \u2014 tap to read the summary'
                             : 'Sent to the Shield ${r.filedAt} \u00b7 awaiting its summary',
                     style: const TextStyle(color: kMuted)),
                 trailing: Row(
