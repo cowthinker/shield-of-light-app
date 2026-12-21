@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.43';
+const kAppVersion = '0.9.44';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -2704,15 +2704,55 @@ class _HomeShellState extends State<HomeShell>
   /// be shrunk by the app resuming. v0.9.42 ran the restore
   /// only at cold start, so a warm reopen never rescued a
   /// bubble lost off the top edge (device finding, .42 session).
+  /// One-line field record of the last spot rescue, shown in
+  /// Settings under the hovering-icons switch ("Last spot
+  /// rescue: ..."), so a device session reads back what the
+  /// rescue actually saw instead of guessing. Written after
+  /// the .43 session, where the top-edge rescue failed
+  /// invisibly in both warm and cold modes.
+  Future<void> _overlayDebug(String line) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final now = DateTime.now();
+      final hh = now.hour.toString().padLeft(2, '0');
+      final mm = now.minute.toString().padLeft(2, '0');
+      await prefs.setString('overlay_debug', '$hh:$mm $line');
+    } catch (_) {}
+  }
+
+  /// Lost = parked outside the grabbable band the clamp
+  /// restores to: more than half the bubble beyond an edge.
+  bool _spotLost(OverlayPosition pos, Size size) =>
+      pos.y < -size.height / 2 ||
+      pos.y > size.height / 2 ||
+      pos.x < -32 ||
+      pos.x > size.width - 32;
+
   Future<void> _rescueOverlaySpot() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (!(prefs.getBool('overlay_on') ?? false)) return;
       if (!await FlutterOverlayWindow.isActive()) return;
-      await _captureOverlaySpot();
+      final pos = await _captureOverlaySpot();
       if (!mounted) return;
       final dpr = MediaQuery.of(context).devicePixelRatio;
       final size = MediaQuery.of(context).size;
+      if (pos != null) {
+        await _overlayDebug(
+            'resume saw (${pos.x.toStringAsFixed(0)}, ${pos.y.toStringAsFixed(0)}) on ${size.width.toStringAsFixed(0)}x${size.height.toStringAsFixed(0)}${_spotLost(pos, size) ? ' - LOST, recreating' : ' - in band'}');
+        if (_spotLost(pos, size)) {
+          // Do not negotiate with the wedged window: close
+          // it and let a fresh one be born at the clamped
+          // target through the creation path.
+          try {
+            await FlutterOverlayWindow.closeOverlay();
+          } catch (_) {}
+          await Future.delayed(const Duration(milliseconds: 250));
+          if (!mounted) return;
+          await showShieldOverlay(context);
+          return;
+        }
+      }
       await FlutterOverlayWindow.moveOverlay(
           await overlaySpotTarget(size.width, size.height, dpr));
       // The overlay's size heal can re-anchor after a resume
@@ -2728,14 +2768,16 @@ class _HomeShellState extends State<HomeShell>
     } catch (_) {}
   }
 
-  Future<void> _captureOverlaySpot() async {
+  Future<OverlayPosition?> _captureOverlaySpot() async {
     try {
-      if (!await FlutterOverlayWindow.isActive()) return;
+      if (!await FlutterOverlayWindow.isActive()) return null;
       final pos = await FlutterOverlayWindow.getOverlayPosition();
       final prefs = await SharedPreferences.getInstance();
       await prefs.setDouble('overlay_pos_x', pos.x);
       await prefs.setDouble('overlay_pos_y', pos.y);
+      return pos;
     } catch (_) {}
+    return null;
   }
 
   Future<void> _restoreOverlay() async {
@@ -2761,7 +2803,18 @@ class _HomeShellState extends State<HomeShell>
       // re-assert below - that spot is the user's, and the
       // assert now targets the saved spot, so the pair keeps
       // the bubble exactly where it was left.
-      await _captureOverlaySpot();
+      final pos = await _captureOverlaySpot();
+      if (pos != null &&
+          _spotLost(pos, Size(screenWidth, screenHeight))) {
+        await _overlayDebug(
+            'launch saw (${pos.x.toStringAsFixed(0)}, ${pos.y.toStringAsFixed(0)}) on ${screenWidth.toStringAsFixed(0)}x${screenHeight.toStringAsFixed(0)} - LOST, recreating');
+        try {
+          await FlutterOverlayWindow.closeOverlay();
+        } catch (_) {}
+        await Future.delayed(const Duration(milliseconds: 250));
+        if (mounted) await showShieldOverlay(context);
+        return;
+      }
       // Re-assert size + spot in place; no toggle needed.
       await assertShieldOverlaySpot(
           dpr: dpr, screenWidth: screenWidth, screenHeight: screenHeight);
@@ -6606,18 +6659,32 @@ class _OverlayToggleState extends State<OverlayToggle> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(
-          child: Text(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Expanded(
+              child: Text(
               'A shield and a magnifier that float over other apps. Tap the shield to hold a claim to the light, the magnifier to summarise a link - without leaving the app you are in. Drag them anywhere; the small x hides them. Needs Android\u2019s \u201cdisplay over other apps\u201d permission.',
               style: TextStyle(color: kMuted)),
         ),
-        Switch(
-          value: _on,
-          onChanged: _busy ? null : _set,
-          activeThumbColor: kGold,
+            Switch(
+              value: _on,
+              onChanged: _busy ? null : _set,
+              activeThumbColor: kGold,
+            ),
+          ],
+        ),
+        FutureBuilder<String>(
+          future: SharedPreferences.getInstance()
+              .then((p) => p.getString('overlay_debug') ?? '—'),
+          builder: (context, snap) => Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('Last spot rescue: ${snap.data ?? '—'}',
+                style: const TextStyle(color: kMuted, fontSize: 12)),
+          ),
         ),
       ],
     );
