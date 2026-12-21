@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.45';
+const kAppVersion = '0.9.46';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -75,7 +75,7 @@ Future<bool> postToIntake(String kind, String text, String email) async =>
 // on-device OCR button on the filing page. Returns (status,
 // serverError) like postIntakeStatus. The payload is base64 kept
 // under ~1.5 MB by the picker's downscale options at the call site.
-Future<(int, String?)> postScreenshotStatus(
+Future<(int, String?, String?)> postScreenshotStatus(
     String imageB64, String email) async {
   try {
     final resp = await http
@@ -90,16 +90,26 @@ Future<(int, String?)> postScreenshotStatus(
               {'kind': 'screenshot', 'image': imageB64, 'email': email}),
         )
         .timeout(const Duration(seconds: 30));
-    if (resp.statusCode == 200) return (200, null);
+    if (resp.statusCode == 200) {
+      // The filing id (2026-12-20): the row keeps it so it can
+      // ask after its outcome — see _pollScreenshotOutcomes.
+      try {
+        final j = jsonDecode(resp.body) as Map<String, dynamic>;
+        final id = (j['id'] ?? '').toString();
+        return (200, null, id.isEmpty ? null : id);
+      } catch (_) {
+        return (200, null, null);
+      }
+    }
     try {
       final j = jsonDecode(resp.body) as Map<String, dynamic>;
       final err = (j['error'] ?? '').toString();
-      return (resp.statusCode, err.isEmpty ? null : err);
+      return (resp.statusCode, err.isEmpty ? null : err, null);
     } catch (_) {
-      return (resp.statusCode, null);
+      return (resp.statusCode, null, null);
     }
   } catch (_) {
-    return (0, null);
+    return (0, null, null);
   }
 }
 
@@ -351,6 +361,18 @@ Future<void> queueOutbox(
 // Filing screen shared by every surface (mirrors the intake endpoint's
 // own validation): test filings and random garbage are shown an error and
 // never filed. A bare link is always valid; short real claims pass.
+// A bare link to something that is not a webpage is not a claim
+// (Tam's ruling, 2026-12-20) — the on-device mirror of the intake
+// endpoint's screen, so the refusal lands before the network.
+// Judged on the URL's shape alone, exactly like the server.
+final _nonWebpageExt = RegExp(
+    r'\.(apk|aab|zip|tar|tgz|gz|bz2|xz|7z|rar|exe|msi|dmg|pkg|deb|rpm|bin|iso|img|jar|pdf|mp3|wav|ogg|m4a|mp4|mov|avi|mkv|webm|png|jpe?g|gif|webp|svg|avif|bmp|ico|doc|docx|xls|xlsx|ppt|pptx|csv)$',
+    caseSensitive: false);
+bool _nonWebpageLink(String t) =>
+    _nonWebpageExt.hasMatch(t.split(RegExp(r'[?#]'))[0]);
+const _nonWebpageRefusal =
+    "That's a link to a file, not a webpage, so it wasn't filed. The Shield checks claims \u2014 paste the claim itself, or a link to a page that states it.";
+
 String? filingProblem(String text, String kind) {
   final t = text.trim();
   if (kind == 'clickbait') {
@@ -361,7 +383,10 @@ String? filingProblem(String text, String kind) {
     }
     return null;
   }
-  if (RegExp(r'^https?://\S+$', caseSensitive: false).hasMatch(t)) return null;
+  if (RegExp(r'^https?://\S+$', caseSensitive: false).hasMatch(t)) {
+    if (_nonWebpageLink(t)) return _nonWebpageRefusal;
+    return null;
+  }
   const testPhrases = {
     'test', 'testing', 'just testing', 'this is a test', 'this is just a test',
     'a test', 'test test', 'test claim', 'testing testing', 'ceci est un test',
@@ -394,7 +419,10 @@ String? filingProblem(String text, String kind) {
     final content = words.where((x) => x.length >= 3).toList();
     if (content.isNotEmpty && content.every(garb)) return garbageMsg;
   }
-  if (RegExp(r'^\S+\.\S{2,}(/\S*)?$').hasMatch(t)) return null;
+  if (RegExp(r'^\S+\.\S{2,}(/\S*)?$').hasMatch(t)) {
+    if (_nonWebpageLink(t)) return _nonWebpageRefusal;
+    return null;
+  }
   const incompleteMsg =
       "That isn't a checkable claim yet, so it wasn't filed. A single word, an unfinished sentence, or a claim missing key details \u2014 who, about what, or when \u2014 leaves nothing that can be true or false. Paste the whole claim exactly as you saw it, or a link to it, and the Shield will check it.";
   if (words.length == 1) return incompleteMsg;
@@ -1749,6 +1777,19 @@ class FiledRequest {
   // to the filer's own check if one later publishes.
   final int? dedupedNumber;
   final bool queued;
+  // A filing the Shield refused on an outbox retry (2026-12-20):
+  // the server's refusal sentence. The row's loop is closed — it
+  // must not sit at "awaiting its verdict" forever, and
+  // reconciliation never resurrects it.
+  final String? refused;
+  // The filing status signal (2026-12-20): a screenshot filing's
+  // intake id, and the outcome the node recorded against it
+  // ('published' with outcomeNumber, 'no-claim', or 'gone' when
+  // no outcome was ever recorded). statusAt throttles the asks.
+  final String? fid;
+  final String? outcome;
+  final int? outcomeNumber;
+  final int statusAt;
   FiledRequest(this.claim, this.filedAt,
       {this.verdict,
       this.confidencePct,
@@ -1756,7 +1797,12 @@ class FiledRequest {
       this.summaryId,
       this.refreshOf,
       this.dedupedNumber,
-      this.queued = false});
+      this.queued = false,
+      this.refused,
+      this.fid,
+      this.outcome,
+      this.outcomeNumber,
+      this.statusAt = 0});
   FiledRequest copyWith(
           {String? verdict,
           int? confidencePct,
@@ -1766,7 +1812,11 @@ class FiledRequest {
           int? dedupedNumber,
           bool clearConfidence = false,
           bool clearDeduped = false,
-          bool? queued}) =>
+          bool? queued,
+          String? refused,
+          String? outcome,
+          int? outcomeNumber,
+          int? statusAt}) =>
       FiledRequest(claim, filedAt,
           verdict: verdict ?? this.verdict,
           confidencePct:
@@ -1776,7 +1826,12 @@ class FiledRequest {
           refreshOf: refreshOf ?? this.refreshOf,
           dedupedNumber:
               clearDeduped ? null : (dedupedNumber ?? this.dedupedNumber),
-          queued: queued ?? this.queued);
+          queued: queued ?? this.queued,
+          refused: refused ?? this.refused,
+          fid: fid,
+          outcome: outcome ?? this.outcome,
+          outcomeNumber: outcomeNumber ?? this.outcomeNumber,
+          statusAt: statusAt ?? this.statusAt);
   Map<String, dynamic> toJson() => {
         'claim': claim,
         'filedAt': filedAt,
@@ -1787,6 +1842,11 @@ class FiledRequest {
         'refreshOf': refreshOf,
         'dedupedNumber': dedupedNumber,
         'queued': queued,
+        'refused': refused,
+        'fid': fid,
+        'outcome': outcome,
+        'outcomeNumber': outcomeNumber,
+        'statusAt': statusAt,
       };
   static FiledRequest fromJson(Map<String, dynamic> j) => FiledRequest(
         j['claim'],
@@ -1798,6 +1858,11 @@ class FiledRequest {
         refreshOf: j['refreshOf'] as int?,
         dedupedNumber: (j['dedupedNumber'] as num?)?.toInt(),
         queued: (j['queued'] ?? false) as bool,
+        refused: j['refused'] as String?,
+        fid: j['fid'] as String?,
+        outcome: j['outcome'] as String?,
+        outcomeNumber: (j['outcomeNumber'] as num?)?.toInt(),
+        statusAt: (j['statusAt'] as num?)?.toInt() ?? 0,
       );
 }
 
@@ -2695,22 +2760,6 @@ class _HomeShellState extends State<HomeShell>
   /// be shrunk by the app resuming. v0.9.42 ran the restore
   /// only at cold start, so a warm reopen never rescued a
   /// bubble lost off the top edge (device finding, .42 session).
-  /// One-line field record of the last spot rescue, shown in
-  /// Settings under the hovering-icons switch ("Last spot
-  /// rescue: ..."), so a device session reads back what the
-  /// rescue actually saw instead of guessing. Written after
-  /// the .43 session, where the top-edge rescue failed
-  /// invisibly in both warm and cold modes.
-  Future<void> _overlayDebug(String line) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final now = DateTime.now();
-      final hh = now.hour.toString().padLeft(2, '0');
-      final mm = now.minute.toString().padLeft(2, '0');
-      await prefs.setString('overlay_debug', '$hh:$mm $line');
-    } catch (_) {}
-  }
-
   /// Lost = the icons are gone, not merely the window's
   /// edge. The first band test (|y| past half the screen)
   /// read a fully-lost bubble as in band on device - the
@@ -2736,8 +2785,6 @@ class _HomeShellState extends State<HomeShell>
       final dpr = MediaQuery.of(context).devicePixelRatio;
       final size = MediaQuery.of(context).size;
       if (pos != null) {
-        await _overlayDebug(
-            'resume saw (${pos.x.toStringAsFixed(0)}, ${pos.y.toStringAsFixed(0)}) on ${size.width.toStringAsFixed(0)}x${size.height.toStringAsFixed(0)}${_spotLost(pos, size) ? ' - LOST, recreating' : ' - in band'}');
         if (_spotLost(pos, size)) {
           // Do not negotiate with the wedged window: close
           // it and let a fresh one be born at the clamped
@@ -2804,8 +2851,6 @@ class _HomeShellState extends State<HomeShell>
       final pos = await _captureOverlaySpot();
       if (pos != null &&
           _spotLost(pos, Size(screenWidth, screenHeight))) {
-        await _overlayDebug(
-            'launch saw (${pos.x.toStringAsFixed(0)}, ${pos.y.toStringAsFixed(0)}) on ${screenWidth.toStringAsFixed(0)}x${screenHeight.toStringAsFixed(0)} - LOST, recreating');
         try {
           await FlutterOverlayWindow.closeOverlay();
         } catch (_) {}
@@ -2882,11 +2927,12 @@ class _HomeShellState extends State<HomeShell>
     _refreshLibrary(); // a verdict may have landed while we were away
   }
 
-  Future<void> _fileRequest(String claim, {bool queued = false}) async {
+  Future<void> _fileRequest(String claim,
+      {bool queued = false, String? fid}) async {
     setState(() => _requests.insert(
         0,
         FiledRequest(claim, DateTime.now().toIso8601String().substring(0, 10),
-            queued: queued)));
+            queued: queued, fid: fid)));
     await _saveRequests();
   }
 
@@ -2899,7 +2945,8 @@ class _HomeShellState extends State<HomeShell>
   }
 
   // Send whatever the offline outbox is holding; unmark the matching
-  // Your requests entries either way (sent, or refused on retry).
+  // Your requests entries either way (sent, or refused on retry — a
+  // refusal closes the entry as not filed, with the server's reason).
   Future<void> _flushOutbox() async {
     if (_requests.isEmpty) await _loadRequests();
     final prefs = await SharedPreferences.getInstance();
@@ -2915,7 +2962,7 @@ class _HomeShellState extends State<HomeShell>
       } catch (_) {
         continue;
       }
-      final (status, _) =
+      final (status, serverError) =
           await postIntakeStatus(j['kind'], j['text'], j['email']);
       if (status == 0) {
         remaining.add(e);
@@ -2924,7 +2971,15 @@ class _HomeShellState extends State<HomeShell>
       final label = j['label'] as String;
       for (var i = 0; i < _requests.length; i++) {
         if (_requests[i].claim == label && _requests[i].queued) {
-          _requests[i] = _requests[i].copyWith(queued: false);
+          // A refusal on retry closes the row as not filed, with
+          // the server's reason — never leave it awaiting a
+          // verdict that will not come (2026-12-20).
+          _requests[i] = status == 200
+              ? _requests[i].copyWith(queued: false)
+              : _requests[i].copyWith(
+                  queued: false,
+                  refused: serverError ??
+                      'The Shield could not take that filing.');
           touched = true;
           break;
         }
@@ -2955,8 +3010,78 @@ class _HomeShellState extends State<HomeShell>
     return x;
   }
 
+  bool _pollingOutcomes = false;
+
+  // Screenshot outcomes (2026-12-20): a screenshot row holds no
+  // claim text or link, so library reconciliation can never
+  // close it. The node records the filing's outcome against its
+  // id; the row asks after it here — at most one ask per row per
+  // minute — and closes for good on the answer.
+  Future<void> _pollScreenshotOutcomes() async {
+    if (_pollingOutcomes) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final due = _requests
+        .where((r) =>
+            r.fid != null &&
+            (r.outcome == null || r.outcome == 'gone') &&
+            r.refused == null &&
+            r.checkNumber == null &&
+            now - r.statusAt > 60000)
+        .toList();
+    if (due.isEmpty) return;
+    _pollingOutcomes = true;
+    var changed = false;
+    for (final r in due) {
+      final i = _requests.indexOf(r);
+      if (i < 0) continue;
+      _requests[i] = r.copyWith(statusAt: now);
+      changed = true;
+      try {
+        final resp = await http
+            .get(
+              Uri.parse(
+                  'https://intake.shieldoflight.net/status/${r.fid}'),
+              headers: {
+                'X-App-Key': kAppKey,
+                'X-App-Version': kAppVersion,
+              },
+            )
+            .timeout(const Duration(seconds: 6));
+        if (resp.statusCode != 200) continue;
+        final j = jsonDecode(resp.body) as Map<String, dynamic>;
+        if (j['state'] == 'done' && j['result'] == 'published') {
+          _requests[i] = _requests[i].copyWith(
+              outcome: 'published',
+              outcomeNumber: (j['number'] as num?)?.toInt());
+        } else if (j['state'] == 'done' && j['result'] == 'no-claim') {
+          _requests[i] = _requests[i].copyWith(outcome: 'no-claim');
+        } else if (j['state'] == 'unknown' && r.outcome == null) {
+          // 'unknown' is not an ending (2026-12-20): a young
+          // filing may simply be unrecorded yet — the first live
+          // web row latched 'gone' three minutes before its
+          // outcome was recorded. Only a filing at least two
+          // calendar days old closes as 'gone'; a 'gone' row
+          // keeps asking, so a late 'done' still upgrades it.
+          final filedDay = DateTime.tryParse(r.filedAt);
+          if (filedDay != null &&
+              DateTime.now().difference(filedDay).inDays >= 2) {
+            _requests[i] = _requests[i].copyWith(outcome: 'gone');
+          }
+        }
+      } catch (_) {
+        // A failed ask changes nothing; a later pass asks again.
+      }
+    }
+    _pollingOutcomes = false;
+    if (changed) {
+      await _saveRequests();
+      if (mounted) setState(() => _reconcileRequests());
+    }
+  }
+
   void _reconcileRequests() {
     if (_requests.isEmpty) return;
+    _pollScreenshotOutcomes();
     final byNorm = {for (final c in _checks) _normClaim(c.claim): c};
     // A claim filed as a link only can never equal the check's claim
     // text — the library states the claim in prose. The pipeline lists
@@ -2996,6 +3121,26 @@ class _HomeShellState extends State<HomeShell>
     var changed = false;
     for (var i = 0; i < _requests.length; i++) {
       final r = _requests[i];
+      if (r.refused != null) continue; // a refused filing's loop is closed
+      if (r.outcome == 'published' &&
+          r.outcomeNumber != null &&
+          r.checkNumber == null) {
+        // The status signal said this screenshot published as
+        // Claim #N; close the row with that record's own verdict
+        // once the library carries it.
+        final self =
+            _checks.where((c) => c.number == r.outcomeNumber).toList();
+        if (self.isNotEmpty) {
+          final c = self.first;
+          _requests[i] = r.copyWith(
+              verdict: displayVerdict(c.verdict, c.form),
+              confidencePct: c.hasConfidence ? c.confidencePct : null,
+              clearConfidence: !c.hasConfidence,
+              checkNumber: c.number);
+          changed = true;
+        }
+        continue;
+      }
       if (r.claim.startsWith('\u{1F50D}')) {
         // A clickbait filing closes its loop when its summary publishes:
         // matched by the link exactly as filed (Tam, 2026-12-15).
@@ -5041,7 +5186,7 @@ class _H extends StatelessWidget {
 class ClaimPage extends StatefulWidget {
   final String? prefill;
   final VoidCallback onPrefillConsumed;
-  final Future<void> Function(String, {bool queued}) onFiled;
+  final Future<void> Function(String, {bool queued, String? fid}) onFiled;
   final ValueChanged<FiledRequest>? onRemove;
   final List<FiledRequest> requests;
   final List<Check> checks;
@@ -5124,6 +5269,42 @@ class _ClaimPageState extends State<ClaimPage> {
         maxHeight: 1600,
         imageQuality: 85);
     if (picked == null) return;
+    // No-text warning (Tam, 2026-12-20 — the same warning the web
+    // shows): the Shield checks claims, and an image with no text
+    // in it carries no claim it can read. The phone's own text
+    // recognizer looks first; if it finds nothing, the filer is
+    // warned and chooses — file it anyway, or don't. A recognizer
+    // failure abstains: the warning must never break a filing.
+    var hasText = true;
+    final ocr = TextRecognizer(script: TextRecognitionScript.latin);
+    try {
+      final found =
+          await ocr.processImage(InputImage.fromFile(File(picked.path)));
+      hasText = found.text.trim().isNotEmpty;
+    } catch (_) {
+      hasText = true;
+    } finally {
+      ocr.close();
+    }
+    if (!hasText && mounted) {
+      final anyway = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('No text in that image'),
+          content: const Text(
+              'The Shield checks claims, and this image has no text it can read \u2014 so there is no claim in it to check. File it anyway?'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text("Don't file")),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('File it anyway')),
+          ],
+        ),
+      );
+      if (anyway != true) return;
+    }
     final email = _notify ? _emailController.text.trim() : '';
     if (_notify && !looksLikeEmail(email)) {
       if (mounted) {
@@ -5136,7 +5317,13 @@ class _ClaimPageState extends State<ClaimPage> {
     setState(() => _shotBusy = true);
     try {
       final b64 = base64Encode(await picked.readAsBytes());
-      if (b64.length > 1500000) {
+      // The cap matches the intake endpoint's (and the web's):
+      // 2,000,000 base64 characters, about 1.5 MB of image. The
+      // picker above already shrank the image to the web's recipe
+      // (1600px, JPEG 85); this line only refuses what the server
+      // itself would refuse (aligned 2026-12-20 — the app used to
+      // turn away images the web would have accepted).
+      if (b64.length > 2000000) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
               content: Text(
@@ -5145,10 +5332,12 @@ class _ClaimPageState extends State<ClaimPage> {
         return;
       }
       if (email.isNotEmpty) await rememberNotifyEmail(email);
-      final (status, serverError) = await postScreenshotStatus(b64, email);
+      final (status, serverError, filingId) =
+          await postScreenshotStatus(b64, email);
       if (status == 200) {
         await widget.onFiled(
-            '\u{1F5BC} Screenshot \u2014 the claim is being read from your image');
+            '\u{1F5BC} Screenshot \u2014 the claim is being read from your image',
+            fid: filingId);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(email.isNotEmpty
@@ -5428,7 +5617,16 @@ class _ClaimPageState extends State<ClaimPage> {
               color: kPanel,
               margin: const EdgeInsets.symmetric(vertical: 6),
               child: ListTile(
-                title: Text(r.claim, style: const TextStyle(color: kCream)),
+                title: Text(
+                    // A closed screenshot row speaks in the past
+                    // tense (2026-12-20): "being read" over a
+                    // finished ending contradicts itself.
+                    r.outcome != null &&
+                            r.claim ==
+                                '\u{1F5BC} Screenshot \u2014 the claim is being read from your image'
+                        ? '\u{1F5BC} Screenshot \u2014 filed from your image'
+                        : r.claim,
+                    style: const TextStyle(color: kCream)),
                 subtitle: Text(
                     r.queued
                         ? 'Queued — will be sent when you are back online'
@@ -5438,7 +5636,16 @@ class _ClaimPageState extends State<ClaimPage> {
                                 ? 'Already on the record \u2713 \u00b7 ${r.verdict}${r.confidencePct != null ? ' \u00b7 ${r.confidencePct}%' : ''} — tap to read the check'
                             : r.summaryId != null
                                 ? 'Summarised \u2713 \u00b7 ${r.verdict} — tap to read the summary'
-                                : r.refreshOf != null
+                                : r.refused != null
+                                    ? 'Not filed \u00b7 ${r.refused}'
+                                    : r.outcome == 'no-claim'
+                                        ? 'No claim found in that image \u2014 nothing was filed.'
+                                        : r.outcome == 'gone'
+                                            ? 'No verdict was recorded for this filing.'
+                                            : r.outcome == 'published' &&
+                                                    r.outcomeNumber != null
+                                                ? 'Checked \u2713 \u00b7 Claim #${r.outcomeNumber!.toString().padLeft(3, '0')} \u2014 find it in the library'
+                                    : r.refreshOf != null
                                     ? 'Refresh of Claim #${r.refreshOf!.toString().padLeft(3, '0')} \u00b7 awaiting the refreshed verdict'
                                     : 'Held to the light ${r.filedAt} \u00b7 awaiting its verdict',
                     style: const TextStyle(color: kMuted)),
@@ -5855,7 +6062,16 @@ Future<OverlayPosition> overlaySpotTarget(
     final sx = prefs.getDouble('overlay_pos_x');
     final sy = prefs.getDouble('overlay_pos_y');
     if (sx != null && sy != null) {
-      final cy = sy.clamp(-screenHeight / 2, screenHeight / 2);
+      var cy = sy.clamp(-screenHeight / 2, screenHeight / 2);
+      // v0.9.46: a spot lost off the TOP edge is rescued to three
+      // times the lost-band depth (3 x 64dp in from the edge), not
+      // merely clamped to the edge itself - at the edge the
+      // recreated bubble hugs the top and is barely grabbable
+      // (Tam's ruling, .45 session: "the rescue effect for the top
+      // is too small, triple it"). In-band spots, the bottom edge
+      // included, keep the faithful clamp: the saved spot is the
+      // user's.
+      if (sy < -screenHeight / 2 + 64) cy = -screenHeight / 2 + 192;
       final cx = sx.clamp(-32.0, screenWidth - 32.0);
       return OverlayPosition(cx, cy);
     }
@@ -6677,15 +6893,6 @@ class _OverlayToggleState extends State<OverlayToggle> {
             ),
           ],
         ),
-        FutureBuilder<String>(
-          future: SharedPreferences.getInstance()
-              .then((p) => p.getString('overlay_debug') ?? '—'),
-          builder: (context, snap) => Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text('Last spot rescue: ${snap.data ?? '—'}',
-                style: const TextStyle(color: kMuted, fontSize: 12)),
-          ),
-        ),
       ],
     );
   }
@@ -6816,7 +7023,7 @@ class SupportPage extends StatelessWidget {
       _Rule('Nothing is ever deleted',
           'Corrections and refreshed verdicts are added as new records; the originals stay. Any claim can be checked again on request, at most once every 24 hours.'),
       _Rule('Tests and garbage are not filed',
-          'Filings that are just tests or random text are turned away with an explanation, so the library holds only real claims.'),
+          'Filings that are just tests or random text are turned away with an explanation, so the library holds only real claims. A link that points at a file instead of a webpage is turned away the same way, and so is a blank image; an image with no claim in it to read draws a warning first \u2014 the Shield checks claims, and there has to be one in the picture.'),
       _Rule('Clickbait is summarised, not amplified',
           'Paste a link whose headline is teasing you \u2014 on the Summarize tab \u2014 and the Shield reads the piece itself. You get the answer the headline hid, first; then the honest catch, what the headline inflated or left out; then a bait verdict: DELIVERS when the piece pays its headline off, REAL, BUT INFLATED when something real is oversold, EMPTY when there is nothing under the headline at all, and COULDN\u2019T READ IT when the page won\u2019t open \u2014 said plainly rather than guessed at. Every summary is published in The Spoils, signed \u2014 Summarised by Shield of Light, so you don\u2019t have to click. The summary is meant to replace the click, not feed it.'),
       _Rule('No accounts, no tracking, no rewards',
