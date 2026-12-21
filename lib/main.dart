@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.44';
+const kAppVersion = '0.9.45';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -636,7 +636,6 @@ class PanelCard extends StatefulWidget {
 class _PanelCardState extends State<PanelCard> {
   final _controller = TextEditingController();
   String _note = '';
-  String _email = '';
   bool _sending = false;
   bool _done = false;
 
@@ -653,8 +652,6 @@ class _PanelCardState extends State<PanelCard> {
     // only once its window actually holds focus, which lands a beat
     // after the first frame (the bridge's onResume read was too early
     // on Samsung). Wait for the frame, then read; retry once.
-    final email = await savedNotifyEmail();
-    if (mounted) setState(() => _email = email);
     for (final wait in [250, 600]) {
       await Future.delayed(Duration(milliseconds: wait));
       if (!mounted || _controller.text.trim().isNotEmpty) return;
@@ -687,8 +684,10 @@ class _PanelCardState extends State<PanelCard> {
       _sending = true;
       _note = '';
     });
-    final email = await savedNotifyEmail();
-    final (status, serverError) = await postIntakeStatus(kind, text, email);
+    // The hovering panel files without an email (Tam,
+    // 2026-12-20): the verdict surfaces in the app's Your
+    // requests, never in an inbox.
+    final (status, serverError) = await postIntakeStatus(kind, text, '');
     if (!mounted) return;
     final label =
         kind == 'claim' ? text : '\u{1F50D} Clickbait summary: $text';
@@ -701,7 +700,7 @@ class _PanelCardState extends State<PanelCard> {
       await Future.delayed(const Duration(milliseconds: 900));
       if (mounted) _close();
     } else if (status == 0) {
-      await queueOutbox(kind, text, email, label);
+      await queueOutbox(kind, text, '', label);
       await recordFiledRequest(label, queued: true);
       setState(() {
         _sending = false;
@@ -838,14 +837,6 @@ class _PanelCardState extends State<PanelCard> {
                                 style: const TextStyle(
                                     color: kGold, fontSize: 11)),
                       ),
-                      if (_email.isNotEmpty)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text('Verdict goes to $_email',
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  color: kMuted, fontSize: 11)),
-                        ),
                       const SizedBox(height: 8),
                       Row(children: [
                         Expanded(
@@ -2720,11 +2711,18 @@ class _HomeShellState extends State<HomeShell>
     } catch (_) {}
   }
 
-  /// Lost = parked outside the grabbable band the clamp
-  /// restores to: more than half the bubble beyond an edge.
+  /// Lost = the icons are gone, not merely the window's
+  /// edge. The first band test (|y| past half the screen)
+  /// read a fully-lost bubble as in band on device - the
+  /// field record showed (0, -383) on a 360x780 screen,
+  /// where the icons had already left while the window's
+  /// empty tail still overlapped (v0.9.44 session,
+  /// 2026-12-20). Lost now means the window's centre is
+  /// within one bubble height (64) of the edge; the spec
+  /// spot and a corner-parked bubble stay in band.
   bool _spotLost(OverlayPosition pos, Size size) =>
-      pos.y < -size.height / 2 ||
-      pos.y > size.height / 2 ||
+      pos.y < -size.height / 2 + 64 ||
+      pos.y > size.height / 2 - 64 ||
       pos.x < -32 ||
       pos.x > size.width - 32;
 
@@ -6182,8 +6180,10 @@ class _OverlayWidgetState extends State<OverlayWidget>
       _sending = true;
       _note = '';
     });
-    final email = await savedNotifyEmail();
-    final (status, serverError) = await postIntakeStatus(kind, text, email);
+    // The hovering panel files without an email (Tam,
+    // 2026-12-20): the verdict surfaces in the app's Your
+    // requests, never in an inbox.
+    final (status, serverError) = await postIntakeStatus(kind, text, '');
     if (!mounted) return;
     final label =
         kind == 'claim' ? text : '\u{1F50D} Clickbait summary: $text';
@@ -6191,7 +6191,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
       if (status == 0) {
         // Offline: the filing waits in the outbox; the main app sends
         // it when a connection returns.
-        await queueOutbox(kind, text, email, label);
+        await queueOutbox(kind, text, '', label);
         await recordFiledRequest(label, queued: true);
       } else {
         await recordFiledRequest(label);
