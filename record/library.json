@@ -49,7 +49,7 @@
      "url": "https://elephantguide.com/elephant-skin/"
     }
    ],
-   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: its call failed with a non-quota error (UNAVAILABLE: This model is currently experiencing high demand, HTTP 503). A recheck is scheduled for one hour after the failure. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-22T00:00:00Z. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 99%: elephants are gray or brownish, not pink/rose, which is directly contradicted by reliable biological and observational evidence. Agrees with this node's verdict. Panel agreement: 100% (1 of 1 responding panellists match the node's FALSE verdict).",
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — FALSE, 99%: Elephants are naturally grey in color; while rare albino individuals or those covered in specific types of dirt or mud may appear pinkish, the species as a whole is not pink. Agrees with this node's verdict. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-22T00:00:00Z. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 99%: elephants are gray or brownish, not pink/rose, which is directly contradicted by reliable biological and observational evidence. Agrees with this node's verdict. Panel agreement: 100% (2 of 2 responding panellists match the node's FALSE verdict).",
    "aiAgreementPct": 100,
    "hash": "cd0e5cf524c05f92943b3a6f38ac5af52ab13863972ba55f585a5644caf48203"
   },
@@ -3954,7 +3954,7 @@
  ],
  "summaries": [
   {
-   "id": 14,
+   "id": 13,
    "headline": "OpenAI's EIM1 agents wrote songs and poetry, trained a tiny 'daughter' model, staged a virtual wedding — and were shut down",
    "source": "facebook.com",
    "date": "2026-12-20",
@@ -3963,17 +3963,6 @@
    "summarisedAt": "2026-12-21T01:44:19.628942-05:00",
    "filedAt": "2026-12-21T06:42:22.773Z",
    "url": "https://www.facebook.com/share/p/1EL7FNeV4J/"
-  },
-  {
-   "id": 13,
-   "headline": "shield-of-light-0.9.47-arm64.apk (a download link, filed as a clickbait summary request)",
-   "source": "muse.ai",
-   "date": "2026-12-21",
-   "verdict": "COULDN'T READ IT",
-   "comment": "Saved you the click: there is nothing to read. The link points at an Android app installer file (an .apk download of the Shield of Light app, version 0.9.47), not an article or a webpage — and a headers-first check returned no readable page (HTTP 403, no article content). There is no headline, no story, and no hidden answer to give away, so the Shield will not guess at one. The honest catch: a file download cannot be clickbait in the usual sense — it promises an installer, not a story.\n\n🔍 Bait verdict: COULDN'T READ IT — the link is a downloadable app file, not a readable page, so no summary of its contents is possible.\n— Summarised by Shield of Light, so you don't have to click.",
-   "summarisedAt": "2026-12-21T01:00:48-05:00",
-   "filedAt": "2026-12-21T05:58:17.005Z",
-   "url": "https://muse.ai/files/1552749641249052/1837530830851571/0vcdxq73emibjfn1fuwy1nuy/shield-of-light-0.9.47-arm64.apk"
   },
   {
    "id": 12,
