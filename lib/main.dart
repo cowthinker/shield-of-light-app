@@ -31,13 +31,13 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.46';
+const kAppVersion = '0.9.47';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
 // device is offline or the Shield is unreachable); anything else = the
 // Shield refused it, with its message when it sent one.
-Future<(int, String?)> postIntakeStatus(
+Future<(int, String?, String?)> postIntakeStatus(
     String kind, String text, String email) async {
   try {
     final resp = await http
@@ -54,16 +54,26 @@ Future<(int, String?)> postIntakeStatus(
           body: jsonEncode({'kind': kind, 'text': text, 'email': email}),
         )
         .timeout(const Duration(seconds: 15));
-    if (resp.statusCode == 200) return (200, null);
+    if (resp.statusCode == 200) {
+      // The filing id (2026-12-21): every row keeps it so it
+      // can ask after its outcome — see _pollScreenshotOutcomes.
+      try {
+        final j = jsonDecode(resp.body) as Map<String, dynamic>;
+        final id = (j['id'] ?? '').toString();
+        return (200, null, id.isEmpty ? null : id);
+      } catch (_) {
+        return (200, null, null);
+      }
+    }
     try {
       final j = jsonDecode(resp.body) as Map<String, dynamic>;
       final err = (j['error'] ?? '').toString();
-      return (resp.statusCode, err.isEmpty ? null : err);
+      return (resp.statusCode, err.isEmpty ? null : err, null);
     } catch (_) {
-      return (resp.statusCode, null);
+      return (resp.statusCode, null, null);
     }
   } catch (_) {
-    return (0, null);
+    return (0, null, null);
   }
 }
 
@@ -572,7 +582,8 @@ Future<String> savedNotifyEmail() async {
 
 // Record a filing in the on-device Your requests list. Used by the overlay
 // engine, which cannot reach the main app's in-memory list.
-Future<void> recordFiledRequest(String label, {bool queued = false}) async {
+Future<void> recordFiledRequest(String label,
+    {bool queued = false, String? fid}) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.reload();
   final raw = prefs.getStringList('my_requests') ?? [];
@@ -580,7 +591,7 @@ Future<void> recordFiledRequest(String label, {bool queued = false}) async {
       0,
       jsonEncode(FiledRequest(
               label, DateTime.now().toIso8601String().substring(0, 10),
-              queued: queued)
+              queued: queued, fid: fid)
           .toJson()));
   await prefs.setStringList('my_requests', raw);
 }
@@ -715,12 +726,13 @@ class _PanelCardState extends State<PanelCard> {
     // The hovering panel files without an email (Tam,
     // 2026-12-20): the verdict surfaces in the app's Your
     // requests, never in an inbox.
-    final (status, serverError) = await postIntakeStatus(kind, text, '');
+    final (status, serverError, filingId) =
+        await postIntakeStatus(kind, text, '');
     if (!mounted) return;
     final label =
         kind == 'claim' ? text : '\u{1F50D} Clickbait summary: $text';
     if (status == 200) {
-      await recordFiledRequest(label);
+      await recordFiledRequest(label, fid: filingId);
       setState(() {
         _sending = false;
         _done = true;
@@ -1782,13 +1794,18 @@ class FiledRequest {
   // must not sit at "awaiting its verdict" forever, and
   // reconciliation never resurrects it.
   final String? refused;
-  // The filing status signal (2026-12-20): a screenshot filing's
-  // intake id, and the outcome the node recorded against it
-  // ('published' with outcomeNumber, 'no-claim', or 'gone' when
-  // no outcome was ever recorded). statusAt throttles the asks.
+  // The filing status signal (2026-12-20; generalized to every
+  // filing 2026-12-21): the filing's intake id, and the outcome
+  // the node recorded against it ('published' with
+  // outcomeNumber — outcomeKind 'summary' when the record is a
+  // clickbait summary — 'no-claim' for an image with no claim,
+  // 'not-a-claim' for a filing that stated no checkable claim,
+  // or 'gone' when no outcome was ever recorded). statusAt
+  // throttles the asks.
   final String? fid;
   final String? outcome;
   final int? outcomeNumber;
+  final String? outcomeKind;
   final int statusAt;
   FiledRequest(this.claim, this.filedAt,
       {this.verdict,
@@ -1802,6 +1819,7 @@ class FiledRequest {
       this.fid,
       this.outcome,
       this.outcomeNumber,
+      this.outcomeKind,
       this.statusAt = 0});
   FiledRequest copyWith(
           {String? verdict,
@@ -1814,8 +1832,10 @@ class FiledRequest {
           bool clearDeduped = false,
           bool? queued,
           String? refused,
+          String? fid,
           String? outcome,
           int? outcomeNumber,
+          String? outcomeKind,
           int? statusAt}) =>
       FiledRequest(claim, filedAt,
           verdict: verdict ?? this.verdict,
@@ -1828,9 +1848,10 @@ class FiledRequest {
               clearDeduped ? null : (dedupedNumber ?? this.dedupedNumber),
           queued: queued ?? this.queued,
           refused: refused ?? this.refused,
-          fid: fid,
+          fid: fid ?? this.fid,
           outcome: outcome ?? this.outcome,
           outcomeNumber: outcomeNumber ?? this.outcomeNumber,
+          outcomeKind: outcomeKind ?? this.outcomeKind,
           statusAt: statusAt ?? this.statusAt);
   Map<String, dynamic> toJson() => {
         'claim': claim,
@@ -1846,6 +1867,7 @@ class FiledRequest {
         'fid': fid,
         'outcome': outcome,
         'outcomeNumber': outcomeNumber,
+        'outcomeKind': outcomeKind,
         'statusAt': statusAt,
       };
   static FiledRequest fromJson(Map<String, dynamic> j) => FiledRequest(
@@ -1862,6 +1884,7 @@ class FiledRequest {
         fid: j['fid'] as String?,
         outcome: j['outcome'] as String?,
         outcomeNumber: (j['outcomeNumber'] as num?)?.toInt(),
+        outcomeKind: j['outcomeKind'] as String?,
         statusAt: (j['statusAt'] as num?)?.toInt() ?? 0,
       );
 }
@@ -2800,30 +2823,12 @@ class _HomeShellState extends State<HomeShell>
       }
       await FlutterOverlayWindow.moveOverlay(
           await overlaySpotTarget(size.width, size.height, dpr));
-      // The overlay's size heal can re-anchor after a resume
-      // too; one delayed repeat so the clamped spot is the
-      // last write.
-      Future.delayed(const Duration(milliseconds: 800), () async {
-        try {
-          if (!await FlutterOverlayWindow.isActive()) return;
-          await FlutterOverlayWindow.moveOverlay(
-              await overlaySpotTarget(size.width, size.height, dpr));
-        } catch (_) {}
-      });
+      // v0.9.47: no delayed repeat — a timed re-assert fights
+      // the user's first drag after a rescue (.46 finding 2).
     } catch (_) {}
   }
 
-  Future<OverlayPosition?> _captureOverlaySpot() async {
-    try {
-      if (!await FlutterOverlayWindow.isActive()) return null;
-      final pos = await FlutterOverlayWindow.getOverlayPosition();
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setDouble('overlay_pos_x', pos.x);
-      await prefs.setDouble('overlay_pos_y', pos.y);
-      return pos;
-    } catch (_) {}
-    return null;
-  }
+  Future<OverlayPosition?> _captureOverlaySpot() => captureOverlaySpot();
 
   Future<void> _restoreOverlay() async {
     // Captured before any await, for the spot re-assertion below.
@@ -2962,7 +2967,7 @@ class _HomeShellState extends State<HomeShell>
       } catch (_) {
         continue;
       }
-      final (status, serverError) =
+      final (status, serverError, filingId) =
           await postIntakeStatus(j['kind'], j['text'], j['email']);
       if (status == 0) {
         remaining.add(e);
@@ -2975,7 +2980,7 @@ class _HomeShellState extends State<HomeShell>
           // the server's reason — never leave it awaiting a
           // verdict that will not come (2026-12-20).
           _requests[i] = status == 200
-              ? _requests[i].copyWith(queued: false)
+              ? _requests[i].copyWith(queued: false, fid: filingId)
               : _requests[i].copyWith(
                   queued: false,
                   refused: serverError ??
@@ -3012,11 +3017,14 @@ class _HomeShellState extends State<HomeShell>
 
   bool _pollingOutcomes = false;
 
-  // Screenshot outcomes (2026-12-20): a screenshot row holds no
-  // claim text or link, so library reconciliation can never
-  // close it. The node records the filing's outcome against its
-  // id; the row asks after it here — at most one ask per row per
-  // minute — and closes for good on the answer.
+  // Filing outcomes (2026-12-20; generalized 2026-12-21): some
+  // rows library reconciliation can never close — a screenshot
+  // row holds no claim text or link, and any filing the node
+  // resolves without a record (screened out as not-a-claim
+  // above all) publishes nothing to match. The node records
+  // the filing's outcome against its id; the row asks after it
+  // here — at most one ask per row per minute — and closes
+  // for good on the answer.
   Future<void> _pollScreenshotOutcomes() async {
     if (_pollingOutcomes) return;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -3052,9 +3060,12 @@ class _HomeShellState extends State<HomeShell>
         if (j['state'] == 'done' && j['result'] == 'published') {
           _requests[i] = _requests[i].copyWith(
               outcome: 'published',
-              outcomeNumber: (j['number'] as num?)?.toInt());
+              outcomeNumber: (j['number'] as num?)?.toInt(),
+              outcomeKind: j['kind'] as String?);
         } else if (j['state'] == 'done' && j['result'] == 'no-claim') {
           _requests[i] = _requests[i].copyWith(outcome: 'no-claim');
+        } else if (j['state'] == 'done' && j['result'] == 'not-a-claim') {
+          _requests[i] = _requests[i].copyWith(outcome: 'not-a-claim');
         } else if (j['state'] == 'unknown' && r.outcome == null) {
           // 'unknown' is not an ending (2026-12-20): a young
           // filing may simply be unrecorded yet — the first live
@@ -3122,6 +3133,24 @@ class _HomeShellState extends State<HomeShell>
     for (var i = 0; i < _requests.length; i++) {
       final r = _requests[i];
       if (r.refused != null) continue; // a refused filing's loop is closed
+      if (r.outcome == 'not-a-claim' || r.outcome == 'no-claim') {
+        continue; // closed by the status signal — no record is coming
+      }
+      if (r.outcome == 'published' &&
+          r.outcomeKind == 'summary' &&
+          r.outcomeNumber != null &&
+          r.summaryId == null) {
+        // The status signal said this clickbait filing published
+        // as Summary #N; close the row against that summary.
+        final self =
+            _summaries.where((b) => b.id == r.outcomeNumber).toList();
+        if (self.isNotEmpty) {
+          _requests[i] = r.copyWith(
+              verdict: self.first.verdict, summaryId: self.first.id);
+          changed = true;
+        }
+        continue;
+      }
       if (r.outcome == 'published' &&
           r.outcomeNumber != null &&
           r.checkNumber == null) {
@@ -3333,9 +3362,9 @@ class _HomeShellState extends State<HomeShell>
         summaries: _summaries,
         prefill: _sharedLink,
         onPrefillConsumed: () => _sharedLink = null,
-        onFiled: (link, {bool queued = false}) =>
+        onFiled: (link, {bool queued = false, String? fid}) =>
             _fileRequest('\u{1F50D} Clickbait summary: $link',
-                queued: queued),
+                queued: queued, fid: fid),
       ),
       SupportPage(corrections: _corrections),
       const SettingsPage(),
@@ -5409,6 +5438,7 @@ class _ClaimPageState extends State<ClaimPage> {
     if (email.isNotEmpty) await rememberNotifyEmail(email);
     final (status, serverError, priorBody) =
         await postClaimPriorStatus(claim, email);
+    final filingId = priorBody?['id'] as String?;
     if (status == 200 &&
         priorBody != null &&
         priorBody['priorMatch'] is Map &&
@@ -5416,9 +5446,8 @@ class _ClaimPageState extends State<ClaimPage> {
       if (!mounted) return;
       final choice = await showPriorMatchSheet(context,
           (priorBody['priorMatch'] as Map).cast<String, dynamic>());
-      final filingId = priorBody['id'] as String;
       if (choice == 'none') {
-        await postPriorDecide(filingId, 'none');
+        await postPriorDecide(filingId!, 'none');
         _controller.clear();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -5428,7 +5457,7 @@ class _ClaimPageState extends State<ClaimPage> {
         return;
       }
       if (choice == 'record' || choice == 'full') {
-        final decideResult = await postPriorDecide(filingId, choice!);
+        final decideResult = await postPriorDecide(filingId!, choice!);
         if (decideResult == 'recheck_too_soon') {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -5460,7 +5489,7 @@ class _ClaimPageState extends State<ClaimPage> {
       }
     }
     if (status == 200) {
-      await widget.onFiled(claim);
+      await widget.onFiled(claim, fid: filingId);
       _controller.clear();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -5640,7 +5669,9 @@ class _ClaimPageState extends State<ClaimPage> {
                                     ? 'Not filed \u00b7 ${r.refused}'
                                     : r.outcome == 'no-claim'
                                         ? 'No claim found in that image \u2014 nothing was filed.'
-                                        : r.outcome == 'gone'
+                                        : r.outcome == 'not-a-claim'
+                                            ? 'No claim to check in that filing \u2014 nothing was filed.'
+                                            : r.outcome == 'gone'
                                             ? 'No verdict was recorded for this filing.'
                                             : r.outcome == 'published' &&
                                                     r.outcomeNumber != null
@@ -5757,7 +5788,8 @@ class ClickbaitPage extends StatefulWidget {
   final List<BaitSummary> summaries;
   final String? prefill;
   final VoidCallback onPrefillConsumed;
-  final Future<void> Function(String, {bool queued})? onFiled;
+  final Future<void> Function(String, {bool queued, String? fid})?
+      onFiled;
   const ClickbaitPage(
       {super.key,
       this.onRemove,
@@ -5824,10 +5856,10 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
     }
     setState(() => _sending = true);
     if (baitEmail.isNotEmpty) await rememberNotifyEmail(baitEmail);
-    final (status, serverError) =
+    final (status, serverError, filingId) =
         await postIntakeStatus('clickbait', link, baitEmail);
     if (status == 200) {
-      await widget.onFiled?.call(link);
+      await widget.onFiled?.call(link, fid: filingId);
       _controller.clear();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -6055,6 +6087,24 @@ class _ClickbaitPageState extends State<ClickbaitPage> {
 /// keep at least half the bubble on screen vertically (centre
 /// within half a screen of the middle) and at least 32dp of its
 /// width horizontally, so any saved spot restores grabbable.
+/// Read the window's actual position and save it as the
+/// user's spot. The ONLY writer of the saved spot besides the
+/// overlay isolate's own close: a position is saved because
+/// the window is sitting on it, never because an assert
+/// computed it. (v0.9.47: extracted so the Settings toggle
+/// can capture before closing — see _set.)
+Future<OverlayPosition?> captureOverlaySpot() async {
+  try {
+    if (!await FlutterOverlayWindow.isActive()) return null;
+    final pos = await FlutterOverlayWindow.getOverlayPosition();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('overlay_pos_x', pos.x);
+    await prefs.setDouble('overlay_pos_y', pos.y);
+    return pos;
+  } catch (_) {}
+  return null;
+}
+
 Future<OverlayPosition> overlaySpotTarget(
     double screenWidth, double screenHeight, double dpr) async {
   try {
@@ -6111,22 +6161,14 @@ Future<void> showShieldOverlay(BuildContext context) async {
   );
   await assertShieldOverlaySpot(
           dpr: dpr, screenWidth: screenWidth, screenHeight: screenHeight);
-  // The overlay window's own size heal can resize (and thereby
-  // re-anchor) the window in its first moments, after this move
-  // has landed — the intermittent wrong-spot wake. Re-assert on a
-  // short fuse so the move ends up the last write. (The heal also
-  // asks for a re-assert directly via 'heal_resized'; this is the
-  // belt to its braces, for re-anchoring that skips the heal.)
-  for (final ms in [600, 1800]) {
-    Future.delayed(Duration(milliseconds: ms), () async {
-      try {
-        if (await FlutterOverlayWindow.isActive()) {
-          await assertShieldOverlaySpot(
-              dpr: dpr, screenWidth: screenWidth, screenHeight: screenHeight);
-        }
-      } catch (_) {}
-    });
-  }
+  // v0.9.47: the timed re-assert fuses that used to sit here
+  // (+600/+1800 ms) are gone. They fired the saved target on a
+  // clock, blind to touch, so the first drag after a rescue —
+  // which passes through this very function — got yanked back
+  // to the rescued spot (.46 session finding 2). The size
+  // heal's re-anchoring has its own event channel
+  // ('heal_resized' -> re-assert); a heal that skips it was
+  // never observed separately in five builds.
 }
 
 /// Pin the bubble's logical size and Tam's spot (right edge, 40%
@@ -6399,7 +6441,8 @@ class _OverlayWidgetState extends State<OverlayWidget>
     // The hovering panel files without an email (Tam,
     // 2026-12-20): the verdict surfaces in the app's Your
     // requests, never in an inbox.
-    final (status, serverError) = await postIntakeStatus(kind, text, '');
+    final (status, serverError, filingId) =
+        await postIntakeStatus(kind, text, '');
     if (!mounted) return;
     final label =
         kind == 'claim' ? text : '\u{1F50D} Clickbait summary: $text';
@@ -6410,7 +6453,7 @@ class _OverlayWidgetState extends State<OverlayWidget>
         await queueOutbox(kind, text, '', label);
         await recordFiledRequest(label, queued: true);
       } else {
-        await recordFiledRequest(label);
+        await recordFiledRequest(label, fid: filingId);
       }
       await FlutterOverlayWindow.shareData('overlay_filed');
       setState(() {
@@ -6855,6 +6898,14 @@ class _OverlayToggleState extends State<OverlayToggle> {
               content: Text('Overlay permission was not granted.')));
         }
       } else {
+        // v0.9.47: capture the actual spot BEFORE closing. This
+        // path used to close blind, so the saved spot stayed
+        // whatever the last capture wrote — after a rescue, the
+        // rescued spot — and the user's own later drag (made
+        // while the app was backgrounded, uncaptured) was lost:
+        // toggle-on restored the rescue landing over the user's
+        // last position (.46 session finding 1).
+        await captureOverlaySpot();
         // Once the overlay engine has been restarted, closeOverlay's
         // reply can fail to arrive at all - the same hang the overlay's
         // own close path guards against for shareData. Never let it
