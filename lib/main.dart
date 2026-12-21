@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.42';
+const kAppVersion = '0.9.43';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -2188,6 +2188,7 @@ class _HomeShellState extends State<HomeShell>
     if (state == AppLifecycleState.resumed) {
       _cacheClipboard();
       _onResume();
+      _rescueOverlaySpot();
     }
     if (state == AppLifecycleState.paused) {
       _captureOverlaySpot();
@@ -2694,6 +2695,39 @@ class _HomeShellState extends State<HomeShell>
   /// at the fixed spec spot (device finding, .41 session). The
   /// restore clamps what this saves, so even a spot captured
   /// mid-loss comes back grabbable.
+  /// The spot rescue, run whenever the app comes to the front:
+  /// if the bubble is supposed to be up and its window exists,
+  /// capture where it sits, then move it to the clamped target.
+  /// A bubble dragged off an edge (the plugin never clamps a
+  /// drag vertically) is pulled back half-showing by this alone.
+  /// Move-only, never a resize: an open overlay panel must not
+  /// be shrunk by the app resuming. v0.9.42 ran the restore
+  /// only at cold start, so a warm reopen never rescued a
+  /// bubble lost off the top edge (device finding, .42 session).
+  Future<void> _rescueOverlaySpot() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!(prefs.getBool('overlay_on') ?? false)) return;
+      if (!await FlutterOverlayWindow.isActive()) return;
+      await _captureOverlaySpot();
+      if (!mounted) return;
+      final dpr = MediaQuery.of(context).devicePixelRatio;
+      final size = MediaQuery.of(context).size;
+      await FlutterOverlayWindow.moveOverlay(
+          await overlaySpotTarget(size.width, size.height, dpr));
+      // The overlay's size heal can re-anchor after a resume
+      // too; one delayed repeat so the clamped spot is the
+      // last write.
+      Future.delayed(const Duration(milliseconds: 800), () async {
+        try {
+          if (!await FlutterOverlayWindow.isActive()) return;
+          await FlutterOverlayWindow.moveOverlay(
+              await overlaySpotTarget(size.width, size.height, dpr));
+        } catch (_) {}
+      });
+    } catch (_) {}
+  }
+
   Future<void> _captureOverlaySpot() async {
     try {
       if (!await FlutterOverlayWindow.isActive()) return;
