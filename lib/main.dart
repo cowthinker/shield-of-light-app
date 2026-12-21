@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.49';
+const kAppVersion = '0.9.50';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -1833,6 +1833,7 @@ class FiledRequest {
           int? dedupedNumber,
           bool clearConfidence = false,
           bool clearDeduped = false,
+          bool clearSummary = false,
           bool? queued,
           String? refused,
           String? fid,
@@ -1841,11 +1842,11 @@ class FiledRequest {
           String? outcomeKind,
           int? statusAt}) =>
       FiledRequest(claim, filedAt,
-          verdict: verdict ?? this.verdict,
+          verdict: clearSummary ? null : (verdict ?? this.verdict),
           confidencePct:
               clearConfidence ? null : (confidencePct ?? this.confidencePct),
           checkNumber: checkNumber ?? this.checkNumber,
-          summaryId: summaryId ?? this.summaryId,
+          summaryId: clearSummary ? null : (summaryId ?? this.summaryId),
           refreshOf: refreshOf ?? this.refreshOf,
           dedupedNumber:
               clearDeduped ? null : (dedupedNumber ?? this.dedupedNumber),
@@ -3201,8 +3202,45 @@ class _HomeShellState extends State<HomeShell>
       if (r.claim.startsWith('\u{1F50D}')) {
         // A clickbait filing closes its loop when its summary publishes:
         // matched by the link exactly as filed (Tam, 2026-12-15).
-        if (r.summaryId != null) continue;
         final link = r.claim.replaceFirst('\u{1F50D} Clickbait summary: ', '');
+        if (r.summaryId != null) {
+          // A closed row trusts its stored number — but the shelf can
+          // be renumbered (2026-12-21: a removal moved #014 to #013
+          // and orphaned a closed row's label and tap, .49 case N2).
+          // Healthy only if the summary at that number is this row's
+          // own link; a summary with no recorded link cannot be
+          // judged, so its number is trusted. Otherwise re-resolve
+          // by link below; if the loaded shelf holds no such summary
+          // at all, un-close the row — the web's rows never stored a
+          // number, and they never point at a ghost.
+          final at = _summaries.where((b) => b.id == r.summaryId).toList();
+          if (at.isNotEmpty &&
+              (at.first.url.isEmpty ||
+                  _normUrl(at.first.url) == _normUrl(link))) {
+            continue;
+          }
+          var healed = byUrl[_normUrl(link)];
+          if (healed == null) {
+            final host =
+                Uri.tryParse(link)?.host.replaceFirst('www.', '') ?? '';
+            if (host.isNotEmpty) {
+              final same = _summaries
+                  .where((x) =>
+                      x.source.toLowerCase().replaceFirst('www.', '') == host)
+                  .toList();
+              if (same.length == 1) healed = same.first;
+            }
+          }
+          if (healed != null) {
+            _requests[i] =
+                r.copyWith(verdict: healed.verdict, summaryId: healed.id);
+            changed = true;
+          } else if (_summaries.isNotEmpty) {
+            _requests[i] = r.copyWith(clearSummary: true);
+            changed = true;
+          }
+          continue;
+        }
         var b = byUrl[_normUrl(link)];
         if (b == null) {
           // Fallback: a summary published without its filed link can
@@ -4346,6 +4384,7 @@ Future<void> shareCheckCard(BuildContext context, Check c) async {
   final text = 'Claim #${c.number.toString().padLeft(3, '0')} \u2014 '
       '${displayVerdict(c.verdict, c.form)} (${c.confidencePct}%) \u00b7 '
       'shieldoflight.net/check/${c.number}';
+  final subject = text.split(' · ').first;
   try {
     final r = await http
         .get(Uri.parse('https://shieldoflight.net/cards/check-${c.number}.png'))
@@ -4354,20 +4393,23 @@ Future<void> shareCheckCard(BuildContext context, Check c) async {
       await Share.shareXFiles(
           [XFile.fromData(r.bodyBytes,
               name: 'shield-claim-${c.number}.png', mimeType: 'image/png')],
-          text: text);
+          text: text, subject: subject);
       return;
     }
   } catch (_) {}
   messenger.showSnackBar(const SnackBar(
       content: Text('No verdict card within reach \u2014 sharing the words and the link instead.')));
   await Future.delayed(const Duration(milliseconds: 900));
-  await Share.share(text);
+  await Share.share(text, subject: subject);
 }
 
 Future<void> shareSummaryCard(BuildContext context, BaitSummary s) async {
   final messenger = ScaffoldMessenger.of(context);
-  final text = 'Clickbait Summary \u2014 ${s.verdict}: ${s.headline} \u00b7 '
+  final text = 'Clickbait Summary #${s.id.toString().padLeft(3, '0')} \u2014 '
+      '${s.verdict}: ${s.headline} \u00b7 '
       'shieldoflight.net';
+  var subject = text.split(' · ').first;
+  if (subject.length > 78) subject = '${subject.substring(0, 75)}…';
   try {
     final r = await http
         .get(Uri.parse(
@@ -4377,14 +4419,14 @@ Future<void> shareSummaryCard(BuildContext context, BaitSummary s) async {
       await Share.shareXFiles(
           [XFile.fromData(r.bodyBytes,
               name: 'shield-summary-${s.id}.png', mimeType: 'image/png')],
-          text: text);
+          text: text, subject: subject);
       return;
     }
   } catch (_) {}
   messenger.showSnackBar(const SnackBar(
       content: Text('No summary card within reach \u2014 sharing the words and the link instead.')));
   await Future.delayed(const Duration(milliseconds: 900));
-  await Share.share(text);
+  await Share.share(text, subject: subject);
 }
 
 // "Watch this" toggle on the check detail page (Tam, 2026-12-17). The
@@ -5083,6 +5125,8 @@ class _CheckDetailView extends StatelessWidget {
                 ],
                 text:
                     'Claim #${check.number.toString().padLeft(3, '0')} \u2014 ${displayVerdict(check.verdict, check.form)} (${check.confidencePct}%) \u00b7 https://shieldoflight.net/check/${check.number}',
+                subject:
+                    'Claim #${check.number.toString().padLeft(3, '0')} \u2014 ${displayVerdict(check.verdict, check.form)} (${check.confidencePct}%)',
               );
             } catch (_) {
               messenger.showSnackBar(const SnackBar(
