@@ -1,6 +1,59 @@
 {
  "checks": [
   {
+   "number": 66,
+   "claim": "Éléphants are rose",
+   "verdict": "FALSE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 98,
+   "checkedDate": "2026-12-21",
+   "checkedAt": "2026-12-21T01:00:48-05:00",
+   "filedAt": "2026-12-21T05:55:48.727Z",
+   "restatement": "Elephants are not pink. Elephant skin is grey — the Smithsonian's National Zoo states it plainly for Asian elephants, and African elephants are likewise grey to grey-brown. Pink appears only in exceptions: depigmented patches on some Asian elephants' ears, forehead and trunk, and the rare albino elephant (about 1 in 10,000 births), whose unpigmented skin can look pinkish. A general statement that elephants are pink is false. The claim is filed in mixed French and English — 'Éléphants' is French for elephants, and 'rose' in French means pink — and it was checked in that meaning.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "No source is given with the claim; it is a bare statement of elephant colour. The standard reference description is grey: the Smithsonian's National Zoo describes Asian elephant skin as gray, with only some parts sometimes lacking colour."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The Smithsonian's National Zoo and Conservation Biology Institute's Asian elephant account states: 'Asian elephant skin is gray, but parts sometimes lack color, especially on and around the ears, forehead and trunk' — depigmentation that develops with age, not the animal's base colour. San Diego Zoo Wildlife Alliance describes the same mottled white or pink blotches on some Asian elephants, against grey skin."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "A-Z Animals summarises: elephants are generally gray, varying from light gray to grayish black, with pink occurring in rare albino ('white') elephants. Tsavo Trust puts true albinism at about 1 in 10,000 births; albino elephants look slightly pink because they lack skin pigment."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought. The only support for 'pink' is partial or exceptional: pink depigmented patches on some Asian elephants, pink-looking albino individuals, sunburn reddening, and elephants coated in red or pink-toned mud or dust from bathing — in Tsavo, elephants look red from the local soil, which is the soil's colour, not the skin's. None of this makes elephants, as a kind, pink; no source describes pink as the normal colour of any elephant species."
+    },
+    {
+     "angle": "Precision",
+     "text": "Read as a general claim about elephants — the only reading the bare statement offers — it is false. Read as 'some elephants can look pink in places, or rarely all over', it would be true, but that is not what was stated; the precision angle names the difference rather than rescuing the claim with it."
+    }
+   ],
+   "counterEvidence": "The strongest case against FALSE is the albino elephant: a genuinely pink-looking elephant exists in nature, revered in Thailand and elsewhere in Asia, and Asian elephants commonly carry pink patches. Runner-up verdict: MOSTLY FALSE, on the ground that pink is a real, recurring elephant colour in patches and rare individuals. Sensitivity: this verdict would move if evidence showed pink to be the normal base skin colour of a living elephant species or population — no such evidence was found; the documented base colour is grey in both African and Asian elephants.",
+   "sensitivity": "This verdict would move if evidence showed pink to be the normal base skin colour of a living elephant species or population — no such evidence was found; the documented base colour is grey in both African and Asian elephants.",
+   "caveats": "Elephant appearance varies with mud, dust, water and light — a freshly mud-bathed elephant takes on the colour of its local soil. This check is about skin colour, the claim's plain meaning.",
+   "sources": [
+    {
+     "label": "Smithsonian's National Zoo and Conservation Biology Institute, Asian elephant",
+     "url": "https://nationalzoo.si.edu/animals/asian-elephant"
+    },
+    {
+     "label": "A-Z Animals, What Different Colors Are Elephants?",
+     "url": "https://a-z-animals.com/animals/elephant/elephant-facts/what-different-colors-are-elephants-2/"
+    },
+    {
+     "label": "Elephant Guide, Elephant Skin: How Thick Is It and Why Is It Wrinkled?",
+     "url": "https://elephantguide.com/elephant-skin/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: its call failed with a non-quota error (UNAVAILABLE: This model is currently experiencing high demand, HTTP 503). A recheck is scheduled for one hour after the failure. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-22T00:00:00Z. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 99%: elephants are gray or brownish, not pink/rose, which is directly contradicted by reliable biological and observational evidence. Agrees with this node's verdict. Panel agreement: 100% (1 of 1 responding panellists match the node's FALSE verdict).",
+   "aiAgreementPct": 100,
+   "hash": "cd0e5cf524c05f92943b3a6f38ac5af52ab13863972ba55f585a5644caf48203"
+  },
+  {
    "number": 65,
    "claim": "An Instagram post by Science Is Fun (@sciencefunn) reports that a 2024 study found that wearing rose essential oil on clothing every day for one month increased overall brain gray matter volume, particularly in the posterior cingulate cortex, in healthy women.",
    "verdict": "MOSTLY TRUE",
@@ -3900,6 +3953,17 @@
   }
  ],
  "summaries": [
+  {
+   "id": 13,
+   "headline": "shield-of-light-0.9.47-arm64.apk (a download link, filed as a clickbait summary request)",
+   "source": "muse.ai",
+   "date": "2026-12-21",
+   "verdict": "COULDN'T READ IT",
+   "comment": "Saved you the click: there is nothing to read. The link points at an Android app installer file (an .apk download of the Shield of Light app, version 0.9.47), not an article or a webpage — and a headers-first check returned no readable page (HTTP 403, no article content). There is no headline, no story, and no hidden answer to give away, so the Shield will not guess at one. The honest catch: a file download cannot be clickbait in the usual sense — it promises an installer, not a story.\n\n🔍 Bait verdict: COULDN'T READ IT — the link is a downloadable app file, not a readable page, so no summary of its contents is possible.\n— Summarised by Shield of Light, so you don't have to click.",
+   "summarisedAt": "2026-12-21T01:00:48-05:00",
+   "filedAt": "2026-12-21T05:58:17.005Z",
+   "url": "https://muse.ai/files/1552749641249052/1837530830851571/0vcdxq73emibjfn1fuwy1nuy/shield-of-light-0.9.47-arm64.apk"
+  },
   {
    "id": 12,
    "headline": "Swarm Network (Rollup News) has verified over 3 million posts.",
