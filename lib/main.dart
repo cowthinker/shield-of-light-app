@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.47';
+const kAppVersion = '0.9.48';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -382,6 +382,8 @@ bool _nonWebpageLink(String t) =>
     _nonWebpageExt.hasMatch(t.split(RegExp(r'[?#]'))[0]);
 const _nonWebpageRefusal =
     "That's a link to a file, not a webpage, so it wasn't filed. The Shield checks claims \u2014 paste the claim itself, or a link to a page that states it.";
+const _baitNonWebpageRefusal =
+    "That's a link to a file, not a webpage, so it wasn't filed. The bait summary reads the page itself \u2014 paste a link to the webpage.";
 
 String? filingProblem(String text, String kind) {
   final t = text.trim();
@@ -391,6 +393,7 @@ String? filingProblem(String text, String kind) {
     if (!isLink) {
       return "Paste a link for the clickbait summary \u2014 free text can't be summarised as bait.";
     }
+    if (_nonWebpageLink(t)) return _baitNonWebpageRefusal;
     return null;
   }
   if (RegExp(r'^https?://\S+$', caseSensitive: false).hasMatch(t)) {
@@ -2945,8 +2948,33 @@ class _HomeShellState extends State<HomeShell>
     final i = _requests.indexWhere(
         (x) => x.claim == r.claim && x.filedAt == r.filedAt);
     if (i < 0) return;
+    final wasQueued = _requests[i].queued;
     setState(() => _requests.removeAt(i));
     await _saveRequests();
+    if (wasQueued) {
+      // A queued row is a promise the outbox still holds: removing
+      // the row drops the unsent filing with it, so a removal made
+      // before reconnecting is honoured (Tam, 2026-12-21). The
+      // flush matches entries by label, so the drop does the same.
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      final raw = prefs.getStringList('outbox') ?? [];
+      final kept = <String>[];
+      var dropped = false;
+      for (final e in raw) {
+        if (!dropped) {
+          try {
+            final j = jsonDecode(e) as Map<String, dynamic>;
+            if (j['label'] == r.claim) {
+              dropped = true;
+              continue;
+            }
+          } catch (_) {}
+        }
+        kept.add(e);
+      }
+      if (dropped) await prefs.setStringList('outbox', kept);
+    }
   }
 
   // Send whatever the offline outbox is holding; unmark the matching
@@ -6884,6 +6912,16 @@ class _OverlayToggleState extends State<OverlayToggle> {
     setState(() => _busy = true);
     try {
       final prefs = await SharedPreferences.getInstance();
+      // The state this call actually brings about. _set used to
+      // finish with _sync(), which re-reads the engine's
+      // isActive() and overwrites _on — after a close whose reply
+      // hung, the still-stopping service answered "active" and
+      // flipped the switch back ON over a closed overlay (.47
+      // session finding 1: the first OFF press removed the
+      // overlay but the toggle stayed on; only the second press
+      // switched it). The commanded outcome is the truth the
+      // switch should show; _sync() remains for initState.
+      var result = _on;
       if (v) {
         var granted = await FlutterOverlayWindow.isPermissionGranted();
         if (!granted) {
@@ -6893,9 +6931,11 @@ class _OverlayToggleState extends State<OverlayToggle> {
         if (granted && mounted) {
           await showShieldOverlay(context);
           await prefs.setBool('overlay_on', true);
+          result = true;
         } else if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
               content: Text('Overlay permission was not granted.')));
+          result = false;
         }
       } else {
         // v0.9.47: capture the actual spot BEFORE closing. This
@@ -6916,9 +6956,9 @@ class _OverlayToggleState extends State<OverlayToggle> {
               onTimeout: () => false);
         } catch (_) {}
         await prefs.setBool('overlay_on', false);
+        result = false;
       }
-      if (mounted) setState(() => _on = v);
-      await _sync();
+      if (mounted) setState(() => _on = result);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
