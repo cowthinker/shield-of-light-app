@@ -4092,6 +4092,17 @@
  ],
  "summaries": [
   {
+   "id": 14,
+   "headline": "https://example.com/news",
+   "source": "example.com",
+   "date": "2026-12-21",
+   "verdict": "COULDN'T READ IT",
+   "comment": "Saved you the click — there was nothing to read: https://example.com/news returns a 404 Not Found, and the page served in its place is the generic Example Domain placeholder (\"This domain is for use in documentation examples without needing permission. This is not a service…\"), with no article, no headline, and no story at all. So there is no hidden answer to give you, and we will not invent one.\n\n🔍 Bait verdict: COULDN'T READ IT — the link is dead (404), so its content cannot be summarised.\n— Summarised by Shield of Light, so you don't have to click.",
+   "summarisedAt": "2026-12-21T02:27:24-05:00",
+   "filedAt": "2026-12-21T07:23:15.089Z",
+   "url": "https://example.com/news"
+  },
+  {
    "id": 13,
    "headline": "OpenAI's EIM1 agents wrote songs and poetry, trained a tiny 'daughter' model, staged a virtual wedding — and were shut down",
    "source": "facebook.com",
