@@ -1,0 +1,34 @@
+# Claim #068 — 2026-12-21 02:24 EST (filed via the Shield of Light direct intake endpoint; submitter email: test@example.com)
+
+**Claim:** "Drinking 8 glasses of water a day is scientifically required for everyone."
+
+**filedAt:** 2026-12-21T07:20:45.591Z
+
+**Verdict: FALSE** — Confidence: High (~90%)
+
+**Restatement:** No scientific body requires everyone to drink 8 glasses of water a day. The rule — eight 8-ounce glasses, about 1.9 litres of plain water — has no study behind it: Heinz Valtin's 2002 review in the American Journal of Physiology found no scientific proof that every person must drink at least that much. The official figures that do exist are for total water, from food and all beverages combined — about 3.7 litres a day for men and 2.7 litres for women in the National Academies' adequate intakes — and the Academies state plainly that those intakes are not a specific requirement and that most healthy people meet their needs by letting thirst be their guide. Needs also vary widely with body size, activity, climate and health, so a single glasses-per-day rule cannot be a scientific requirement for everyone.
+
+## Five-angle findings
+
+1. **Original source:** No source is given with the claim; it is the familiar '8 x 8' rule (eight 8-ounce glasses a day). Dartmouth Medical School's account of Valtin's review traces its likely origin to a 1945 Food and Nutrition Board recommendation of about 1 millilitre of water per calorie of food — roughly 2 litres on a typical diet — whose key qualification, that most of this quantity is contained in prepared foods, was later dropped, turning a total-water figure into a plain-water prescription.
+2. **Primary sources:** Valtin (American Journal of Physiology, 2002), a kidney specialist and author of two textbooks on water balance, searched the literature and reported: no scientific studies were found in support of 8 x 8, and surveys of food and fluid intake in thousands of healthy adults strongly suggest such large amounts are not needed. The National Academies' Dietary Reference Intakes report (2004) sets adequate intakes for total water — 3.7 litres a day for men and 2.7 litres for women, from drinking water, all other beverages and food combined (about 80% from beverages, 20% from food) — and states that the adequate intake 'should not be interpreted as a specific requirement'.
+3. **Reputable secondary sources:** Scientific American's 'Fact or Fiction?: You Must Drink 8 Glasses of Water Daily' reaches the same conclusion: Valtin found no scientific evidence that healthy individuals need to consume large quantities of water, and Negoianu and Goldfarb's 2008 review for the Journal of the American Society of Nephrology likewise found 'no clear evidence of benefit from drinking increased amounts of water.' The National Academies' own summary says the vast majority of healthy people adequately meet their daily hydration needs by letting thirst be their guide.
+4. **Contradictions:** Actively sought. No study, guideline or scientific body was found that requires 8 glasses of plain water a day for everyone. The closest support is that 8 glasses (about 1.9 litres) sits near the beverage share of total-water adequate intakes for some adults — but that is a rough average drawn from what healthy people already consume, counts all beverages and food moisture, and is explicitly not a requirement. Valtin also notes the opposite risk: forcing large intakes can cause harm, including overhydration, and is advisable only in specific circumstances such as kidney-stone prevention, vigorous exercise or hot climates.
+5. **Precision:** The claim says 'scientifically required' and 'for everyone' — both fail. 'Required' fails because no scientific requirement exists: the authoritative figures are adequate intakes for total water, described by their own authors as not a specific requirement. 'For everyone' fails because needs vary with body size, activity, climate, diet and health — children, sedentary adults in temperate climates, endurance athletes in heat and people with certain medical conditions do not share one number. '8 glasses of water' also fails as stated, because the evidence counts water from food and all beverages, including caffeinated drinks, not plain water alone.
+
+## Strongest evidence against this verdict
+The strongest case against FALSE is that 8 glasses is a harmless rough guide that lands near the beverage portion of official total-water intakes for some adults, and drinking water is plainly healthy. Runner-up verdict: MOSTLY FALSE, on the ground that the amount is approximately right for many people even if its status is overstated. Sensitivity: this verdict would move if a scientific body published an evidence-based requirement that every person drink 8 glasses of plain water a day, or a study showed healthy people drinking less than that are generally inadequately hydrated — no such requirement or study was found; the authorities found say the opposite.
+
+## Caveats
+This check addresses healthy people generally, as the claim does. Some individuals do need deliberately higher fluid intakes — for example people prone to kidney stones or urinary tract infections, people working or exercising hard in heat, and some patients under medical advice — and older adults can have a dulled sense of thirst. None of that makes 8 glasses a universal scientific requirement; it makes intake individual.
+
+## What other AIs think
+- Gemini (gemini-3.5-flash), blind — did not answer: call_failed (The read operation timed out). A recheck is scheduled one hour after the failure.
+- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-22T00:00:00Z.
+- OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 95%: No reliable scientific body establishes a universal 8-glass daily water requirement; evidence indicates needs vary by individual and substantial water intake comes from food and other beverages. Agrees with this node's verdict.
+- Panel agreement: 100% (1 of 1 responding panellists matches the node's FALSE verdict).
+
+## Sources
+- Dartmouth Medical School (Geisel), 'Drink at Least 8 Glasses of Water a Day — Really?' (Valtin review, American Journal of Physiology, 2002) — https://geiselmed.dartmouth.edu/news/2002_h2/print/08aug2002_water.html
+- National Academies, Report Sets Dietary Intake Levels for Water, Salt, and Potassium (2004) — https://www.nationalacademies.org/news/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk
+- Scientific American, Fact or Fiction?: You Must Drink 8 Glasses of Water Daily — https://www.scientificamerican.com/article/fact-or-fiction-you-must-drink-8-glasses-of-water-daily/
