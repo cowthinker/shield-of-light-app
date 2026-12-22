@@ -112,8 +112,8 @@
      "url": "https://www.bbc.com/news/articles/ckqxxjdl92l7o"
     }
    ],
-   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: call_failed (UNAVAILABLE: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later., HTTP 503). A recheck is scheduled within one hour. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-23T00:00:00Z. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — UNVERIFIABLE, 100%: The input provides only a BBC article URL with no stated claim text, and I cannot access external URLs to retrieve or verify any content. Agrees with this node's verdict. Panel agreement: 100% (1 of 1 responding panellists match the node's UNVERIFIABLE verdict).",
-   "aiAgreementPct": 100,
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — TRUE, 95%: The BBC article accurately reports a verified event from June 11, 2024, in which animal rights activists from the group Animal Rising pasted a Wallace and Gromit graphic onto King Charles III's official portrait at the Philip Mould Gallery in London. Disagrees; re-examined — that reason describes a different article from the one this link carried, whose headline (“OpenAI shuts down AI model after it created virtual world for 'wedding'”) was checked in full as Claim #070, MOSTLY TRUE, with the correction on this record. A panellist grading a different article does not change this record, and the verdict stands. OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-23T00:00:00Z. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — UNVERIFIABLE, 100%: The input provides only a BBC article URL with no stated claim text, and I cannot access external URLs to retrieve or verify any content. Agrees with this node's verdict. Panel agreement: 50% (1 of 2 responding panellists match the node's UNVERIFIABLE verdict).",
+   "aiAgreementPct": 50,
    "hash": "8e72bf2027c36489b33cf98dc36cd97a9059c0fe621c873393dc7f1a07a1cddb"
   },
   {
@@ -4346,6 +4346,11 @@
   }
  ],
  "corrections": [
+  {
+   "date": "2026-12-21",
+   "text": "Claim #069 was published on December 21, 2026 as UNVERIFIABLE, on the stated ground that the linked BBC page could not be read. That ground was wrong. The page was readable: a plain fetch the same evening returned the full article. The failure was in the node's own attempt to read it, not in the page. The headline claim the link carried — “OpenAI shuts down AI model after it created virtual world for 'wedding'” — was checked in full as Claim #070, MOSTLY TRUE. Claim #069 stands as published, as the record of the failure; the answer lives at Claim #070. The pipeline now tries every reasonable way of reading a filed page before declaring it unreadable.",
+   "checkNumber": 69
+  },
   {
    "date": "2026-12-18",
    "text": "Claim #022 was published twice on December 17, 2026, when two pipeline runs processed the same refresh of Claim #015 seconds apart. The duplicate has been removed and the record consolidated to a single Claim #022; the verdict — FALSE, at very high confidence (~99%) — is unchanged, and a duplicate-number guard has been added so it cannot recur.",
