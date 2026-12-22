@@ -22,9 +22,9 @@ Hard coral cover is the share of surveyed reef slope covered by living hard cora
 
 ## What other AIs think
 - Gemini (gemini-3.5-flash), blind: FALSE, 95% — while the Great Barrier Reef has suffered severe damage and widespread coral bleaching due to climate change, large portions of the ecosystem remain alive and actively support marine life. Agrees with this node's verdict.
-- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC.
+- OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — FALSE, 95%: Scientific surveys indicate the reef continues to support coral growth and marine biodiversity despite severe bleaching and disease pressure, so calling it 'dead' contradicts established evidence of its ongoing ecological function. Agrees with this node's verdict. (Answered 2026-12-21 on the swap backfill: this seat was OpenRouter (GLM), quota-blocked at the original check and at three straight renewals; GLM was replaced by Liquid at Tam's direction.)
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 99%: The Great Barrier Reef is not dead; despite severe bleaching and significant coral loss, scientific surveys show extensive living coral remains across the ecosystem. Agrees with this node's verdict.
-- Panel agreement: 100% (2 of 2 responding panellists match the node's FALSE verdict).
+- Panel agreement: 100% (3 of 3 responding panellists match the node's FALSE verdict).
 
 ## Sources
 - Australian Institute of Marine Science, Annual Summary Report of Coral Reef Condition 2025/26 (Long-Term Monitoring Program; 121 reefs surveyed, regional coral cover and recovery findings) — https://www.aims.gov.au/monitoring-great-barrier-reef/gbr-condition-summary-2025-26

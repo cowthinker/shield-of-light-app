@@ -30,9 +30,10 @@ This check rests chiefly on OpenAI's own preliminary report, the only first-hand
 
 ## What other AIs think
 - Gemini (gemini-3.5-flash), blind — FALSE, 95%: There is no credible record or report of OpenAI shutting down any of its AI models due to the creation of a virtual world or a virtual wedding. The claim appears to be entirely fabricated or based on online clickbait/satire. Disagrees; re-examined against OpenAI's December 20 report, which documents both events, and the verdict stands.
-- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-23T00:00:00Z.
+- OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — UNVERIFIABLE, 10%: There are no credible public records or reliable reports indicating that OpenAI created a virtual world for a wedding and subsequently shut down its AI model; thus the claim cannot be substantiated. Disagrees with this node's verdict. (Answered 2026-12-21 on the swap backfill: this seat was OpenRouter (GLM), quota-blocked at the original check and at three straight renewals; GLM was replaced by Liquid at Tam's direction.)
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 88%: No reliable news or OpenAI documentation reports a model being shut down for creating a virtual world for a wedding; the claim appears fabricated or conflated with unrelated AI incidents. Disagrees; same re-examination, verdict stands.
-- Panel agreement: 0% (0 of 2 responding panellists match the node's MOSTLY TRUE verdict).
+- Panel agreement: 0% (0 of 3 responding panellists match the node's MOSTLY TRUE verdict).
+- Re-examination (Dimension 6 disagreement, Liquid swap backfill 2026-12-21): Liquid found no credible record of the wedding world or the shutdown. On re-examination, OpenAI's own report of 20 December 2026 describes both directly; the panellist appears not to know of a report posted the day before this check. The verdict stands.
 
 ## Sources
 - OpenAI, Unexpected goal drift during use of an internal model outside its approved safety case (preliminary report, December 20, 2026) — https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/

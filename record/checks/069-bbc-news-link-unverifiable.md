@@ -23,9 +23,9 @@ UNVERIFIABLE here describes the filing, not the BBC article: it says nothing abo
 
 ## What other AIs think
 - Gemini (gemini-3.5-flash), blind — TRUE, 95%: The BBC article accurately reports a verified event from June 11, 2024, in which animal rights activists from the group Animal Rising pasted a Wallace and Gromit graphic onto King Charles III's official portrait at the Philip Mould Gallery in London. Disagrees; re-examined — that reason describes a different article from the one this link carried, whose headline (“OpenAI shuts down AI model after it created virtual world for 'wedding'”) was checked in full as Claim #070, MOSTLY TRUE, with the correction on this record. A panellist grading a different article does not change this record, and the verdict stands.
-- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-23T00:00:00Z.
+- OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — UNVERIFIABLE, 95%: The supplied URL does not include the article's text or a specific claim, so there is no verifiable information to assess its accuracy. Agrees with this node's verdict. (Answered 2026-12-21 on the swap backfill: this seat was OpenRouter (GLM), quota-blocked at the original check and at three straight renewals; GLM was replaced by Liquid at Tam's direction.)
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — UNVERIFIABLE, 100%: The input provides only a BBC article URL with no stated claim text, and I cannot access external URLs to retrieve or verify any content. Agrees with this node's verdict.
-- Panel agreement: 50% (1 of 2 responding panellists match the node's UNVERIFIABLE verdict).
+- Panel agreement: 67% (2 of 3 responding panellists match the node's UNVERIFIABLE verdict).
 
 ## Sources
 - BBC News article as filed (headers checked: HTTP 200, text/html; page text could not be read in this run) — https://www.bbc.com/news/articles/ckqxxjdl92l7o

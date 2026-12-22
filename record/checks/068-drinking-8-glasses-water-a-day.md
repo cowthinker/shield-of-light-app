@@ -24,9 +24,9 @@ This check addresses healthy people generally, as the claim does. Some individua
 
 ## What other AIs think
 - Gemini (gemini-3.5-flash), blind — FALSE, 95%: There is no scientific evidence supporting a universal requirement of eight 8-ounce glasses of water per day for everyone. Individual fluid needs vary greatly based on factors like body size, activity level, climate, and diet, which already includes moisture from food and other beverages. Agrees with this node's verdict.
-- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-22T00:00:00Z.
+- OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — FALSE, 100%: Scientific evidence does not establish a universal requirement; hydration needs vary by individual and health authorities recommend drinking enough to meet personal thirst rather than a fixed 8‑glass daily intake. Agrees with this node's verdict. (Answered 2026-12-21 on the swap backfill: this seat was OpenRouter (GLM), quota-blocked at the original check and at three straight renewals; GLM was replaced by Liquid at Tam's direction.)
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 95%: No reliable scientific body establishes a universal 8-glass daily water requirement; evidence indicates needs vary by individual and substantial water intake comes from food and other beverages. Agrees with this node's verdict.
-- Panel agreement: 100% (2 of 2 responding panellists match the node's FALSE verdict).
+- Panel agreement: 100% (3 of 3 responding panellists match the node's FALSE verdict).
 
 ## Sources
 - Dartmouth Medical School (Geisel), 'Drink at Least 8 Glasses of Water a Day — Really?' (Valtin review, American Journal of Physiology, 2002) — https://geiselmed.dartmouth.edu/news/2002_h2/print/08aug2002_water.html

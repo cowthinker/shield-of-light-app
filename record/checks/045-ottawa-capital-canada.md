@@ -22,9 +22,9 @@ None material. "Capital" here is the seat of the federal government, the ordinar
 
 ## What other AIs think
 - Gemini (gemini-3.5-flash), blind — did not answer: its call timed out ("The read operation timed out"), a non-quota failure.
-- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC.
+- OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — TRUE, 100%: Ottawa is officially designated as the capital of Canada and hosts the federal government, a status confirmed by multiple authoritative sources and historical records. Agrees with this node's verdict. (Answered 2026-12-21 on the swap backfill: this seat was OpenRouter (GLM), quota-blocked at the original check and at three straight renewals; GLM was replaced by Liquid at Tam's direction.)
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — TRUE, 100%: Ottawa is the capital of Canada, having been designated as such in 1857 and serving as the seat of the federal government, Parliament, and national institutions. Agrees with this node's verdict.
-- Panel agreement: 100% (1 of 1 responding panellists match the node's TRUE verdict).
+- Panel agreement: 100% (2 of 2 responding panellists match the node's TRUE verdict).
 
 ## Sources
 - House of Commons, Procedure and Practice — Ottawa as the Seat of Government (Constitution Act, 1867, s. 16: the Seat of Government of Canada shall be Ottawa; chosen by Queen Victoria in 1857) — https://www.ourcommons.ca/procedure/procedure-and-practice-4/ch06-2-e.html

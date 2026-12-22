@@ -30,9 +30,9 @@ Satellites and telephoto cameras can image the wall, especially when snow or a l
 
 ## What other AIs think
 - Gemini (gemini-3.5-flash), blind — did not answer: its call failed with a 503 high-demand message ("This model is currently experiencing high demand"), a non-quota failure.
-- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-20 00:00 UTC.
+- OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — FALSE, 97%: Reliable sources such as NASA and astronaut observations state that the Great Wall is not clearly visible from space with the naked eye, and many larger human-made structures (cities, roads, etc.) are far more conspicuous, directly contradicting the claim that it is the only visible structure. Agrees with this node's verdict. (Answered 2026-12-21 on the swap backfill: this seat was OpenRouter (GLM), quota-blocked at the original check and at three straight renewals; GLM was replaced by Liquid at Tam's direction.)
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 97% confidence: NASA and astronaut accounts confirm the Great Wall is not visible to the unaided eye from low Earth orbit, while many other large human-made features — such as cities at night, major dams, and airports — are plainly visible, so the claim fails on both counts. Agrees with the node's verdict. (Answered on the scheduled recheck, 2026-12-19.)
-- Panel agreement: 100% (1 of 1 panellists who answered agreed; Gemini and OpenRouter (GLM) did not answer).
+- Panel agreement: 100% (2 of 2 responding panellists match the node's FALSE verdict; in Claim #042 the answering panellist, OpenRouter (Nemotron), also agreed FALSE at 95%).
 
 ## Sources
 - NASA Earth Observatory, astronaut photography FAQ (The Great Wall is not visible to the naked eye from orbit; Yang Liwei was unable to see it; it is not visible from the Moon) — https://eol.jsc.nasa.gov/FAQ/default.htm

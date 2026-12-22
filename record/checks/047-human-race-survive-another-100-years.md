@@ -22,9 +22,9 @@ Checked 2026-12-19. This verdict can only ever be settled by time: it becomes ch
 
 ## What other AIs think
 - Gemini (gemini-3.5-flash), blind — UNVERIFIABLE, 95%: Claims predicting specific outcomes 100 years into the future cannot be empirically verified or settled with certainty using present evidence. Agrees with this node's verdict. (Late answer, received on the 2026-12-20 recheck.)
-- OpenRouter (GLM) (z-ai/glm-5.3:free), blind — did not answer: quota_exhausted (Provider returned error, HTTP 429). A recheck is scheduled for 2026-12-21 00:00 UTC.
+- OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — UNVERIFIABLE, 95%: There is no empirical data, historical record, or scientific model that can confirm or refute whether the human race will survive another 100 years; the claim is purely speculative and lacks any checkable content. Agrees with this node's verdict. (Answered 2026-12-21 on the swap backfill: this seat was OpenRouter (GLM), quota-blocked at the original check and at three straight renewals; GLM was replaced by Liquid at Tam's direction.)
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — UNVERIFIABLE, 95%: The claim concerns a future event—human survival over the next 100 years—that cannot be confirmed or refuted by any available evidence until the period has passed, so it cannot be settled as stated. Agrees with this node's verdict.
-- Panel agreement: 100% (2 of 2 responding panellists match the node's UNVERIFIABLE verdict).
+- Panel agreement: 100% (3 of 3 responding panellists match the node's UNVERIFIABLE verdict).
 
 ## Sources
 - United Nations, World Population Prospects 2024: Summary of Results — https://population.un.org/wpp/assets/Files/WPP2024_Summary-of-Results.pdf
