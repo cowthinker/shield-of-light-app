@@ -31,7 +31,7 @@ const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // Shown on the Support page. Kept in step with pubspec.yaml's version
 // at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.50';
+const kAppVersion = '0.9.51';
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -1935,6 +1935,93 @@ class CorrectionEntry {
         text: (j['text'] ?? '').toString(),
         checkNumber: (j['checkNumber'] as num?)?.toInt(),
       );
+}
+
+// The correction record for one claim (v0.9.51, Tam 2026-12-22):
+// tapping "Corrected — see the record" on a claim opens the
+// correction entries themselves — dated, full text, as published on
+// the shelf — instead of leaving the reader to hunt Support for
+// them. When a correction's text points at another claim that the
+// loaded library holds (Claim #069's correction sends the reader to
+// Claim #070), the sheet offers that hop too. Offline with a stale
+// bundle the banner simply doesn't appear (no correction loaded, no
+// promise made); nothing here needs a connection.
+void showCorrectionRecordSheet(
+    BuildContext context, Check check, List<CorrectionEntry> entries) {
+  final library = libraryProvider?.call() ?? const <Check>[];
+  final referenced = <Check>[];
+  final seen = <int>{check.number};
+  for (final e in entries) {
+    for (final m in RegExp(r'Claim #(\d+)').allMatches(e.text)) {
+      final n = int.tryParse(m.group(1) ?? '');
+      if (n == null || !seen.add(n)) continue;
+      final target = library.where((c) => c.number == n).firstOrNull;
+      if (target != null) referenced.add(target);
+    }
+  }
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: kPanel,
+    isScrollControlled: true,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+        child: SingleChildScrollView(
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                    'Corrected \u2014 Claim #${check.number.toString().padLeft(3, '0')}',
+                    style: const TextStyle(
+                        color: kCream,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                const Text(
+                    'The correction, on the record \u2014 dated, and never quietly edited away.',
+                    style: TextStyle(color: kMuted, fontSize: 13)),
+                const SizedBox(height: 12),
+                for (final e in entries) ...[
+                  Text(e.text,
+                      style: const TextStyle(color: kCream, height: 1.35)),
+                  const SizedBox(height: 4),
+                  Text(e.date,
+                      style:
+                          const TextStyle(color: kMuted, fontSize: 12.5)),
+                  const SizedBox(height: 12),
+                ],
+                for (final target in referenced)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () {
+                        Navigator.of(ctx).pop();
+                        Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) =>
+                                CheckDetailPage(check: target)));
+                      },
+                      child: Text(
+                          'Open Claim #${target.number.toString().padLeft(3, '0')}',
+                          style: const TextStyle(
+                              color: kGold,
+                              decoration: TextDecoration.underline)),
+                    ),
+                  ),
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child:
+                        const Text('Close', style: TextStyle(color: kGold)),
+                  ),
+                ),
+              ]),
+        ),
+      ),
+    ),
+  );
 }
 
 // The corrections shelf (moved from the Library to Support,
@@ -4801,9 +4888,10 @@ class _CheckDetailView extends StatelessWidget {
     // Section mentions (Tam, 2026-12-19): when Going Around or the
     // corrections shelf tags this claim, the detail says so.
     final goingAround = heat > 1 && goingAroundRoots(library).contains(root);
-    final corrected =
+    final claimCorrections =
         (correctionsProvider?.call() ?? const <CorrectionEntry>[])
-            .any((e) => e.checkNumber == check.number);
+            .where((e) => e.checkNumber == check.number)
+            .toList();
     return Scaffold(
       appBar:
           AppBar(title: Text('Claim #${check.number.toString().padLeft(3, '0')}')),
@@ -4900,10 +4988,20 @@ class _CheckDetailView extends StatelessWidget {
                   : 'Checked $heat times',
               style: const TextStyle(color: kMuted, fontSize: 13)),
         ],
-        if (corrected) ...[
+        if (claimCorrections.isNotEmpty) ...[
           const SizedBox(height: 6),
-          const Text('Corrected \u2014 see the record',
-              style: TextStyle(color: kMuted, fontSize: 13)),
+          // Tappable since v0.9.51 (Tam, 2026-12-22): the line used
+          // to be plain text that promised the record and went
+          // nowhere. It opens the correction record itself.
+          InkWell(
+            onTap: () =>
+                showCorrectionRecordSheet(context, check, claimCorrections),
+            child: const Text('Corrected \u2014 see the record',
+                style: TextStyle(
+                    color: kGold,
+                    fontSize: 13,
+                    decoration: TextDecoration.underline)),
+          ),
         ],
         if (check.hash.isNotEmpty) ...[
           const SizedBox(height: 6),
