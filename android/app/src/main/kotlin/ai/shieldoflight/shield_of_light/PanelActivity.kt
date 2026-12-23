@@ -2,6 +2,7 @@ package ai.shieldoflight.shield_of_light
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.TransparencyMode
+import io.flutter.embedding.engine.FlutterEngine
 
 /// The filing panel as a REAL activity with a transparent window, so it
 /// floats over whatever app the user is in while enjoying everything an
@@ -11,4 +12,12 @@ class PanelActivity : FlutterActivity() {
     override fun getDartEntrypointFunctionName(): String = "panelMain"
 
     override fun getTransparencyMode(): TransparencyMode = TransparencyMode.transparent
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        // Same version channel as MainActivity: panel filings carry
+        // X-App-Version too, and it must be the installed version.
+        MainActivity.appContext = applicationContext
+        MainActivity.registerAppInfoChannel(flutterEngine)
+    }
 }
