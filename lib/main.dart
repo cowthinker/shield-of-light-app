@@ -196,6 +196,455 @@ Future<(int, String?)> postCorrectionStatus(
   }
 }
 
+
+// Report this claim/summary (Tam, 2026-12-22): policy reporting only,
+// the app twin of the web report button. Structured reasons; there is
+// deliberately no disagreement reason — that road is the correction
+// form above, with evidence. A report changes nothing by itself.
+// Returns (status, error, alreadyReported).
+Future<(int, String?, bool)> postReportStatus(
+    String recordType, int number, String reason) async {
+  try {
+    final resp = await http
+        .post(
+          Uri.parse('https://intake.shieldoflight.net/report'),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': kAppKey,
+            'X-App-Version': kAppVersion,
+          },
+          body: jsonEncode(
+              {'recordType': recordType, 'number': number, 'reason': reason}),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (resp.statusCode == 200) {
+      var already = false;
+      try {
+        final j = jsonDecode(resp.body) as Map<String, dynamic>;
+        already = j['already'] == true;
+      } catch (_) {}
+      return (200, null, already);
+    }
+    try {
+      final j = jsonDecode(resp.body) as Map<String, dynamic>;
+      final err = (j['error'] ?? '').toString();
+      return (resp.statusCode, err.isEmpty ? null : err, false);
+    } catch (_) {
+      return (resp.statusCode, null, false);
+    }
+  } catch (_) {
+    return (0, null, false);
+  }
+}
+
+const kReportReasons = <(String, String)>[
+  ('unmasked-abuse', 'Contains unmasked abuse or a slur'),
+  ('targets-private-person', 'Targets a private person'),
+  ('personal-info', 'Personal information exposed'),
+  ('spam-manipulation', 'Spam or manipulation'),
+  ('legal', 'Legal concern'),
+];
+
+// The quiet report affordance, identical on claims and summaries.
+class ReportRecordButton extends StatelessWidget {
+  final String recordType; // 'claim' | 'summary'
+  final int number;
+  const ReportRecordButton(
+      {super.key, required this.recordType, required this.number});
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: () => _showReportSheet(context),
+        icon: const Icon(Icons.flag_outlined, color: kMuted, size: 18),
+        label: Text(
+            recordType == 'claim' ? 'Report this claim' : 'Report this summary',
+            style: const TextStyle(color: kMuted)),
+      ),
+    );
+  }
+
+  void _showReportSheet(BuildContext context) {
+    String? selected;
+    var sending = false;
+    String? message;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: kPanel,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                  recordType == 'claim'
+                      ? 'Report this claim'
+                      : 'Report this summary',
+                  style: const TextStyle(
+                      color: kCream,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              const Text(
+                  'Reports are reviewed against our policy rules only \u2014 abuse, privacy, spam, legal concerns. A report never changes a verdict by itself. To dispute a verdict, use Challenge this verdict, with evidence.',
+                  style: TextStyle(color: kMuted)),
+              const SizedBox(height: 8),
+              for (final r in kReportReasons)
+                RadioListTile<String>(
+                  value: r.$1,
+                  groupValue: selected,
+                  onChanged: sending
+                      ? null
+                      : (v) => setSheetState(() => selected = v),
+                  title: Text(r.$2, style: const TextStyle(color: kCream)),
+                  activeColor: kGold,
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                ),
+              if (message != null) ...[
+                const SizedBox(height: 8),
+                Text(message!, style: const TextStyle(color: kGold)),
+              ],
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: sending
+                    ? null
+                    : () async {
+                        if (selected == null) {
+                          setSheetState(
+                              () => message = 'Pick a reason first.');
+                          return;
+                        }
+                        setSheetState(() {
+                          sending = true;
+                          message = 'Sending your report\u2026';
+                        });
+                        final (status, err, already) =
+                            await postReportStatus(
+                                recordType, number, selected!);
+                        if (!sheetContext.mounted) return;
+                        setSheetState(() {
+                          sending = false;
+                          message = status == 200
+                              ? (already
+                                  ? 'Already received from you \u2713 \u2014 one report per record is enough; it will be reviewed against our policy rules.'
+                                  : 'Received \u2713 \u2014 reports are reviewed against our policy rules; they never change a verdict by themselves. To dispute a verdict, use Challenge this verdict, with evidence.')
+                              : (err ??
+                                  'That did not reach the Shield \u2014 please try again in a moment.');
+                        });
+                      },
+                child: const Text('Send report',
+                    style: TextStyle(color: kGold)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+// Challenge this verdict (Tam, 2026-12-22): the disagreement road, beside
+// the report button on every claim and summary — the app twin of the web
+// challenge button. Disagreement must bring evidence (text and/or a link);
+// an email for the outcome is optional. Reviewed on evidence alone.
+// Returns (status, error, alreadyChallenged).
+Future<(int, String?, bool)> postChallengeStatus(String recordType, int number,
+    String evidence, String link, String email) async {
+  try {
+    final resp = await http
+        .post(
+          Uri.parse('https://intake.shieldoflight.net/challenge'),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': kAppKey,
+            'X-App-Version': kAppVersion,
+          },
+          body: jsonEncode({
+            'recordType': recordType,
+            'number': number,
+            'evidence': evidence,
+            'link': link,
+            'email': email,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (resp.statusCode == 200) {
+      var already = false;
+      try {
+        final j = jsonDecode(resp.body) as Map<String, dynamic>;
+        already = j['already'] == true;
+      } catch (_) {}
+      return (200, null, already);
+    }
+    try {
+      final j = jsonDecode(resp.body) as Map<String, dynamic>;
+      final err = (j['error'] ?? '').toString();
+      return (resp.statusCode, err.isEmpty ? null : err, false);
+    } catch (_) {
+      return (resp.statusCode, null, false);
+    }
+  } catch (_) {
+    return (0, null, false);
+  }
+}
+
+// The quiet challenge affordance, identical on claims and summaries.
+class ChallengeVerdictButton extends StatelessWidget {
+  final String recordType; // 'claim' | 'summary'
+  final int number;
+  const ChallengeVerdictButton(
+      {super.key, required this.recordType, required this.number});
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: () => _showChallengeSheet(context),
+        icon: const Icon(Icons.balance_outlined, color: kMuted, size: 18),
+        label: const Text('Challenge this verdict',
+            style: TextStyle(color: kMuted)),
+      ),
+    );
+  }
+
+  void _showChallengeSheet(BuildContext context) {
+    final evidenceCtrl = TextEditingController();
+    final linkCtrl = TextEditingController();
+    final emailCtrl = TextEditingController();
+    var sending = false;
+    String? message;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: kPanel,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+              20, 16, 20, 28 + MediaQuery.of(sheetContext).viewInsets.bottom),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Challenge this verdict',
+                    style: TextStyle(
+                        color: kCream,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                const Text(
+                    'Disagreement is welcome here \u2014 but it must bring evidence. Tell us what evidence contradicts this verdict: a source, a link, or the fact we got wrong and how you know. Opinion alone will not move a verdict; evidence can.',
+                    style: TextStyle(color: kMuted)),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: evidenceCtrl,
+                  maxLines: 4,
+                  style: const TextStyle(color: kCream),
+                  decoration: const InputDecoration(
+                    labelText: 'What evidence contradicts this verdict?',
+                    labelStyle: TextStyle(color: kMuted),
+                  ),
+                ),
+                TextField(
+                  controller: linkCtrl,
+                  keyboardType: TextInputType.url,
+                  style: const TextStyle(color: kCream),
+                  decoration: const InputDecoration(
+                    labelText: 'Link to the evidence (optional)',
+                    labelStyle: TextStyle(color: kMuted),
+                  ),
+                ),
+                TextField(
+                  controller: emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  style: const TextStyle(color: kCream),
+                  decoration: const InputDecoration(
+                    labelText: 'Email for the outcome (optional)',
+                    labelStyle: TextStyle(color: kMuted),
+                  ),
+                ),
+                if (message != null) ...[
+                  const SizedBox(height: 8),
+                  Text(message!, style: const TextStyle(color: kGold)),
+                ],
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: sending
+                      ? null
+                      : () async {
+                          final evidence = evidenceCtrl.text.trim();
+                          final link = linkCtrl.text.trim();
+                          final email = emailCtrl.text.trim();
+                          if (evidence.isEmpty && link.isEmpty) {
+                            setSheetState(() => message =
+                                'Disagreement must bring evidence \u2014 say what contradicts this verdict, or link to it.');
+                            return;
+                          }
+                          setSheetState(() {
+                            sending = true;
+                            message = 'Sending your challenge\u2026';
+                          });
+                          final (status, err, already) =
+                              await postChallengeStatus(
+                                  recordType, number, evidence, link, email);
+                          if (!sheetContext.mounted) return;
+                          setSheetState(() {
+                            sending = false;
+                            message = status == 200
+                                ? (already
+                                    ? 'Already received from you \u2713 \u2014 one challenge per record is enough; it will be reviewed on its evidence.'
+                                    : 'Received \u2713 \u2014 your challenge will be reviewed on its evidence alone, never on volume. The verdict will either stand, be corrected on the record, or be refreshed under a new number. Nothing is ever edited silently.')
+                                : (err ??
+                                    'That did not reach the Shield \u2014 please try again in a moment.');
+                          });
+                        },
+                  child: const Text('Send challenge',
+                      style: TextStyle(color: kGold)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+// Tell me if this verdict moves (Tam, 2026-12-22; staged awaiting
+// gobuild): the app twin of the web claim-detail opt-in — a
+// double-opt-in email alert for one claim, one email if the verdict
+// is corrected or a refresh changes it, nothing else, ever. Nothing
+// is subscribed until the confirmation link in the inbox is clicked.
+// Wording identical to the web.
+Future<(int, String?)> postVerdictSubStatus(int number, String email) async {
+  try {
+    final resp = await http
+        .post(
+          Uri.parse('https://intake.shieldoflight.net/subscribe-verdict'),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': kAppKey,
+            'X-App-Version': kAppVersion,
+          },
+          body: jsonEncode({'number': number, 'email': email}),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (resp.statusCode == 200) return (200, null);
+    try {
+      final j = jsonDecode(resp.body) as Map<String, dynamic>;
+      final err = (j['error'] ?? '').toString();
+      return (resp.statusCode, err.isEmpty ? null : err);
+    } catch (_) {
+      return (resp.statusCode, null);
+    }
+  } catch (_) {
+    return (0, null);
+  }
+}
+
+class VerdictSubButton extends StatelessWidget {
+  final int number;
+  const VerdictSubButton({super.key, required this.number});
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: () => _showVerdictSubSheet(context),
+        icon: const Icon(Icons.email_outlined, color: kGold, size: 18),
+        label: const Text('Tell me if this verdict moves',
+            style: TextStyle(color: kGold)),
+      ),
+    );
+  }
+
+  void _showVerdictSubSheet(BuildContext context) {
+    final emailCtrl = TextEditingController();
+    var sending = false;
+    String? message;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: kPanel,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+              20, 16, 20, 28 + MediaQuery.of(sheetContext).viewInsets.bottom),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Tell me if this verdict moves',
+                    style: TextStyle(
+                        color: kCream,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                const Text(
+                    'One email if this verdict is corrected or a refresh changes it \u2014 nothing else, ever. No newsletter, no marketing. We first send a confirmation email; nothing is subscribed until you click its link. Your address is kept private, never published or shared, and you can unsubscribe anytime with one click, no account needed.',
+                    style: TextStyle(color: kMuted)),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  style: const TextStyle(color: kCream),
+                  decoration: const InputDecoration(
+                    labelText: 'Email for the verdict-change alert',
+                    labelStyle: TextStyle(color: kMuted),
+                  ),
+                ),
+                if (message != null) ...[
+                  const SizedBox(height: 8),
+                  Text(message!, style: const TextStyle(color: kGold)),
+                ],
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: sending
+                      ? null
+                      : () async {
+                          final email = emailCtrl.text.trim();
+                          final at = email.indexOf('@');
+                          if (at < 1 ||
+                              !email.substring(at).contains('.') ||
+                              email.contains(' ')) {
+                            setSheetState(() => message =
+                                'That email does not look complete \u2014 the alert has to reach you.');
+                            return;
+                          }
+                          setSheetState(() {
+                            sending = true;
+                            message = 'Sending your confirmation email\u2026';
+                          });
+                          final (status, err) =
+                              await postVerdictSubStatus(number, email);
+                          if (!sheetContext.mounted) return;
+                          setSheetState(() {
+                            sending = false;
+                            message = status == 200
+                                ? 'One more step \u2713 \u2014 check that inbox for a confirmation link and click it to finish. Nothing is subscribed until you do. If that address was already subscribed, it stays subscribed and no new link is needed.'
+                                : (err ??
+                                    'That did not reach the Shield \u2014 please try again in a moment.');
+                          });
+                        },
+                  child: const Text('Send my confirmation email',
+                      style: TextStyle(color: kGold)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // Prior-check instant answers (2026-12-20, .37 \u2014 the app twin of
 // the web panel): a claim filing that sends priorChoice asks the
 // intake to hold the filing when it strongly matches a check that
@@ -1025,6 +1474,15 @@ void Function(int tab)? tabSwitcher;
 // tab's Going Around section groups the same list (v0.9.30 staging).
 List<Check> Function()? libraryProvider;
 
+// Set alongside libraryProvider: the summaries currently loaded (the
+// calibration scoreboard reads them, Tam 2026-12-22).
+List<BaitSummary> Function()? summariesProvider;
+
+// Report/challenge outcome counts from the index's outcomes block
+// (2026-12-22): set whenever an index applies — bundled seed, cache
+// or live — so the scoreboard's honest zeros stay honest offline.
+Map<String, dynamic>? calibrationOutcomes;
+
 // Set alongside libraryProvider: the corrections currently loaded.
 // The claim detail reads it to mention a correction on the claim it
 // belongs to (the shelf itself lives in Support, Tam 2026-12-19).
@@ -1592,6 +2050,11 @@ class Check {
   final String checkedAt, aiConsensus, form, hash;
   final String filedUrl;
   final int? aiAgreementPct, refreshOf;
+  // Blind-panel counts (2026-12-22, native scoreboard): how many
+  // panellists matched the verdict exactly, of how many. Derived
+  // into the light index by the read model; parsed from aiConsensus
+  // on full records. Null when no panel score is stated.
+  final int? panelMatched, panelTotal;
   final int confidencePct;
   // Time-sensitive record (v0.9.30 staging): the facts underneath can
   // move, so the detail view dates the verdict out loud. Absent in
@@ -1612,6 +2075,12 @@ class Check {
   // verdict recorded at the filer's request \u2014 {publisher, rating,
   // date, url}. Null on the Shield's own checks.
   final Map<String, String>? priorCheck;
+  // Language of the record (Tam, 2026-12-22): the record is English;
+  // a non-English filing carries originalLanguage + a precomputed
+  // full-record translation, toggled by a button labelled in that
+  // language. Absent on English filings.
+  final String originalLanguage;
+  final Map<String, dynamic>? translation;
   // Whether the record carries a confidence of its own (2026-12-20,
   // .38). Prior-check records do not \u2014 another checker's verdict
   // has no Shield confidence. This drives the confidence displays
@@ -1630,7 +2099,9 @@ class Check {
         form = (j['form'] ?? '') as String,
         hash = (j['hash'] ?? '') as String,
         filedUrl = _filedUrlOf(j),
-        aiAgreementPct = j['aiAgreementPct'] as int?,
+        aiAgreementPct = (j['aiAgreementPct'] as num?)?.toInt(),
+        panelMatched = _panelCount(j, true),
+        panelTotal = _panelCount(j, false),
         refreshOf = j['refreshOf'] as int?,
         volatile = j['volatile'] == true,
         restatement = (j['restatement'] ?? '') as String,
@@ -1664,7 +2135,21 @@ class Check {
                 'url': (j['priorCheck']['url'] ?? '') as String
               }
             : null,
+        originalLanguage = (j['originalLanguage'] ?? '') as String,
+        translation = j['translation'] is Map
+            ? Map<String, dynamic>.from(j['translation'] as Map)
+            : null,
         hasConfidence = j['confidencePct'] != null;
+  static int? _panelCount(Map<String, dynamic> j, bool matched) {
+    final direct = j[matched ? 'panelMatched' : 'panelTotal'];
+    if (direct is num) return direct.toInt();
+    if (j['aiAgreementPct'] == null) return null;
+    final m =
+        RegExp(r'(\d+)\s+of\s+(\d+)').firstMatch(j['aiConsensus'] ?? '');
+    if (m == null) return null;
+    return int.parse(m.group(matched ? 1 : 2)!);
+  }
+
   // One misshaped record must never empty the whole library: parse
   // tolerantly and drop the single bad entry instead of everything.
   static Check? tryFromJson(Map<String, dynamic> j) {
@@ -1711,7 +2196,9 @@ class Check {
         form = (j['form'] ?? '') as String,
         hash = '',
         filedUrl = (j['filedUrl'] ?? '') as String,
-        aiAgreementPct = null,
+        aiAgreementPct = (j['aiAgreementPct'] as num?)?.toInt(),
+        panelMatched = (j['panelMatched'] as num?)?.toInt(),
+        panelTotal = (j['panelTotal'] as num?)?.toInt(),
         refreshOf = j['refreshOf'] as int?,
         volatile = j['volatile'] == true,
         restatement = '',
@@ -1722,7 +2209,16 @@ class Check {
         changes = const <String>[],
         questions = const <Map<String, String>>[],
         sensitivity = '',
-        priorCheck = null,
+        priorCheck = j['priorCheck'] is Map
+            ? {
+                'publisher': (j['priorCheck']['publisher'] ?? '') as String,
+                'rating': (j['priorCheck']['rating'] ?? '') as String,
+                'date': (j['priorCheck']['date'] ?? '') as String,
+                'url': (j['priorCheck']['url'] ?? '') as String
+              }
+            : null,
+        originalLanguage = (j['originalLanguage'] ?? '') as String,
+        translation = null,
         hasConfidence = j['confidencePct'] != null;
 
   static Check? tryLightFromJson(Map<String, dynamic> j) {
@@ -2125,11 +2621,15 @@ class BaitSummary {
   final String date;
   final String verdict;
   final String comment;
+  // Language of the record (Tam, 2026-12-22): as on Check.
+  final String originalLanguage;
+  final Map<String, dynamic>? translation;
   // The link as filed, when the pipeline recorded it — the app matches
   // a filer's Your requests entry to its summary by this URL.
   final String url;
   BaitSummary(this.id, this.headline, this.source, this.date, this.verdict,
-      this.comment, this.url);
+      this.comment, this.url,
+      [this.originalLanguage = '', this.translation]);
   factory BaitSummary.fromJson(Map<String, dynamic> j) => BaitSummary(
       j['id'] as int,
       j['headline'] as String,
@@ -2137,7 +2637,11 @@ class BaitSummary {
       (j['date'] ?? '') as String,
       j['verdict'] as String,
       j['comment'] as String,
-      (j['url'] ?? '') as String);
+      (j['url'] ?? '') as String,
+      (j['originalLanguage'] ?? '') as String,
+      j['translation'] is Map
+          ? Map<String, dynamic>.from(j['translation'] as Map)
+          : null);
 }
 
 class HomeShell extends StatefulWidget {
@@ -2190,6 +2694,7 @@ class _HomeShellState extends State<HomeShell>
       if (mounted) setState(() => _tab = i);
     };
     libraryProvider = () => _checks;
+    summariesProvider = () => _summaries;
     correctionsProvider = () => _corrections;
     _loadChecks();
     _loadSummaries();
@@ -2544,6 +3049,10 @@ class _HomeShellState extends State<HomeShell>
   void _applyIndex(String raw, {bool live = false}) {
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
+      if (j['outcomes'] is Map) {
+        calibrationOutcomes =
+            Map<String, dynamic>.from(j['outcomes'] as Map);
+      }
       final claims = (j['claims'] as List)
           .map((e) => Check.tryLightFromJson(e as Map<String, dynamic>))
           .whereType<Check>()
@@ -4126,6 +4635,17 @@ class _LibraryPageState extends State<LibraryPage> {
             textAlign: TextAlign.center,
             style: const TextStyle(
                 color: kGold, fontSize: 13, fontWeight: FontWeight.w600)),
+        if (!compact) ...[
+          const SizedBox(height: 2),
+          InkWell(
+            onTap: () => openCalibration(context),
+            child: const Text('Calibration scoreboard',
+                style: TextStyle(
+                    color: kGold,
+                    fontSize: 12.5,
+                    decoration: TextDecoration.underline)),
+          ),
+        ],
         SizedBox(height: compact ? 6 : 12),
         Semantics(
           button: true,
@@ -4328,12 +4848,23 @@ Color baitVerdictColor(String v) {
   }
 }
 
-class _SpoilCard extends StatelessWidget {
+class _SpoilCard extends StatefulWidget {
   final BaitSummary summary;
   const _SpoilCard({required this.summary});
   @override
+  State<_SpoilCard> createState() => _SpoilCardState();
+}
+
+class _SpoilCardState extends State<_SpoilCard> {
+  bool _translated = false;
+  @override
   Widget build(BuildContext context) {
-    final b = summary;
+    final b = widget.summary;
+    final tr = _translated ? b.translation : null;
+    final summaryLabel =
+        ((tr?['labels'] as Map?)?['summary'] as String?) ?? 'Summary';
+    final verdictLabel = tr?['verdictLabel'] as String? ?? b.verdict;
+    final comment = tr?['comment'] as String? ?? b.comment;
     return Card(
       color: kPanel,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -4341,7 +4872,7 @@ class _SpoilCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text('Summary #${b.id.toString().padLeft(3, '0')}',
+            Text('$summaryLabel #${b.id.toString().padLeft(3, '0')}',
                 style: const TextStyle(color: kMuted, fontSize: 12)),
             const Spacer(),
             Text(b.date,
@@ -4353,28 +4884,74 @@ class _SpoilCard extends StatelessWidget {
                   color: kCream, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text(b.source, style: const TextStyle(color: kMuted, fontSize: 12)),
+          if (b.translation != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: kGold)),
+                onPressed: () =>
+                    setState(() => _translated = !_translated),
+                child: Text(
+                    _translated
+                        ? (b.translation!['backLabel'] as String? ??
+                            'Read in English')
+                        : (b.translation!['buttonLabel'] as String? ??
+                            'Read in your language'),
+                    style: const TextStyle(color: kGold)),
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
                 color: baitVerdictColor(b.verdict).withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(6)),
-            child: Text('\u{1F50D} ${b.verdict}',
+            child: Text('\u{1F50D} $verdictLabel',
                 style: TextStyle(
                     color: baitVerdictColor(b.verdict),
                     fontSize: 12,
                     fontWeight: FontWeight.bold)),
           ),
           const SizedBox(height: 8),
-          Text(b.comment, style: const TextStyle(color: kCream, height: 1.4)),
+          Text(comment, style: const TextStyle(color: kCream, height: 1.4)),
           const SizedBox(height: 6),
-          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          Wrap(alignment: WrapAlignment.end, children: [
             TextButton.icon(
               onPressed: () => shareSummaryCard(context, b),
               icon: const Icon(Icons.share, color: kGold, size: 18),
               label:
                   const Text('Share card', style: TextStyle(color: kGold)),
             ),
+            TextButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(
+                    ClipboardData(text: summaryCitation(b)));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Citation copied')));
+                }
+              },
+              icon: const Icon(Icons.format_quote, color: kGold, size: 18),
+              label: const Text('Cite this summary',
+                  style: TextStyle(color: kGold)),
+            ),
+            TextButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(
+                    ClipboardData(text: summaryEmbedSnippet(b)));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Embed code copied')));
+                }
+              },
+              icon: const Icon(Icons.code, color: kGold, size: 18),
+              label: const Text('Embed', style: TextStyle(color: kGold)),
+            ),
+            ChallengeVerdictButton(recordType: 'summary', number: b.id),
+            ReportRecordButton(recordType: 'summary', number: b.id),
             TextButton.icon(
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: b.comment));
@@ -4456,12 +5033,63 @@ class _CheckCard extends StatelessWidget {
                     style: const TextStyle(color: kMuted, fontSize: 13)),
               ],
             ]),
+            Wrap(children: [
+              ChallengeVerdictButton(
+                  recordType: 'claim', number: check.number),
+              ReportRecordButton(recordType: 'claim', number: check.number),
+            ]),
           ]),
         ),
       ),
     );
   }
 }
+
+// Cite this verdict + Embed (Tam, 2026-12-22; staged awaiting
+// gobuild): the same one citation line and iframe snippet the web
+// detail pages copy — plain-words restatement (headline for a
+// summary), verdict and confidence, Shield of Light, date checked,
+// canonical URL. Prior-check records credit their own checker and
+// carry no Shield confidence, here as everywhere.
+String _oneLine(String t) => t.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+String claimCitation(Check c) {
+  final n = c.number.toString().padLeft(3, '0');
+  final head =
+      '\u201C${_oneLine(c.restatement.isNotEmpty ? c.restatement : c.claim)}\u201D '
+      '\u2014 ${displayVerdict(c.verdict, c.form)}';
+  final tail = 'Claim #$n: https://shieldoflight.net/check/${c.number}';
+  final prior = c.priorCheck;
+  if (prior != null) {
+    final date = (prior['date'] ?? '').isEmpty ? '' : ' (${prior['date']})';
+    return '$head, checked by ${prior['publisher']}$date, recorded by '
+        'Shield of Light, ${c.checkedDate}. $tail';
+  }
+  final label = c.confidenceLabel.isEmpty ? '' : ', ${c.confidenceLabel}';
+  return '$head (${c.confidencePct}% confidence$label), Shield of '
+      'Light, checked ${c.checkedDate}. $tail';
+}
+
+String summaryCitation(BaitSummary s) {
+  final n = s.id.toString().padLeft(3, '0');
+  final source = s.source.isEmpty ? '' : ' (${s.source})';
+  final date = s.date.isEmpty ? '' : ', summarised ${s.date}';
+  return '\u201C${_oneLine(s.headline)}\u201D$source \u2014 ${s.verdict}, '
+      'Shield of Light$date. Summary #$n: '
+      'https://shieldoflight.net/bait/${s.id}';
+}
+
+String claimEmbedSnippet(Check c) =>
+    '<iframe src="https://shieldoflight.net/embed/check/${c.number}" '
+    'width="100%" height="240" style="border:0;max-width:640px" '
+    'loading="lazy" title="Shield of Light verdict \u2014 '
+    'Claim #${c.number.toString().padLeft(3, '0')}"></iframe>';
+
+String summaryEmbedSnippet(BaitSummary s) =>
+    '<iframe src="https://shieldoflight.net/embed/summary/${s.id}" '
+    'width="100%" height="190" style="border:0;max-width:640px" '
+    'loading="lazy" title="Shield of Light summary \u2014 '
+    'Summary #${s.id.toString().padLeft(3, '0')}"></iframe>';
 
 // Verdict cards (2026-12-18): share the published card PNG from the
 // front door; if it cannot be fetched (offline, not yet rendered),
@@ -4494,7 +5122,7 @@ Future<void> shareSummaryCard(BuildContext context, BaitSummary s) async {
   final messenger = ScaffoldMessenger.of(context);
   final text = 'Clickbait Summary #${s.id.toString().padLeft(3, '0')} \u2014 '
       '${s.verdict}: ${s.headline} \u00b7 '
-      'shieldoflight.net';
+      'shieldoflight.net/bait/${s.id}';
   var subject = text.split(' · ').first;
   if (subject.length > 78) subject = '${subject.substring(0, 75)}…';
   try {
@@ -4817,6 +5445,7 @@ class CheckDetailPage extends StatefulWidget {
 class _CheckDetailPageState extends State<CheckDetailPage>
     with WidgetsBindingObserver {
   late Check _check = widget.check;
+  bool _translated = false;
   bool _resolving = false;
   int _resolveAttempts = 0;
   Timer? _resolveTimer;
@@ -4868,14 +5497,25 @@ class _CheckDetailPageState extends State<CheckDetailPage>
 
   @override
   Widget build(BuildContext context) {
-    return _CheckDetailView(check: _check, resolving: _resolving);
+    return _CheckDetailView(
+        check: _check,
+        resolving: _resolving,
+        translated: _translated,
+        onToggleTranslation: () =>
+            setState(() => _translated = !_translated));
   }
 }
 
 class _CheckDetailView extends StatelessWidget {
   final Check check;
   final bool resolving;
-  const _CheckDetailView({required this.check, this.resolving = false});
+  final bool translated;
+  final VoidCallback? onToggleTranslation;
+  const _CheckDetailView(
+      {required this.check,
+      this.resolving = false,
+      this.translated = false,
+      this.onToggleTranslation});
   @override
   Widget build(BuildContext context) {
     // Filing heat (v0.9.30 staging): how many times this claim's
@@ -4892,6 +5532,44 @@ class _CheckDetailView extends StatelessWidget {
         (correctionsProvider?.call() ?? const <CorrectionEntry>[])
             .where((e) => e.checkNumber == check.number)
             .toList();
+    // Language of the record (Tam, 2026-12-22): English record, with
+    // the stored translation swapped in whole when toggled.
+    final tr = translated ? check.translation : null;
+    String lab(String k, String en) {
+      final labels = tr?['labels'];
+      if (labels is Map && labels[k] is String) return labels[k] as String;
+      return en;
+    }
+
+    String trText(String k, String en) =>
+        (tr?[k] is String && (tr![k] as String).isNotEmpty)
+            ? tr![k] as String
+            : en;
+    final vRestatement = trText('restatement', check.restatement);
+    final vCounter = trText('counterEvidence', check.counterEvidence);
+    final vConsensus = trText('aiConsensus', check.aiConsensus);
+    final vCaveats = trText('caveats', check.caveats);
+    final vSensitivity = trText('sensitivity', check.sensitivity);
+    final vEvidence = (tr?['evidence'] is List)
+        ? (tr!['evidence'] as List)
+            .map((e) => {
+                  'angle': (e['angle'] ?? '') as String,
+                  'text': (e['text'] ?? '') as String
+                })
+            .toList()
+        : check.evidence;
+    final vQuestions = (tr?['questions'] is List)
+        ? (tr!['questions'] as List)
+            .map((e) => {
+                  'q': (e['q'] ?? '') as String,
+                  'a': (e['a'] ?? '') as String,
+                  'tag': (e['tag'] ?? '') as String
+                })
+            .toList()
+        : check.questions;
+    final vChanges = (tr?['changes'] is List)
+        ? (tr!['changes'] as List).map((e) => e as String).toList()
+        : check.changes;
     return Scaffold(
       appBar:
           AppBar(title: Text('Claim #${check.number.toString().padLeft(3, '0')}')),
@@ -4913,6 +5591,24 @@ class _CheckDetailView extends StatelessWidget {
         Text(check.claim,
             style: const TextStyle(
                 color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
+        if (check.translation != null) ...[
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: kGold)),
+              onPressed: onToggleTranslation,
+              child: Text(
+                  translated
+                      ? (check.translation!['backLabel'] as String? ??
+                          'Read in English')
+                      : (check.translation!['buttonLabel'] as String? ??
+                          'Read in your language'),
+                  style: const TextStyle(color: kGold)),
+            ),
+          ),
+        ],
         const SizedBox(height: 10),
         if (check.priorCheck != null) ...[
           Container(
@@ -4955,14 +5651,17 @@ class _CheckDetailView extends StatelessWidget {
               color: verdictColor(check.verdict).withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Text(displayVerdict(check.verdict, check.form),
+            child: Text(
+                tr?['verdictLabel'] as String? ??
+                    displayVerdict(check.verdict, check.form),
                 style: TextStyle(
                     color: verdictColor(check.verdict),
                     fontWeight: FontWeight.bold)),
           ),
           if (check.hasConfidence) ...[
             const SizedBox(width: 10),
-            Text('Confidence ${check.confidencePct}% (${check.confidenceLabel})',
+            Text(
+                '${lab('confidence', 'Confidence')} ${check.confidencePct}% (${tr?['confidenceLabel'] as String? ?? check.confidenceLabel})',
                 style: const TextStyle(color: kMuted)),
           ],
         ]),
@@ -5019,6 +5718,7 @@ class _CheckDetailView extends StatelessWidget {
         ],
         const SizedBox(height: 12),
         _WatchButton(checkNumber: check.number),
+        VerdictSubButton(number: check.number),
         const SizedBox(height: 4),
         Align(
           alignment: Alignment.centerLeft,
@@ -5038,11 +5738,11 @@ class _CheckDetailView extends StatelessWidget {
               style: const TextStyle(color: kMuted, fontSize: 13)),
         ],
         const SizedBox(height: 16),
-        Text(check.restatement, style: const TextStyle(color: kCream)),
+        Text(vRestatement, style: const TextStyle(color: kCream)),
         const SizedBox(height: 16),
-        if (check.changes.isNotEmpty) ...[
-          const _H('What changed'),
-          ...check.changes.map((t) => Padding(
+        if (vChanges.isNotEmpty) ...[
+          _H(lab('whatChanged', 'What changed')),
+          ...vChanges.map((t) => Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -5056,9 +5756,9 @@ class _CheckDetailView extends StatelessWidget {
               )),
           const SizedBox(height: 16),
         ],
-        if (check.evidence.isNotEmpty) ...[
-          const _H('Evidence — five angles'),
-        ...check.evidence.map((e) => Padding(
+        if (vEvidence.isNotEmpty) ...[
+          _H(lab('evidenceHeading', 'Evidence — five angles')),
+        ...vEvidence.map((e) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -5070,29 +5770,34 @@ class _CheckDetailView extends StatelessWidget {
                   ]),
             )),
         ],
-        if (check.counterEvidence.isNotEmpty) ...[
-          const _H('Strongest evidence against this verdict'),
-        Text(check.counterEvidence, style: const TextStyle(color: kCream)),
+        if (vCounter.isNotEmpty) ...[
+          _H(lab('strongest', 'Strongest evidence against this verdict')),
+        Text(vCounter, style: const TextStyle(color: kCream)),
           const SizedBox(height: 16),
         ],
-        if (check.aiConsensus.isNotEmpty) ...[
-          const _H('What other AIs think'),
+        if (vConsensus.isNotEmpty) ...[
+          _H(lab('whatOtherAis', 'What other AIs think')),
           if (panelDegradedNote(check.aiConsensus) != null) ...[
             Text(panelDegradedNote(check.aiConsensus)!,
                 style: const TextStyle(color: kGold)),
             const SizedBox(height: 6),
           ],
-          Text(check.aiConsensus, style: const TextStyle(color: kCream)),
+          Text(vConsensus, style: const TextStyle(color: kCream)),
           const SizedBox(height: 16),
         ],
-        if (check.caveats.isNotEmpty) ...[
-          const _H('Caveats'),
-        Text(check.caveats, style: const TextStyle(color: kCream)),
+        if (vCaveats.isNotEmpty) ...[
+          _H(lab('caveats', 'Caveats')),
+        Text(vCaveats, style: const TextStyle(color: kCream)),
           const SizedBox(height: 16),
         ],
-        if (check.questions.isNotEmpty) ...[
-          const _H('Questions this claim turns on'),
-          ...check.questions.map((q) => Padding(
+        if (vQuestions.isNotEmpty) ...[
+          _H(lab('questionsHeading', 'Questions this claim turns on')),
+          ...vQuestions.asMap().entries.map((entry) {
+            final q = entry.value;
+            final origTag = entry.key < check.questions.length
+                ? check.questions[entry.key]['tag']
+                : q['tag'];
+            return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -5106,9 +5811,9 @@ class _CheckDetailView extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: verdictColor(q['tag'] == 'Supported'
+                          color: verdictColor(origTag == 'Supported'
                                   ? 'TRUE'
-                                  : q['tag'] == 'Refuted'
+                                  : origTag == 'Refuted'
                                       ? 'FALSE'
                                       : 'UNVERIFIABLE')
                               .withValues(alpha: 0.18),
@@ -5116,32 +5821,33 @@ class _CheckDetailView extends StatelessWidget {
                         ),
                         child: Text(q['tag']!,
                             style: TextStyle(
-                                color: verdictColor(q['tag'] == 'Supported'
+                                color: verdictColor(origTag == 'Supported'
                                     ? 'TRUE'
-                                    : q['tag'] == 'Refuted'
+                                    : origTag == 'Refuted'
                                         ? 'FALSE'
                                         : 'UNVERIFIABLE'),
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold)),
                       ),
                     ]),
-              )),
+              );
+          }),
           const SizedBox(height: 16),
         ],
-        if (check.sensitivity.isNotEmpty) ...[
+        if (vSensitivity.isNotEmpty) ...[
           Text.rich(TextSpan(children: [
-            const TextSpan(
-                text: 'What would change this verdict: ',
-                style:
-                    TextStyle(color: kCream, fontWeight: FontWeight.bold)),
             TextSpan(
-                text: check.sensitivity,
+                text: '${lab('whatWouldChange', 'What would change this verdict:')} ',
+                style: const TextStyle(
+                    color: kCream, fontWeight: FontWeight.bold)),
+            TextSpan(
+                text: vSensitivity,
                 style: const TextStyle(color: kCream)),
           ])),
           const SizedBox(height: 16),
         ],
         if (check.sources.isNotEmpty) ...[
-          const _H('Sources'),
+          _H(lab('sources', 'Sources')),
         ...check.sources.map((s) => InkWell(
               onTap: () => launchUrl(Uri.parse(s['url']!),
                   mode: LaunchMode.externalApplication),
@@ -5178,19 +5884,26 @@ class _CheckDetailView extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: () async {
             final messenger = ScaffoldMessenger.of(context);
-            final n = check.number.toString().padLeft(3, '0');
-            final hashPart = check.hash.isEmpty
-                ? ''
-                : ' \u00b7 record hash ${check.hash.length > 12 ? check.hash.substring(0, 12) : check.hash}\u2026';
-            await Clipboard.setData(ClipboardData(
-                text: 'Shield of Light \u2014 Claim #$n: \u201C${check.claim}\u201D \u2014 '
-                    '${displayVerdict(check.verdict, check.form)} (${check.confidencePct}%) \u00b7 '
-                    'https://shieldoflight.net/check/${check.number}$hashPart'));
+            await Clipboard.setData(
+                ClipboardData(text: claimCitation(check)));
             messenger.showSnackBar(
                 const SnackBar(content: Text('Citation copied')));
           },
           icon: const Icon(Icons.format_quote, color: kGold),
           label: const Text('Cite this verdict',
+              style: TextStyle(color: kCream)),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            await Clipboard.setData(
+                ClipboardData(text: claimEmbedSnippet(check)));
+            messenger.showSnackBar(
+                const SnackBar(content: Text('Embed code copied')));
+          },
+          icon: const Icon(Icons.code, color: kGold),
+          label: const Text('Copy embed code',
               style: TextStyle(color: kCream)),
         ),
         const SizedBox(height: 10),
@@ -5243,6 +5956,11 @@ class _CheckDetailView extends StatelessWidget {
             style: TextStyle(color: kCream)),
         const SizedBox(height: 10),
         CorrectionForm(checkNumber: check.number),
+        const SizedBox(height: 10),
+        Wrap(children: [
+          ChallengeVerdictButton(recordType: 'claim', number: check.number),
+          ReportRecordButton(recordType: 'claim', number: check.number),
+        ]),
         const SizedBox(height: 24),
         Center(
           child: Text.rich(
@@ -7138,6 +7856,459 @@ class _OverlayToggleState extends State<OverlayToggle> {
   }
 }
 
+// ---------- Calibration scoreboard ----------
+
+// Native scoreboard (Tam, 2026-12-22): the app twin of
+// shieldoflight.net/calibration, replacing the staged link-out.
+// Computed on-device from the library as loaded — the light index
+// carries verdict, confidence, refreshOf, checkedDate,
+// aiAgreementPct, priorCheck and the derived panel counts, and
+// summaries/corrections travel whole — so the numbers are the same
+// single-sourced record the web page bakes from library.json, and
+// the view renders offline from the bundled/cached snapshot exactly
+// like the library list. Report/challenge outcome counts ride the
+// index's outcomes block (absent logs = honest zeros). The formulas
+// mirror build_page.py's _cal_stats; keep the two in step.
+void openCalibration(BuildContext context) {
+  Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => CalibrationPage(
+            checks: libraryProvider?.call() ?? const <Check>[],
+            summaries: summariesProvider?.call() ?? const <BaitSummary>[],
+            corrections:
+                correctionsProvider?.call() ?? const <CorrectionEntry>[],
+            outcomes: calibrationOutcomes,
+          )));
+}
+
+class CalibrationPage extends StatelessWidget {
+  final List<Check> checks;
+  final List<BaitSummary> summaries;
+  final List<CorrectionEntry> corrections;
+  final Map<String, dynamic>? outcomes;
+  const CalibrationPage(
+      {super.key,
+      required this.checks,
+      required this.summaries,
+      required this.corrections,
+      this.outcomes});
+
+  static const _vorder = [
+    'TRUE',
+    'MOSTLY TRUE',
+    'MIXED',
+    'MOSTLY FALSE',
+    'FALSE',
+    'UNVERIFIABLE'
+  ];
+  static const _vcol = <String, Color>{
+    'TRUE': Color(0xFF7FB069),
+    'MOSTLY TRUE': Color(0xFFA9C46B),
+    'MIXED': Color(0xFFD9A441),
+    'MOSTLY FALSE': Color(0xFFD97F41),
+    'FALSE': Color(0xFFC8553D),
+    'UNVERIFIABLE': Color(0xFF6B7280),
+  };
+
+  String _g(double v) =>
+      v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
+  String _rate(int a, int b) =>
+      b == 0 ? '\u2014' : '${(100 * a / b).toStringAsFixed(1)}%';
+  double _mean(List<int> xs) =>
+      xs.isEmpty ? 0 : xs.reduce((a, b) => a + b) / xs.length;
+  double _median(List<int> xs) {
+    if (xs.isEmpty) return 0;
+    final s = [...xs]..sort();
+    final m = s.length ~/ 2;
+    return s.length.isOdd ? s[m].toDouble() : (s[m - 1] + s[m]) / 2;
+  }
+
+  Widget _bar(String label, double pct, Color colour, String num,
+      [String small = '']) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(children: [
+        SizedBox(
+            width: 104,
+            child: Text(label,
+                textAlign: TextAlign.right,
+                style: const TextStyle(color: kCream, fontSize: 12.5))),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Container(
+            height: 14,
+            decoration: BoxDecoration(
+                color: const Color(0xFF23262D),
+                borderRadius: BorderRadius.circular(5)),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: math.max(0.0, math.min(1.0, pct / 100)),
+              child: Container(
+                  decoration: BoxDecoration(
+                      color: colour,
+                      borderRadius: BorderRadius.circular(5))),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 96,
+          child: RichText(
+              text: TextSpan(
+                  text: num,
+                  style: const TextStyle(color: kGold, fontSize: 12.5),
+                  children: [
+                if (small.isNotEmpty)
+                  TextSpan(
+                      text: ' $small',
+                      style:
+                          const TextStyle(color: kMuted, fontSize: 11.5)),
+              ])),
+        ),
+      ]),
+    );
+  }
+
+  Widget _panel(String title, List<Widget> children) {
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      decoration: BoxDecoration(
+          color: kPanel,
+          border: Border.all(color: const Color(0xFF232B38)),
+          borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title,
+            style: const TextStyle(
+                color: kGold, fontSize: 17, fontWeight: FontWeight.bold)),
+        const Divider(color: Color(0xFF232B38), height: 18),
+        ...children,
+      ]),
+    );
+  }
+
+  Widget _note(String text) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(text,
+            style: const TextStyle(
+                color: Color(0xFFC9C2AE), fontSize: 13.5, height: 1.5)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final n = checks.length;
+    final ns = summaries.length;
+    final nk = corrections.length;
+    final vdist = <String, int>{};
+    for (final c in checks) {
+      final v = c.verdict.toUpperCase();
+      vdist[v] = (vdist[v] ?? 0) + 1;
+    }
+    final confs = [
+      for (final c in checks)
+        if (c.hasConfidence) c.confidencePct
+    ];
+    final prior = checks.where((c) => c.priorCheck != null).length;
+    final scored = [
+      for (final c in checks)
+        if (c.aiAgreementPct != null) c
+    ];
+    final agree = [for (final c in scored) c.aiAgreementPct!];
+    var panX = 0, panY = 0, panN = 0;
+    for (final c in scored) {
+      if (c.panelMatched != null && c.panelTotal != null) {
+        panX += c.panelMatched!;
+        panY += c.panelTotal!;
+        panN++;
+      }
+    }
+    final byNum = {for (final c in checks) c.number: c};
+    final refreshes = checks.where((c) => c.refreshOf != null).toList();
+    final changed = refreshes
+        .where((c) =>
+            byNum[c.refreshOf] != null &&
+            byNum[c.refreshOf]!.verdict.toUpperCase() !=
+                c.verdict.toUpperCase())
+        .toList();
+    int depth(Check c) {
+      var d = 0;
+      final seen = <int>{};
+      var cur = c;
+      while (cur.refreshOf != null &&
+          byNum[cur.refreshOf] != null &&
+          seen.add(cur.number)) {
+        d++;
+        cur = byNum[cur.refreshOf]!;
+      }
+      return d;
+    }
+
+    final depths = <int, int>{};
+    for (final c in refreshes) {
+      depths[depth(c)] = (depths[depth(c)] ?? 0) + 1;
+    }
+    final sdist = <String, int>{};
+    for (final s in summaries) {
+      final v = s.verdict.toUpperCase();
+      sdist[v] = (sdist[v] ?? 0) + 1;
+    }
+    final days = <String, int>{};
+    for (final c in checks) {
+      if (c.checkedDate.isNotEmpty) {
+        days[c.checkedDate] = (days[c.checkedDate] ?? 0) + 1;
+      }
+    }
+    final dates = days.keys.toList()..sort();
+    final span = dates.isEmpty ? '' : '${dates.first} to ${dates.last}';
+    final perDay = dates.isEmpty ? 0.0 : n / dates.length;
+    final meanC = _mean(confs);
+    final meanA = _mean(agree);
+
+    final cards = <(String, String)>[
+      ('$n', 'Claims checked'),
+      ('$ns', 'Clickbait summaries'),
+      ('$nk', 'Corrections on record'),
+      ('${meanC.toStringAsFixed(1)}%', 'Mean confidence (n=${confs.length})'),
+      ('${meanA.toStringAsFixed(1)}%', 'Blind-panel exact agreement'),
+      (perDay.toStringAsFixed(1), 'Claims / active day'),
+    ];
+
+    final mid = (vdist['MOSTLY TRUE'] ?? 0) +
+        (vdist['MIXED'] ?? 0) +
+        (vdist['MOSTLY FALSE'] ?? 0);
+
+    // Confidence buckets, most-common first for the clustering note.
+    final buckets = <int, int>{};
+    for (final v in confs) {
+      buckets[v] = (buckets[v] ?? 0) + 1;
+    }
+    final bucketKeys = buckets.keys.toList()..sort();
+    final top = [...buckets.entries]
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final cluster =
+        top.take(3).map((e) => '${e.key}% \u00d7${e.value}').join(', ');
+    final minC = confs.isEmpty ? 0 : confs.reduce(math.min);
+    final maxC = confs.isEmpty ? 0 : confs.reduce(math.max);
+
+    String outcomeLine(String name) {
+      final block = outcomes?[name];
+      if (block is Map && (block['logged'] as num? ?? 0) > 0) {
+        final oc = block['outcomes'];
+        final parts = oc is Map
+            ? (oc.entries.map((e) => '${e.key}: ${e.value}').join(', '))
+            : '';
+        return '${name[0].toUpperCase()}${name.substring(1)}: '
+            '${block['logged']} logged ($parts).';
+      }
+      return 'No $name outcomes logged yet.';
+    }
+
+    return Scaffold(
+      backgroundColor: kInk,
+      appBar: AppBar(
+        backgroundColor: kInk,
+        foregroundColor: kCream,
+        title: const Text('Calibration scoreboard'),
+      ),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        const Text(
+            'How the node has judged so far, and how often it has corrected itself.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
+        Text(
+            'Computed from the record itself${span.isEmpty ? '' : ', $span'} \u2014 refreshed with every publish.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: kMuted, fontStyle: FontStyle.italic)),
+        const SizedBox(height: 16),
+        LayoutBuilder(builder: (context, constraints) {
+          return GridView.count(
+            crossAxisCount: constraints.maxWidth > 560 ? 3 : 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            mainAxisExtent: 92,
+            children: [
+              for (final (big, cap) in cards)
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                      color: kPanel,
+                      border: Border.all(color: const Color(0xFF232B38)),
+                      borderRadius: BorderRadius.circular(10)),
+                  child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(big,
+                            style: const TextStyle(
+                                color: kGold,
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        Text(cap.toUpperCase(),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                color: kMuted,
+                                fontSize: 10,
+                                letterSpacing: 0.6)),
+                      ]),
+                ),
+            ],
+          );
+        }),
+        _panel('What calibration means here', [
+          _note(
+              'Every verdict carries a confidence, and a confidence is a promise: say 90% often enough and roughly nine in ten should hold. This page is where those promises are kept honest \u2014 verdicts by kind, the confidence spread, corrections and how often they bite, refreshes that changed a verdict, and how often blind panellists agreed with us. It is computed from the record itself, never hand-kept, and it shows the unflattering parts on purpose. Corrections are published, never buried. Judge us by this page.'),
+        ]),
+        _panel('Verdicts', [
+          for (final v in _vorder)
+            _bar(v, n == 0 ? 0 : 100 * (vdist[v] ?? 0) / n, _vcol[v]!,
+                '${vdist[v] ?? 0}',
+                '(${n == 0 ? '0.0' : (100 * (vdist[v] ?? 0) / n).toStringAsFixed(1)}%)'),
+          _note(
+              'No verdict dominates: TRUE ${vdist['TRUE'] ?? 0} and FALSE ${vdist['FALSE'] ?? 0} bookend a middle ($mid of $n in MOSTLY TRUE / MIXED / MOSTLY FALSE). UNVERIFIABLE is used, not avoided (${vdist['UNVERIFIABLE'] ?? 0}).'),
+        ]),
+        if (confs.isNotEmpty)
+          _panel('Confidence', [
+            _note(
+                'Mean ${meanC.toStringAsFixed(1)}% \u00b7 median ${_g(_median(confs))}% \u00b7 range $minC\u2013$maxC% \u00b7 n=${confs.length} ($prior prior-check records carry no confidence).'),
+            for (final v in bucketKeys)
+              _bar('$v%', 100 * buckets[v]! / confs.length, kGold,
+                  '${buckets[v]}',
+                  '(${(100 * buckets[v]! / confs.length).toStringAsFixed(1)}%)'),
+            _note(minC >= 80
+                ? 'Honest read: Every scored claim sits at 80% or above, and confidence clusters on round values ($cluster). That is a habit to watch, not yet proof of calibration \u2014 there is no outcome tracking to score these percentages against.'
+                : 'Honest read: Confidence reaches down to $minC% and clusters on round values ($cluster) \u2014 watched here so the clustering stays honest.'),
+          ]),
+        _panel('Mean confidence by verdict', [
+          for (final v in _vorder)
+            if (checks.any((c) =>
+                c.verdict.toUpperCase() == v && c.hasConfidence))
+              _bar(
+                  v,
+                  _mean([
+                    for (final c in checks)
+                      if (c.verdict.toUpperCase() == v && c.hasConfidence)
+                        c.confidencePct
+                  ]),
+                  _vcol[v]!,
+                  '${_mean([
+                        for (final c in checks)
+                          if (c.verdict.toUpperCase() == v &&
+                              c.hasConfidence)
+                            c.confidencePct
+                      ]).toStringAsFixed(1)}%',
+                  'mean \u00b7 n=${checks.where((c) => c.verdict.toUpperCase() == v && c.hasConfidence).length}'),
+          _note(
+              'The pattern to want: flat TRUE/FALSE carry the highest confidence; the hedged middle verdicts carry the lowest. The node should know when it is hedging.'),
+        ]),
+        if (agree.isNotEmpty)
+          _panel('Dimension 6 \u2014 blind panel agreement', [
+            _note(
+                '${scored.length} of $n claims have a blind-panel score. Claim-level mean ${meanA.toStringAsFixed(1)}%, median ${_g(_median(agree))}%: ${agree.where((a) => a == 100).length} claims at full agreement, ${agree.where((a) => a == 0).length} at zero, ${agree.length - agree.where((a) => a == 100).length - agree.where((a) => a == 0).length} partial.${panY > 0 ? ' Where panellist counts are stated ($panN claims), $panX of $panY panellists matched exactly (${(100 * panX / panY).toStringAsFixed(1)}%).' : ''}'),
+            for (final v in _vorder)
+              if (scored.any((c) => c.verdict.toUpperCase() == v))
+                _bar(
+                    v,
+                    _mean([
+                      for (final c in scored)
+                        if (c.verdict.toUpperCase() == v) c.aiAgreementPct!
+                    ]),
+                    _vcol[v]!,
+                    '${_mean([
+                          for (final c in scored)
+                            if (c.verdict.toUpperCase() == v)
+                              c.aiAgreementPct!
+                        ]).toStringAsFixed(1)}%',
+                    'mean \u00b7 n=${scored.where((c) => c.verdict.toUpperCase() == v).length}'),
+            _note(
+                'Exact-match agreement collapses on the middle verdicts \u2014 panellists rarely land on MOSTLY FALSE / MIXED / MOSTLY TRUE themselves. That measures scale granularity as much as disagreement; it is not evidence the middle verdicts are wrong, and Dimension 6 never decides a verdict.'),
+          ]),
+        _panel('Corrections & refreshes', [
+          for (final (label, count, rate) in <(String, int, String)>[
+            ('Corrections published', nk, '${_rate(nk, n)} of claims'),
+            (
+              'Refreshes (re-checks of an earlier claim)',
+              refreshes.length,
+              '${_rate(refreshes.length, n)} of claims'
+            ),
+            (
+              'Refreshes that changed the verdict',
+              changed.length,
+              '${_rate(changed.length, refreshes.length)} of refreshes'
+            ),
+            (
+              'Prior-check records (another checker cited)',
+              prior,
+              '${_rate(prior, n)} of claims'
+            ),
+          ])
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(children: [
+                Expanded(
+                    child: Text(label,
+                        style:
+                            const TextStyle(color: kCream, fontSize: 13.5))),
+                SizedBox(
+                    width: 44,
+                    child: Text('$count',
+                        textAlign: TextAlign.right,
+                        style:
+                            const TextStyle(color: kGold, fontSize: 13.5))),
+                SizedBox(
+                    width: 118,
+                    child: Text(rate,
+                        textAlign: TextAlign.right,
+                        style:
+                            const TextStyle(color: kMuted, fontSize: 12.5))),
+              ]),
+            ),
+          _note(
+              'Corrections on record: ${corrections.map((c) => 'Claim #${(c.checkNumber ?? 0).toString().padLeft(3, '0')} (${c.date})').join('; ')}. Refresh chains: ${(depths.keys.toList()..sort()).map((d) => '${depths[d]} at depth $d').join(', ')}. Verdict changes on refresh: ${changed.isEmpty ? 'none yet' : changed.map((c) => '#${c.refreshOf} \u2192 #${c.number}').join('; ')}. The originals always stay; corrections and refreshes are added, never substituted.'),
+        ]),
+        _panel('Clickbait summaries', [
+          for (final v in const [
+            'DELIVERS',
+            'REAL, BUT INFLATED',
+            'EMPTY',
+            'COULDN\'T READ IT'
+          ])
+            _bar(
+                v,
+                ns == 0 ? 0 : 100 * (sdist[v] ?? 0) / ns,
+                baitVerdictColor(v),
+                '${sdist[v] ?? 0}',
+                '(${ns == 0 ? '0.0' : (100 * (sdist[v] ?? 0) / ns).toStringAsFixed(1)}%)'),
+          _note(
+              'Bait verdicts on the fixed scale. COULDN\u2019T READ IT is said plainly rather than guessed at.'),
+        ]),
+        if (dates.isNotEmpty)
+          _panel('Activity', [
+            for (final d in dates)
+              _bar(
+                  d.length > 5 ? d.substring(5) : d,
+                  100 *
+                      days[d]! /
+                      days.values.reduce(math.max),
+                  kGold,
+                  '${days[d]}'),
+            _note(
+                '${dates.first} to ${dates.last}: $n claims over ${dates.length} active days (${perDay.toStringAsFixed(1)}/day, peak ${days.values.reduce(math.max)} on ${days.entries.reduce((a, b) => b.value > a.value ? b : a).key}).'),
+          ]),
+        _panel('Reports & challenges', [
+          _note(
+              '${outcomeLine('reports')} ${outcomeLine('challenges')} When outcomes are logged, they belong on this page \u2014 a scoreboard that only shows wins would not be a calibration scoreboard.'),
+        ]),
+        const SizedBox(height: 18),
+        Text(
+            'Method: computed directly from the public record ($n claims / $ns summaries / $nk corrections)${span.isEmpty ? '' : ', $span'}. Verdicts normalised to upper case. Confidence statistics cover the claims that carry a confidence score; prior-check records carry none. Dimension 6 agreement is exact verdict match by blind panellists, as stored per claim. Small numbers early on \u2014 read them as a young node\u2019s diary, not a settled rate.',
+            style: const TextStyle(color: kMuted, fontSize: 12.5, height: 1.55)),
+        const SizedBox(height: 24),
+      ]),
+    );
+  }
+}
+
 // ---------- Support ----------
 
 class SupportPage extends StatelessWidget {
@@ -7259,18 +8430,40 @@ class SupportPage extends StatelessWidget {
       _Rule('Why the other AIs sometimes disagree',
           'The panellists answer from memory, in one blind pass \u2014 no sources, no browsing. We check the sources themselves, live. So the two part ways mostly where a claim turns on facts newer than a panellist\'s training \u2014 a product launched last week, a study published days ago: to a model answering from memory, something real it has never heard of can look invented, and its confidence gives no warning. In our first panel checks, every disagreement arrived at 95\u2013100% confidence, and re-examination showed the panellist\'s reason was the stale one each time; on settled facts, the panel agrees with us. That is why their view is published as opinion and used to trigger a second look \u2014 never as a vote. That difference is the Shield\'s edge: asking a chatbot whether something is true gives you the memory-based answer on its own \u2014 the very answer that was wrong at 95\u2013100% confidence in each of those disagreements. The Shield opens the sources first, and only ever shows the AIs\' answer beside a verdict that was checked against them.'),
       _Rule('Your words stay yours',
-          'Claims are recorded and shown exactly as filed \u2014 spelling and grammar included \u2014 and pasted material is quoted verbatim. We never silently correct a claim; where a misspelling changes the meaning, the claim\u2019s page says so openly. Our own writing is proofread before anything is published.'),
+          'Claims are recorded and shown exactly as filed \u2014 spelling and grammar included \u2014 and pasted material is quoted verbatim. We never silently correct a claim; where a misspelling changes the meaning, the claim\u2019s page says so openly. Our own writing is proofread before anything is published. The one exception is foul language, masked under the next rule.'),
+      _Rule('Foul language is masked, never amplified',
+          'A claim filed in foul language is still checked on its substance. Profanity and slurs are masked in the published record \u2014 first letter kept, the rest asterisks \u2014 with the substance untouched and the masking noted on the claim itself. The check is never laundered, only the language. Summaries are records in their own right: the same masking applies to a summary\u2019s own text \u2014 its headline, its description, and any bait wording it quotes \u2014 noted on the summary itself. A fixed internal list of profanity and slurs is always masked, with no exceptions for context, and judgment covers everything beyond it, in any language; the list itself stays unpublished, so it cannot be gamed. Pure abuse with no claim in it is turned away like any other non-claim.'),
+      _Rule('Reporting is for abuse, not disagreement',
+          'Every claim and every summary carries a report button, for the things a verdict cannot fix: unmasked abuse or a slur, a private person targeted, personal information exposed, spam or manipulation, or a legal concern. Those are the only reasons it accepts. A report changes nothing by itself \u2014 no hiding, no badge, no verdict moved \u2014 it is reviewed against those policy rules only, and outcomes are published in aggregate. Think a verdict is wrong? That is not a report \u2014 challenge it, with evidence, and if it holds, the fix goes on the record.'),
+      _Rule('A verdict can be challenged \u2014 with evidence',
+          'Every claim and every summary carries a challenge button beside its report button. Disagreement is welcome, but it must bring evidence: a source, a link, or the fact we got wrong and how you know. A challenge is reviewed on its evidence alone, never on how many arrive. It ends one of three ways \u2014 the verdict stands, a correction goes on the record, or the claim is checked again and published under a new number. Nothing is ever edited silently, and if you leave an email, the outcome reaches you there.'),
+      _Rule('If a verdict moves, you can hear it first-hand',
+          'Every claim carries \u201cTell me if this verdict moves\u201d: leave an email, confirm it from your inbox, and you get one email if that verdict is corrected or a refresh changes it \u2014 nothing else, ever. No newsletter, no marketing. Your address is kept private, never published or shared, and every email carries a one-click unsubscribe that deletes it. A change in confidence alone does not trigger an email; the verdict itself must move, or a correction must be published.'),
+      _Rule('The record is kept in English',
+          'File in another language and your claim is quoted exactly as you wrote it, answered in English like every other record \u2014 with a button on the record, labelled in your language, to read the whole check in that language. The translation is made when the verdict is published and kept with the record; the English record remains the one of record. Summaries follow the same rule.'),
       _Rule('Nothing is ever deleted',
           'Corrections and refreshed verdicts are added as new records; the originals stay. Any claim can be checked again on request, at most once every 24 hours.'),
       _Rule('Tests and garbage are not filed',
           'Filings that are just tests or random text are turned away with an explanation, so the library holds only real claims. A link that points at a file instead of a webpage is turned away the same way, and so is a blank image; an image with no claim in it to read draws a warning first \u2014 the Shield checks claims, and there has to be one in the picture.'),
       _Rule('Clickbait is summarised, not amplified',
-          'Paste a link whose headline is teasing you \u2014 on the Summarize tab \u2014 and the Shield reads the piece itself. You get the answer the headline hid, first; then the honest catch, what the headline inflated or left out; then a bait verdict: DELIVERS when the piece pays its headline off, REAL, BUT INFLATED when something real is oversold, EMPTY when there is nothing under the headline at all, and COULDN\u2019T READ IT when the page won\u2019t open \u2014 said plainly rather than guessed at. Every summary is published in The Spoils, signed \u2014 Summarised by Shield of Light, so you don\u2019t have to click. The summary is meant to replace the click, not feed it.'),
+          'Paste a link whose headline is teasing you \u2014 in the Clickbait Summary section, under "Spoil the bait" \u2014 and the Shield reads the piece itself. You get the answer the headline hid, first; then the honest catch, what the headline inflated or left out; then a bait verdict: DELIVERS when the piece pays its headline off, REAL, BUT INFLATED when something real is oversold, EMPTY when there is nothing under the headline at all, and COULDN\u2019T READ IT when the page won\u2019t open \u2014 said plainly rather than guessed at. Every summary is published in The Spoils, signed \u2014 Summarised by Shield of Light, so you don\u2019t have to click. The summary is meant to replace the click, not feed it.'),
       _Rule('No accounts, no tracking, no rewards',
           'Filing needs no account. An email is used only to send your verdict, and only if you ask. There is no token and no payment for verdicts \u2014 the only incentive is getting it right.'),
+      _Rule('We publish our own score',
+          'Every verdict carries a confidence, and a confidence is a promise. The calibration scoreboard shows how those promises are holding: verdicts by kind, the confidence spread, corrections and how often they bite, refreshes that changed a verdict, and how often blind panellists agreed with us. It is computed from the record itself and refreshed with every publish \u2014 including the unflattering parts. Judge us by it.'),
       _Rule('Timestamps on everything',
-          'Every verdict shows the date and time it was reached, so you can judge for yourself how fresh it is.'),
+          'Every verdict shows the date and time it was reached (Montreal time), so you can judge for yourself how fresh it is.'),
         ],
+      ),
+      const SizedBox(height: 12),
+      InkWell(
+        onTap: () => openCalibration(context),
+        child: const Text(
+            'Calibration scoreboard \u2014 our own error rate, in the open',
+            style: TextStyle(
+                color: kGold,
+                fontSize: 16,
+                decoration: TextDecoration.underline)),
       ),
       const SizedBox(height: 28),
       CorrectionsShelf(corrections: corrections),
