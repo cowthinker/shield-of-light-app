@@ -1,6 +1,68 @@
 {
  "checks": [
   {
+   "number": 71,
+   "claim": "Suno is the most popular AI music model",
+   "verdict": "MOSTLY TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 80,
+   "checkedDate": "2026-12-23",
+   "checkedAt": "2026-12-23T01:46:00-05:00",
+   "filedAt": "2026-12-23T06:40:54.797Z",
+   "volatile": true,
+   "restatement": "By every public measure of popularity, Suno leads AI music generation by a wide margin: it was the most downloaded generative AI music app worldwide in Q3 2026 (Statista), took an estimated 64% of web traffic to AI music generators in October 2026 — roughly 75 million monthly visits, ahead of BandLab at 23% and its closest song-generator rival Udio at about 1.5% — and reported in February 2026 that over 100 million people had used it, with 2 million paid subscribers. The claim is held from TRUE because “most popular” names no measure or period, Suno's user figures are company-reported and unaudited, and music models embedded inside larger platforms (such as Google's Lyria in Gemini) publish no comparable usage numbers — so the lead is clear on every measure that exists, not proven on every measure that could be imagined. Strictly, Suno is a platform running a family of models rather than one model.",
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "No source or link was given with the claim; it arrived as a bare statement. It is checked as a present-tense popularity ranking among AI music generators, the reading its wording invites."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Suno itself, via CEO Mikey Shulman in February 2026: over 100 million people had used Suno, 2 million paid subscribers, $300 million annual recurring revenue (reported by Music Business Worldwide and TechCrunch). These are company-reported, unaudited figures, and the 100 million is cumulative use, not active users."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Statista's Q3 2026 ranking makes Suno the most downloaded generative AI music generator app worldwide, ahead of ElevenLabs by a large margin. OneLittleWeb's October 2026 traffic ranking of AI music generators puts Suno first with about 74.6 million monthly visits and a 64.03% traffic share, ahead of BandLab (22.81%) and Udio (1.54%). Luminate Intelligence's March 2026 report calls Suno “currently the biggest and most valuable AI music generator.”"
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought. No ranking found puts another AI music generator ahead of Suno on downloads, web traffic, reported users, or paid subscribers. The honest counterweight is absence, not a rival's lead: Udio publishes no user count, and models embedded in larger platforms (Google's Lyria inside Gemini, ElevenLabs Music) disclose no music-specific usage, so a usage measure nobody publishes cannot be ruled on."
+    },
+    {
+     "angle": "Precision",
+     "text": "“Most popular” is undefined — users, downloads, traffic, and songs generated are different measures, though Suno leads on each one that is publicly measured. “Model” is loose: Suno is a company and platform whose current model family (v6 since September 2026) does the generating. Popularity rankings also move; this verdict describes late 2026, not a permanent title."
+    }
+   ],
+   "counterEvidence": "The strongest case against MOSTLY TRUE is the runner-up verdict, UNVERIFIABLE: popularity has no agreed measure, the headline user numbers are self-reported, and embedded models' usage is undisclosed, so no definitive ranking exists. That case is real but overstates the gap — independent rankings of downloads and web traffic do exist, and Suno leads both by large margins, so “cannot be checked” undersells the evidence. Sensitivity: this verdict would move to TRUE if an independent, like-for-like usage ranking across all major generators (including embedded models) confirmed Suno first, and down toward MIXED if such a ranking showed a rival ahead on actual music generations.",
+   "sensitivity": "This verdict would move to TRUE if an independent, like-for-like usage ranking across all major generators (including embedded models) confirmed Suno first, and down toward MIXED if such a ranking showed a rival ahead on actual music generations.",
+   "caveats": "Traffic and download rankings are third-party estimates, and Suno's user and subscriber figures are company-reported and unaudited. “Popular” here means most used, not best, most liked, or most critically regarded — quality rankings are a different question this check does not answer. The field moves fast; treat this as a late-2026 snapshot.",
+   "sources": [
+    {
+     "label": "Music Business Worldwide, Suno: We've hit 2M paid subscribers and $300M annual revenue (February 2026)",
+     "url": "https://www.musicbusinessworldwide.com/suno-hits-2m-paid-subscribers-300m-annual-revenue/"
+    },
+    {
+     "label": "TechCrunch, AI music generator Suno hits 2 million paid subscribers and $300M in annual recurring revenue (February 27, 2026)",
+     "url": "https://techcrunch.com/2026/02/27/ai-music-generator-suno-hits-2-million-paid-subscribers-and-300m-in-annual-recurring-revenue/"
+    },
+    {
+     "label": "Statista, Most downloaded generative AI music generator apps worldwide, Q3 2026",
+     "url": "https://www.statista.com/statistics/1626148/most-downloaded-ai-music-generator-apps/"
+    },
+    {
+     "label": "OneLittleWeb, Top AI Music Generators by Traffic & Market Share (October 2026)",
+     "url": "https://onelittleweb.com/digital-market-intelligence/ai-tools/music-generators/"
+    },
+    {
+     "label": "Luminate Intelligence, Generative AI in Music, Film & TV 2026 (March 2026)",
+     "url": "https://luminatedata.com/wp-content/uploads/2026/03/march_report_gen_ai_FREE.pdf"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — did not answer: the helper reported “UNAVAILABLE: This model is currently experiencing high demand” (HTTP 503, not quota). A recheck is queued for one hour after the failure.\nOpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — UNVERIFIABLE, 15%: No reliable data or comparative popularity metrics exist to confirm whether Suno is the most popular AI music model; rankings depend on undefined measures like user counts or downloads across competing platforms. Disagrees; re-examined below.\nOpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — UNVERIFIABLE, 80%: The claim does not define how popularity is measured (users, streams, media attention), over what period, and no public comparative data exists to definitively rank Suno against rivals like Udio. Disagrees; re-examined below.\nPanel agreement: 0% (0 of 2 responding panellists match the node's MOSTLY TRUE verdict).\nRe-examination (Dimension 6 disagreement): both panellists rest on the undefined measure and an absence of comparative data. The undefined measure is exactly why this verdict is MOSTLY TRUE rather than TRUE; but comparative data does exist — Statista download rankings and October 2026 traffic shares both put Suno first by wide margins — so UNVERIFIABLE undersells what can be checked. The verdict stands.",
+   "aiAgreementPct": 0,
+   "hash": "be58e61bfbf32423ede6245b725235b1ba77d5d35e2f7ecddbe81aa62485cb48"
+  },
+  {
    "number": 70,
    "claim": "OpenAI shuts down AI model after it created virtual world for 'wedding'",
    "verdict": "MOSTLY TRUE",
@@ -305,7 +367,58 @@
    ],
    "aiConsensus": "Gemini (gemini-3.5-flash), blind — FALSE, 99%: Elephants are naturally grey in color; while rare albino individuals or those covered in specific types of dirt or mud may appear pinkish, the species as a whole is not pink. Agrees with this node's verdict. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — FALSE, 100%: Elephants are large mammals, whereas roses are flowering plants; the claim incorrectly equates two completely different biological categories. Agrees with this node's verdict. (Answered 2026-12-21 on the swap backfill: this seat was OpenRouter (GLM), quota-blocked at the original check and at three straight renewals; GLM was replaced by Liquid at Tam's direction.) OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — FALSE, 99%: elephants are gray or brownish, not pink/rose, which is directly contradicted by reliable biological and observational evidence. Agrees with this node's verdict. Panel agreement: 100% (3 of 3 responding panellists match the node's FALSE verdict).",
    "aiAgreementPct": 100,
-   "hash": "cd0e5cf524c05f92943b3a6f38ac5af52ab13863972ba55f585a5644caf48203"
+   "hash": "cd0e5cf524c05f92943b3a6f38ac5af52ab13863972ba55f585a5644caf48203",
+   "originalLanguage": "fr",
+   "translation": {
+    "language": "fr",
+    "languageName": "français",
+    "buttonLabel": "Lire en français",
+    "backLabel": "Read in English",
+    "verdictLabel": "FAUX",
+    "confidenceLabel": "Très élevée",
+    "restatement": "Les éléphants ne sont pas roses. La peau de l'éléphant est grise — le zoo national Smithsonian le dit clairement pour l'éléphant d'Asie, et l'éléphant d'Afrique est lui aussi gris à gris-brun. Le rose n'apparaît que dans des exceptions : des plaques dépigmentées sur les oreilles, le front et la trompe de certains éléphants d'Asie, et le rare éléphant albinos (environ 1 naissance sur 10 000), dont la peau sans pigment peut paraître rosée. Affirmer en général que les éléphants sont roses est faux. L'affirmation est déposée en français et en anglais mélangés — « Éléphants » est le mot français, et « rose » en français désigne la couleur — et elle a été vérifiée dans ce sens.",
+    "evidence": [
+     {
+      "angle": "Source originale",
+      "text": "Aucune source n'accompagne l'affirmation ; c'est un énoncé brut sur la couleur des éléphants. La description de référence est grise : le zoo national Smithsonian décrit la peau de l'éléphant d'Asie comme grise, avec seulement certaines parties qui manquent parfois de couleur."
+     },
+     {
+      "angle": "Sources primaires",
+      "text": "Le compte rendu sur l'éléphant d'Asie du Smithsonian's National Zoo and Conservation Biology Institute indique : « La peau de l'éléphant d'Asie est grise, mais certaines parties manquent parfois de couleur, surtout sur les oreilles, le front et la trompe et autour » — une dépigmentation qui se développe avec l'âge, et non la couleur de base de l'animal. La San Diego Zoo Wildlife Alliance décrit les mêmes plaques blanches ou roses marbrées chez certains éléphants d'Asie, sur fond de peau grise."
+     },
+     {
+      "angle": "Sources secondaires réputées",
+      "text": "A-Z Animals résume : les éléphants sont en général gris, du gris clair au gris presque noir, le rose n'apparaissant que chez les rares éléphants albinos (« blancs »). Tsavo Trust évalue l'albinisme véritable à environ 1 naissance sur 10 000 ; les éléphants albinos paraissent légèrement roses parce qu'ils n'ont pas de pigment cutané."
+     },
+     {
+      "angle": "Contradictions",
+      "text": "Cherchées activement. Le seul appui pour « rose » est partiel ou exceptionnel : plaques dépigmentées roses chez certains éléphants d'Asie, individus albinos d'apparence rose, rougeur de coup de soleil, et éléphants enduits de boue ou de poussière rouge ou rosée après le bain — à Tsavo, les éléphants paraissent rouges à cause du sol local, qui est la couleur du sol, pas celle de la peau. Rien de tout cela ne fait des éléphants, en tant qu'espèce, des animaux roses ; aucune source ne décrit le rose comme la couleur normale d'une espèce d'éléphant vivante."
+     },
+     {
+      "angle": "Précision",
+      "text": "Lue comme une affirmation générale sur les éléphants — la seule lecture que l'énoncé brut offre — elle est fausse. Lue comme « certains éléphants peuvent paraître roses par endroits, ou rarement en entier », elle serait vraie, mais ce n'est pas ce qui a été affirmé ; l'angle de précision nomme la différence au lieu de sauver l'affirmation avec elle."
+     }
+    ],
+    "counterEvidence": "L'argument le plus fort contre FAUX est l'éléphant albinos : un éléphant véritablement d'apparence rose existe dans la nature, vénéré en Thaïlande et ailleurs en Asie, et les éléphants d'Asie portent couramment des plaques roses. Verdict suivant : PLUTÔT FAUX, au motif que le rose est une couleur d'éléphant réelle et récurrente, par plaques et chez de rares individus. Sensibilité : ce verdict bougerait si des preuves montraient que le rose est la couleur de base normale de la peau d'une espèce ou d'une population d'éléphants vivante — aucune preuve de ce genre n'a été trouvée ; la couleur de base documentée est le gris chez l'éléphant d'Afrique comme chez l'éléphant d'Asie.",
+    "sensitivity": "Ce verdict bougerait si des preuves montraient que le rose est la couleur de base normale de la peau d'une espèce ou d'une population d'éléphants vivante — aucune preuve de ce genre n'a été trouvée ; la couleur de base documentée est le gris chez l'éléphant d'Afrique comme chez l'éléphant d'Asie.",
+    "caveats": "L'apparence de l'éléphant varie avec la boue, la poussière, l'eau et la lumière — un éléphant fraîchement baigné dans la boue prend la couleur de son sol local. Cette vérification porte sur la couleur de la peau, le sens évident de l'affirmation.",
+    "aiConsensus": "Gemini (gemini-3.5-flash), à l'aveugle — FAUX, 99 % : Les éléphants sont naturellement gris ; bien que de rares individus albinos ou couverts de certains types de terre ou de boue puissent paraître rosés, l'espèce dans son ensemble n'est pas rose. En accord avec le verdict de ce nœud. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), à l'aveugle — FAUX, 100 % : Les éléphants sont de grands mammifères, tandis que les roses sont des plantes à fleurs ; l'affirmation confond à tort deux catégories biologiques entièrement différentes. En accord avec le verdict de ce nœud. (Répondu le 2026-12-21 lors du rattrapage du remplacement : ce siège était OpenRouter (GLM), bloqué par quota lors de la vérification originale et à trois renouvellements de suite ; GLM a été remplacé par Liquid à la demande de Tam.) OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), à l'aveugle — FAUX, 99 % : les éléphants sont gris ou brunâtres, pas roses, ce que contredisent directement des preuves biologiques et d'observation fiables. En accord avec le verdict de ce nœud. Accord du panel : 100 % (3 panélistes répondants sur 3 correspondent au verdict FAUX du nœud).",
+    "labels": {
+     "claim": "Affirmation",
+     "confidence": "Confiance",
+     "checked": "Vérifié le",
+     "evidenceHeading": "Les preuves, angle par angle :",
+     "strongest": "Preuve la plus forte contre ce verdict :",
+     "whatOtherAis": "Ce que pensent les autres IA",
+     "caveats": "Réserves :",
+     "questionsHeading": "Les questions dont dépend cette affirmation",
+     "whatWouldChange": "Ce qui changerait ce verdict :",
+     "sources": "Sources :",
+     "whatChanged": "Ce qui a changé",
+     "volatileNote": "Des faits comme ceux-ci peuvent bouger — ce verdict parle en date du {date}.",
+     "corrected": "Corrigé — voir le dossier"
+    }
+   }
   },
   {
    "number": 65,
@@ -4248,7 +4361,19 @@
    "verdict": "REAL, BUT INFLATED",
    "comment": "The model the headline hides: Gemini Helium, Google's new mid-tier model and the successor to Gemini 4 Hydrogen, launched on December 18, 2026. On the Artificial Analysis Intelligence Index v5.1 it scores 55 — the same score as Anthropic's Claude Opus 5.5 — at about a third of the cost per task ($3.80 against $11.99). The honest catch is in the words \"equivalent\" and \"free\": the tie is on that one index, at Helium's highest reasoning setting, not a blanket equivalence, and Helium is still a mid-tier model — Google's own subscribers reach for the heavier Gemini 4 Neon for the most complex tasks. And free Gemini app users do not get to pick Helium: in the app's Auto mode, the system calls on it automatically when it judges a request needs it. The API is not free either — it costs $1.50 per million input tokens and $7.50 per million output tokens.\n\n🔍 Bait verdict: REAL, BUT INFLATED — a real launch with a real benchmark tie, sold as full equivalence and a freebie when both come with conditions.\n— Summarised by Shield of Light, so you don't have to click.",
    "summarisedAt": "2026-12-19T13:56:15-05:00",
-   "url": "https://www.facebook.com/share/p/1CaquF4G5K/"
+   "url": "https://www.facebook.com/share/p/1CaquF4G5K/",
+   "originalLanguage": "fr",
+   "translation": {
+    "language": "fr",
+    "languageName": "français",
+    "buttonLabel": "Lire en français",
+    "backLabel": "Read in English",
+    "verdictLabel": "RÉEL, MAIS GONFLÉ",
+    "comment": "Le modèle que le titre cache : Gemini Helium, le nouveau modèle de milieu de gamme de Google et le successeur de Gemini 4 Hydrogen, lancé le 18 décembre 2026. Sur l'index Artificial Analysis Intelligence Index v5.1, il obtient 55 — le même score que Claude Opus 5.5 d'Anthropic — pour environ le tiers du coût par tâche (3,80 $ contre 11,99 $). Le bémol honnête tient aux mots « équivalente » et « gratuitement » : l'égalité vaut sur ce seul index, au réglage de raisonnement le plus élevé d'Helium, et non comme équivalence générale, et Helium reste un modèle de milieu de gamme — les propres abonnés de Google se tournent vers le plus lourd Gemini 4 Neon pour les tâches les plus complexes. Et les utilisateurs gratuits de l'application Gemini ne peuvent pas choisir Helium : en mode Auto de l'application, le système l'appelle automatiquement quand il juge qu'une demande le nécessite. L'API n'est pas gratuite non plus — elle coûte 1,50 $ par million de jetons d'entrée et 7,50 $ par million de jetons de sortie.\n\n🔍 Verdict sur l'appât : RÉEL, MAIS GONFLÉ — un lancement réel avec une égalité réelle à un banc d'essai, vendus comme équivalence complète et comme gratuité alors que les deux viennent avec des conditions.\n— Résumé par Shield of Light, pour vous épargner le clic.",
+    "labels": {
+     "summary": "Résumé"
+    }
+   }
   },
   {
    "id": 10,
