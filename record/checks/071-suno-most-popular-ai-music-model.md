@@ -23,10 +23,10 @@ The strongest case against MOSTLY TRUE is the runner-up verdict, UNVERIFIABLE: p
 Traffic and download rankings are third-party estimates, and Suno's user and subscriber figures are company-reported and unaudited. “Popular” here means most used, not best, most liked, or most critically regarded — quality rankings are a different question this check does not answer. The field moves fast; treat this as a late-2026 snapshot.
 
 ## What other AIs think
-- Gemini (gemini-3.5-flash), blind — did not answer: the helper reported “UNAVAILABLE: This model is currently experiencing high demand” (HTTP 503, not quota). A recheck is queued for one hour after the failure.
+- Gemini (gemini-3.5-flash), blind — MOSTLY TRUE, 85%: While popularity lacks a single standardized industry metric, web traffic data, search interest, and active user estimates consistently place Suno as the most widely used AI music generation platform ahead of competitors like Udio and Boomy. Agrees with the node's verdict. (Answered on the scheduled recheck after an initial HTTP 503 high-demand failure.)
 - OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — UNVERIFIABLE, 15%: No reliable data or comparative popularity metrics exist to confirm whether Suno is the most popular AI music model; rankings depend on undefined measures like user counts or downloads across competing platforms. Disagrees; re-examined below.
 - OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — UNVERIFIABLE, 80%: The claim does not define how popularity is measured (users, streams, media attention), over what period, and no public comparative data exists to definitively rank Suno against rivals like Udio. Disagrees; re-examined below.
-- Panel agreement: 0% (0 of 2 responding panellists match the node's MOSTLY TRUE verdict).
+- Panel agreement: 33% (1 of 3 panellists matches the node's MOSTLY TRUE verdict).
 - Re-examination (Dimension 6 disagreement): both panellists rest on the undefined measure and an absence of comparative data. The undefined measure is exactly why this verdict is MOSTLY TRUE rather than TRUE; but comparative data does exist — Statista download rankings and October 2026 traffic shares both put Suno first by wide margins — so UNVERIFIABLE undersells what can be checked. The verdict stands.
 
 ## Sources
