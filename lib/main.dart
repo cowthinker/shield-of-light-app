@@ -35,7 +35,7 @@ const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // again — the .52 build displayed 0.9.51 because this was a hand-kept
 // constant. The fallback is only for a channel failure; keep it at the
 // staging version when bumping pubspec.yaml.
-String kAppVersion = '0.9.53';
+String kAppVersion = '0.9.54';
 const _appInfoChannel = MethodChannel('shield/appinfo');
 Future<void> loadAppVersion() async {
   try {
@@ -901,7 +901,10 @@ Future<void> recordFiledRequest(String label,
     {bool queued = false, String? fid}) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.reload();
-  final raw = prefs.getStringList('my_requests') ?? [];
+  var raw = prefs.getStringList('my_requests') ?? [];
+  if (raw.isEmpty) {
+    raw = prefs.getStringList('my_requests_backup') ?? [];
+  }
   raw.insert(
       0,
       jsonEncode(FiledRequest(
@@ -909,6 +912,9 @@ Future<void> recordFiledRequest(String label,
               queued: queued, fid: fid)
           .toJson()));
   await prefs.setStringList('my_requests', raw);
+  if (raw.isNotEmpty) {
+    await prefs.setStringList('my_requests_backup', raw);
+  }
 }
 
 // Record a re-check request in Your requests (Tam, 2026-12-17): asking
@@ -918,7 +924,10 @@ Future<void> recordFiledRequest(String label,
 Future<void> recordRefreshRequest(String claim, int targetNumber) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.reload();
-  final raw = prefs.getStringList('my_requests') ?? [];
+  var raw = prefs.getStringList('my_requests') ?? [];
+  if (raw.isEmpty) {
+    raw = prefs.getStringList('my_requests_backup') ?? [];
+  }
   final already = raw.any((e) {
     try {
       final j = jsonDecode(e) as Map<String, dynamic>;
@@ -935,6 +944,9 @@ Future<void> recordRefreshRequest(String claim, int targetNumber) async {
               refreshOf: targetNumber)
           .toJson()));
   await prefs.setStringList('my_requests', raw);
+  if (raw.isNotEmpty) {
+    await prefs.setStringList('my_requests_backup', raw);
+  }
 }
 
 
@@ -2248,21 +2260,24 @@ class FiledRequest {
         'outcomeKind': outcomeKind,
         'statusAt': statusAt,
       };
+  // Tolerant parse (2026-12-23, empty-lists incident): a single
+  // malformed entry must never throw and take the whole personal
+  // list down with it. Numbers may arrive as num, strings coerced.
   static FiledRequest fromJson(Map<String, dynamic> j) => FiledRequest(
-        j['claim'],
-        j['filedAt'],
-        verdict: j['verdict'] as String?,
-        confidencePct: j['confidencePct'] as int?,
-        checkNumber: j['checkNumber'] as int?,
-        summaryId: j['summaryId'] as int?,
-        refreshOf: j['refreshOf'] as int?,
+        (j['claim'] ?? '').toString(),
+        (j['filedAt'] ?? '').toString(),
+        verdict: j['verdict']?.toString(),
+        confidencePct: (j['confidencePct'] as num?)?.toInt(),
+        checkNumber: (j['checkNumber'] as num?)?.toInt(),
+        summaryId: (j['summaryId'] as num?)?.toInt(),
+        refreshOf: (j['refreshOf'] as num?)?.toInt(),
         dedupedNumber: (j['dedupedNumber'] as num?)?.toInt(),
-        queued: (j['queued'] ?? false) as bool,
-        refused: j['refused'] as String?,
-        fid: j['fid'] as String?,
-        outcome: j['outcome'] as String?,
+        queued: j['queued'] == true,
+        refused: j['refused']?.toString(),
+        fid: j['fid']?.toString(),
+        outcome: j['outcome']?.toString(),
         outcomeNumber: (j['outcomeNumber'] as num?)?.toInt(),
-        outcomeKind: j['outcomeKind'] as String?,
+        outcomeKind: j['outcomeKind']?.toString(),
         statusAt: (j['statusAt'] as num?)?.toInt() ?? 0,
       );
 }
@@ -2729,7 +2744,7 @@ class _HomeShellState extends State<HomeShell>
       if (t == null || !mounted) return;
       if (_tab != 0) setState(() => _tab = 0);
       await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => _SpoilLinkPage(summary: t)));
+          MaterialPageRoute(builder: (_) => _SummaryDetailPage(summary: t)));
     }
   }
 
@@ -3127,21 +3142,63 @@ class _HomeShellState extends State<HomeShell>
     return applied;
   }
 
+  // Personal-list armour (2026-12-23, empty-lists incident: Your
+  // requests + Your catches empty since .52; storage key/shape were
+  // unchanged, so the suspect paths are a parse throw leaving
+  // _requests empty followed by a save overwriting the stored list,
+  // or a data wipe). Rules now: parse per-entry tolerantly, keep a
+  // last-non-empty backup, restore from it if the main key is
+  // empty, and never overwrite a non-empty stored list with an
+  // empty in-memory one except on explicit user removal.
+  List<FiledRequest> _parseRequests(List<String> raw) {
+    final out = <FiledRequest>[];
+    for (final e in raw) {
+      try {
+        final j = jsonDecode(e);
+        if (j is Map<String, dynamic>) out.add(FiledRequest.fromJson(j));
+      } catch (_) {
+        // One bad entry is skipped, never fatal to the list.
+      }
+    }
+    return out;
+  }
+
   Future<void> _loadRequests() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.reload();
-    final raw = prefs.getStringList('my_requests') ?? [];
+    var raw = prefs.getStringList('my_requests') ?? [];
+    if (raw.isEmpty) {
+      final backup = prefs.getStringList('my_requests_backup') ?? [];
+      if (backup.isNotEmpty) {
+        raw = backup;
+        await prefs.setStringList('my_requests', raw);
+      }
+    } else {
+      await prefs.setStringList('my_requests_backup', raw);
+    }
+    final parsed = _parseRequests(raw);
     if (mounted) {
-      setState(() => _requests =
-          raw.map((s) => FiledRequest.fromJson(jsonDecode(s))).toList());
+      setState(() => _requests = parsed);
       _reconcileRequests();
     }
   }
 
-  Future<void> _saveRequests() async {
+  Future<void> _saveRequests({bool allowEmpty = false}) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-        'my_requests', _requests.map((r) => jsonEncode(r.toJson())).toList());
+    await prefs.reload();
+    final stored = prefs.getStringList('my_requests') ?? [];
+    if (_requests.isEmpty && stored.isNotEmpty && !allowEmpty) {
+      // Refuse to erase: reload instead of overwriting.
+      _requests = _parseRequests(stored);
+      if (mounted) setState(() {});
+      return;
+    }
+    final encoded =
+        _requests.map((r) => jsonEncode(r.toJson())).toList();
+    await prefs.setStringList('my_requests', encoded);
+    if (encoded.isNotEmpty) {
+      await prefs.setStringList('my_requests_backup', encoded);
+    }
   }
 
   Future<void> _initMusic() async {
@@ -3507,7 +3564,7 @@ class _HomeShellState extends State<HomeShell>
     if (i < 0) return;
     final wasQueued = _requests[i].queued;
     setState(() => _requests.removeAt(i));
-    await _saveRequests();
+    await _saveRequests(allowEmpty: true);
     if (wasQueued) {
       // A queued row is a promise the outbox still holds: removing
       // the row drops the unsent filing with it, so a removal made
@@ -4814,7 +4871,10 @@ Color baitVerdictColor(String v) {
 
 class _SpoilCard extends StatefulWidget {
   final BaitSummary summary;
-  const _SpoilCard({required this.summary});
+  // On the shelf a tap opens the summary's own page (Tam,
+  // 2026-12-23); on that page the card is the page, so no tap.
+  final bool tappable;
+  const _SpoilCard({required this.summary, this.tappable = true});
   @override
   State<_SpoilCard> createState() => _SpoilCardState();
 }
@@ -4832,7 +4892,14 @@ class _SpoilCardState extends State<_SpoilCard> {
     return Card(
       color: kPanel,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: Padding(
+      child: InkWell(
+        onTap: widget.tappable
+            ? () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => _SummaryDetailPage(summary: b)))
+            : null,
+        child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -4929,23 +4996,28 @@ class _SpoilCardState extends State<_SpoilCard> {
             ),
           ]),
         ]),
+        ),
       ),
     );
   }
 }
 
-// Where a /bait/<n> App Link lands: the summary presented exactly
-// as it appears in The Spoils (see the note in _openDeepLink).
-class _SpoilLinkPage extends StatelessWidget {
+// A summary's own page (Tam, 2026-12-23): parity with a claim's
+// page, kept light — the card itself, at its own address. Reached
+// by tapping a summary on the shelf, and where a /bait/<n> App
+// Link lands. Back returns to The Spoils.
+class _SummaryDetailPage extends StatelessWidget {
   final BaitSummary summary;
-  const _SpoilLinkPage({required this.summary});
+  const _SummaryDetailPage({required this.summary});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('The Spoils')),
-      body: ListView(
-          padding: const EdgeInsets.only(top: 8),
-          children: [_SpoilCard(summary: summary)]),
+      appBar: AppBar(
+          title: Text(
+              'Summary #${summary.id.toString().padLeft(3, '0')}')),
+      body: ListView(padding: const EdgeInsets.only(top: 8), children: [
+        _SpoilCard(summary: summary, tappable: false)
+      ]),
     );
   }
 }
