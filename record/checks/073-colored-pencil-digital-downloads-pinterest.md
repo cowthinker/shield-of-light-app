@@ -1,0 +1,45 @@
+# Claim #073 — 2026-12-23 05:41 EST (filed via the Shield of Light direct intake endpoint; no submitter email)
+
+**Claim:** "Colored pencil illustrations/doodles created by human. If you enjoy the process and can wait months for meaningful money.
+Spending time building a digital download products shop via Pinterest is one of the smartest, lowest-risk ways to do it."
+
+**filedAt:** 2026-12-23T10:37:59.523Z
+
+**Verdict: MIXED** — Confidence: High (~75%)
+
+**Restatement:** Half of this holds up well, and half is sales talk. The low-risk part is real in cash terms: a digital download needs no inventory, printing, packaging or shipping, a listing on a marketplace such as Etsy costs US$0.20, and Pinterest is a visual discovery platform where most top searches are unbranded — a genuine fit for human-made coloured-pencil work that people find by looking. The “one of the smartest” part is not established: no comparative evidence ranks this route against commissions, licensing, print-on-demand, originals, or selling to an existing audience, and the nearest measurable market — printable colouring and art downloads — is crowded and cheap, with third-party tracking in late 2026 counting roughly 595,000 relevant Etsy listings for colouring pages at typical prices of US$2–$6, before marketplace and payment fees. So the money risk is low, but the time risk is the real stake: months of building can still end in little or no income, which the claim itself half-concedes by asking the reader to wait months for meaningful money.
+
+## Questions this claim turns on
+- **Is the cash risk low?** Yes. Digital files need no stock, printing or postage, and marketplace listing costs are small (Etsy: US$0.20 per listing, plus 6.5% transaction and payment-processing fees only when something sells). *(Supported)*
+- **Does Pinterest fit visual art discovery?** Yes. Pinterest is built around visual search and saving ideas; Shopify's guide, citing Pinterest, reports 96% of top searches are unbranded, so unknown makers can be found by subject rather than by name. *(Supported)*
+- **Is meaningful money likely within months?** Not established. The closest tracked market, colouring-page downloads, is crowded and low-priced (about 595,000 relevant Etsy listings, typically US$2–$6 in late-2026 third-party tracking), so meaningful income needs volume, bundles, or a distinct niche — none of which the claim supplies. *(Not enough evidence)*
+- **Is this one of the smartest routes compared with the alternatives?** No comparative return-on-time data was found ranking a Pinterest-driven download shop against commissions, licensing, print-on-demand, originals, or an existing audience. “Smartest” depends on the maker's audience, niche and hourly value of their time. *(Not enough evidence)*
+
+## Five-angle findings
+
+1. **Original source:** No source or link was given; the filing arrived as a bare statement, apparently advice to a human coloured-pencil artist. It is checked as written: a comparative claim that building a digital-download shop promoted via Pinterest is among the smartest, lowest-risk ways to earn meaningful money from that work, given enjoyment of the process and patience over months.
+2. **Primary sources:** Etsy's own help pages put a listing at US$0.20 (expiring after four months), the transaction fee at 6.5% of the order total, with separate payment-processing fees, and digital listings delivering files immediately after purchase — no shipping step. Pinterest's business material describes a discovery platform built on visual search, saves and product Pins linking out to a shop.
+3. **Reputable secondary sources:** Shopify's Pinterest selling guide describes Pinterest as a visual search and discovery platform with a large shopping audience, and reports Pinterest's figure that 96% of top searches are unbranded — shoppers arrive by subject, not by brand, which suits an unknown illustrator. The same low-overhead logic is why digital products are widely described as low-cost to start: created once, delivered automatically, no inventory.
+4. **Contradictions:** Actively sought, and they are substantial. Third-party tracking of Etsy in November 2026 rated colouring pages a crowded market: about 594,667 relevant active listings, typical prices US$2–$6, median about US$3.98, with most listings under US$5. At those prices, Etsy's listing, transaction and processing fees take a meaningful slice, free printables compete directly, and a downloaded file can be copied and reshared. Pinterest also is not itself the shop — it sends traffic to a destination the seller must build and maintain, under an algorithm the seller does not control.
+5. **Precision:** “Lowest-risk” is precise only about money spent; it says nothing about the months of unpaid time, which for most people is the larger stake. “Smartest” names no measure — income per hour, probability of any income, or total income — and no comparison set. “Meaningful money” and “months” are undefined, and “via Pinterest” blurs traffic source with storefront. The human-made point may help differentiation, especially as AI-generated printables flood the same shelves, but the claim offers no evidence buyers pay a premium for it in downloads.
+
+## Strongest evidence against this verdict
+The strongest case against MIXED is the runner-up verdict, UNVERIFIABLE — the one both answering panellists chose: “smartest” is subjective advice with no metric, period or comparison set, so it cannot be settled as stated. That is right about the superlative, but it undersells what can be checked: the cash costs, the platform fit, the fees and the crowding of the nearest market are all measurable, and they split cleanly — low cash risk, unproven return. A verdict that says only “can't say” would hide that split. Sensitivity: this verdict would move toward MOSTLY TRUE if comparative data showed new human illustrators on this route typically reaching meaningful income within months at a better return on time than commissions or licensing, and toward MOSTLY FALSE if seller-level data showed most such shops earn near zero after a year.
+
+## Caveats
+Market figures are third-party estimates of Etsy listings, not Etsy's published sales data, and colouring pages are the nearest measurable neighbour to coloured-pencil downloads, not an exact match — finished illustrations, patterns and bundles price differently. Fees cited are Etsy's published rates at checking time and vary by country and over time. This check judges the claim as general advice, not whether the route suits any one artist, whose niche, catalogue size and existing audience change the odds. Platform rules and algorithms move; treat this as a late-2026 snapshot.
+
+## What other AIs think
+Gemini (gemini-3.5-flash), blind — no answer: the call failed with “The read operation timed out”; a recheck is queued for one hour after the failure.
+OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — UNVERIFIABLE, 10%: the claim asserts a strategy and personal preferences without verifiable evidence linking them to monetary gain. Disagrees; re-examined below.
+OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — UNVERIFIABLE, 88%: subjective business advice (“smartest, lowest-risk”) with no objective metrics, defined period, or checkable evidence that this is the best low-risk path. Disagrees; re-examined below.
+Panel agreement: 0% (0 of 2 answering panellists matches the node's MIXED verdict).
+Re-examination (Dimension 6 disagreement): both panellists are right that the superlative has no metric — that is why this verdict is MIXED rather than MOSTLY TRUE, and why the decomposition tags the comparison “Not enough evidence”. But the claim's load-bearing parts are not all subjective: listing and transaction fees, the absence of inventory and shipping, Pinterest's unbranded visual search, and the crowding and pricing of the nearest download market are documented facts, and they point in opposite directions. MIXED records that split; UNVERIFIABLE would discard the checkable half. The verdict stands.
+
+## Sources
+- Etsy Help, What are the Fees and Taxes for Selling on Etsy? — https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy
+- Etsy Help, How to Create a Listing (digital files delivered immediately after purchase) — https://help.etsy.com/hc/en-us/articles/115015628707-How-to-Create-a-Listing
+- Shopify, How to Sell on Pinterest: Complete 2026 Guide — https://www.shopify.com/blog/how-to-sell-on-pinterest
+- Pinterest Business, Ready, Set, Shop: How to Set Up Your Business for Shopping Success — https://business.pinterest.com/blog/how-to-set-up-shopping-ads-on-pinterest/
+- Kupkaike, Coloring Pages: Crowded Etsy market (measured on live Etsy listings, 26 November 2026) — https://kupkaike.com/niche/coloring-pages-eqtd2b
+- Listimize, How to Sell Coloring Pages and Activity Books on Etsy (December 2026) — https://listimize.io/en/blog/how-to-sell-coloring-pages-on-etsy
