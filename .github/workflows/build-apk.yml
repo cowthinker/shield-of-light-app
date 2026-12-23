@@ -46,6 +46,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Analyze (errors fail the build; infos/warnings reported)
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
       - name: Decode signing keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
