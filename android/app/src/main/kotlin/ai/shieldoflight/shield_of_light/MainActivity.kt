@@ -14,6 +14,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        appContext = applicationContext
 
         // App Links (v0.9.29): Dart asks once for the link that
         // launched the app and registers for later ones. The activity
@@ -29,6 +30,10 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+
+        // App version (2026-12-23): Dart reads the installed package's
+        // versionName so the displayed version can never lag the build.
+        registerAppInfoChannel(flutterEngine)
 
         // Voice filing (v0.9.29): the claim page's mic button lands
         // here; Android's own speech recognizer does the listening.
@@ -124,5 +129,27 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val VOICE_REQUEST = 7301
+
+        // Set by each activity before registering; the channel
+        // handler needs a Context for PackageManager.
+        var appContext: android.content.Context? = null
+
+        // Shared with PanelActivity, which runs its own engine.
+        fun registerAppInfoChannel(flutterEngine: FlutterEngine) {
+            val ctx = appContext ?: return
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shield/appinfo")
+                .setMethodCallHandler { call, result ->
+                    if (call.method == "getVersionName") {
+                        try {
+                            val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+                            result.success(info.versionName)
+                        } catch (e: Exception) {
+                            result.success(null)
+                        }
+                    } else {
+                        result.notImplemented()
+                    }
+                }
+        }
     }
 }
