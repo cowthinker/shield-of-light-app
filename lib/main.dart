@@ -29,9 +29,20 @@ const kIntakeUrl = 'https://intake.shieldoflight.net/submit';
 const kLibraryUrl = 'https://shieldoflight.net/library.json';
 const kLibraryIndexUrl = 'https://shieldoflight.net/library/index.json';
 const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
-// Shown on the Support page. Kept in step with pubspec.yaml's version
-// at every build (both are bumped in the same commit).
-const kAppVersion = '0.9.51';
+// The app version, read from the installed package itself
+// (PackageManager versionName, via the shield/appinfo channel) so the
+// Support line and the X-App-Version header can never lag the build
+// again — the .52 build displayed 0.9.51 because this was a hand-kept
+// constant. The fallback is only for a channel failure; keep it at the
+// staging version when bumping pubspec.yaml.
+String kAppVersion = '0.9.53';
+const _appInfoChannel = MethodChannel('shield/appinfo');
+Future<void> loadAppVersion() async {
+  try {
+    final v = await _appInfoChannel.invokeMethod<String>('getVersionName');
+    if (v != null && v.isNotEmpty) kAppVersion = v;
+  } catch (_) {}
+}
 const kAppKey = 'sk-app-fbb38022232cc6af1452b267';
 
 // Returns (status, serverError): 200 = filed; 0 = network failure (the
@@ -158,49 +169,10 @@ Future<(int, String?)> postWatchStatus(
   }
 }
 
-// Form corrections (v0.9.30): the app half of the web claim page's
-// correction form — same intake kind, same burden rules, enforced
-// by the endpoint (a specific point and evidence, each at least 20
-// characters, a valid email, a claim that is on the record). The
-// server's refusal text is surfaced verbatim, like the other posts.
-Future<(int, String?)> postCorrectionStatus(
-    int checkNumber, String point, String evidence, String email) async {
-  try {
-    final resp = await http
-        .post(
-          Uri.parse(kIntakeUrl),
-          headers: {
-            'Content-Type': 'application/json',
-            'X-App-Key': kAppKey,
-            'X-App-Version': kAppVersion,
-          },
-          body: jsonEncode({
-            'kind': 'correction',
-            'checkNumber': checkNumber,
-            'point': point,
-            'evidence': evidence,
-            'email': email,
-          }),
-        )
-        .timeout(const Duration(seconds: 15));
-    if (resp.statusCode == 200) return (200, null);
-    try {
-      final j = jsonDecode(resp.body) as Map<String, dynamic>;
-      final err = (j['error'] ?? '').toString();
-      return (resp.statusCode, err.isEmpty ? null : err);
-    } catch (_) {
-      return (resp.statusCode, null);
-    }
-  } catch (_) {
-    return (0, null);
-  }
-}
-
-
 // Report this claim/summary (Tam, 2026-12-22): policy reporting only,
 // the app twin of the web report button. Structured reasons; there is
-// deliberately no disagreement reason — that road is the correction
-// form above, with evidence. A report changes nothing by itself.
+// deliberately no disagreement reason — that road is Challenge this
+// verdict, with evidence. A report changes nothing by itself.
 // Returns (status, error, alreadyReported).
 Future<(int, String?, bool)> postReportStatus(
     String recordType, int number, String reason) async {
@@ -348,10 +320,12 @@ class ReportRecordButton extends StatelessWidget {
 }
 
 
-// Challenge this verdict (Tam, 2026-12-22): the disagreement road, beside
-// the report button on every claim and summary — the app twin of the web
-// challenge button. Disagreement must bring evidence (text and/or a link);
-// an email for the outcome is optional. Reviewed on evidence alone.
+// Challenge this verdict (Tam, 2026-12-22; promoted 2026-12-23 to
+// replace the File-a-correction button — same room, this is the door
+// that stays): the disagreement road on every claim and summary,
+// beside the report button — the app twin of the web challenge button.
+// Disagreement must bring evidence (text and/or a link); an email for
+// the outcome is optional. Reviewed on evidence alone.
 // Returns (status, error, alreadyChallenged).
 Future<(int, String?, bool)> postChallengeStatus(String recordType, int number,
     String evidence, String link, String email) async {
@@ -393,21 +367,40 @@ Future<(int, String?, bool)> postChallengeStatus(String recordType, int number,
   }
 }
 
-// The quiet challenge affordance, identical on claims and summaries.
+// The challenge affordance, identical on claims and summaries: gold
+// everywhere; on the claim detail page (prominent) it wears the
+// gold-outlined button the old File-a-correction door had.
 class ChallengeVerdictButton extends StatelessWidget {
   final String recordType; // 'claim' | 'summary'
   final int number;
+  final bool prominent;
   const ChallengeVerdictButton(
-      {super.key, required this.recordType, required this.number});
+      {super.key,
+      required this.recordType,
+      required this.number,
+      this.prominent = false});
   @override
   Widget build(BuildContext context) {
+    if (prominent) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          onPressed: () => _showChallengeSheet(context),
+          icon: const Icon(Icons.balance_outlined, color: kGold, size: 18),
+          label: const Text('Challenge this verdict',
+              style: TextStyle(color: kCream)),
+          style:
+              OutlinedButton.styleFrom(side: const BorderSide(color: kGold)),
+        ),
+      );
+    }
     return Align(
       alignment: Alignment.centerLeft,
       child: TextButton.icon(
         onPressed: () => _showChallengeSheet(context),
-        icon: const Icon(Icons.balance_outlined, color: kMuted, size: 18),
+        icon: const Icon(Icons.balance_outlined, color: kGold, size: 18),
         label: const Text('Challenge this verdict',
-            style: TextStyle(color: kMuted)),
+            style: TextStyle(color: kGold)),
       ),
     );
   }
@@ -504,136 +497,6 @@ class ChallengeVerdictButton extends StatelessWidget {
                           });
                         },
                   child: const Text('Send challenge',
-                      style: TextStyle(color: kGold)),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-
-// Tell me if this verdict moves (Tam, 2026-12-22; staged awaiting
-// gobuild): the app twin of the web claim-detail opt-in — a
-// double-opt-in email alert for one claim, one email if the verdict
-// is corrected or a refresh changes it, nothing else, ever. Nothing
-// is subscribed until the confirmation link in the inbox is clicked.
-// Wording identical to the web.
-Future<(int, String?)> postVerdictSubStatus(int number, String email) async {
-  try {
-    final resp = await http
-        .post(
-          Uri.parse('https://intake.shieldoflight.net/subscribe-verdict'),
-          headers: {
-            'Content-Type': 'application/json',
-            'X-App-Key': kAppKey,
-            'X-App-Version': kAppVersion,
-          },
-          body: jsonEncode({'number': number, 'email': email}),
-        )
-        .timeout(const Duration(seconds: 15));
-    if (resp.statusCode == 200) return (200, null);
-    try {
-      final j = jsonDecode(resp.body) as Map<String, dynamic>;
-      final err = (j['error'] ?? '').toString();
-      return (resp.statusCode, err.isEmpty ? null : err);
-    } catch (_) {
-      return (resp.statusCode, null);
-    }
-  } catch (_) {
-    return (0, null);
-  }
-}
-
-class VerdictSubButton extends StatelessWidget {
-  final int number;
-  const VerdictSubButton({super.key, required this.number});
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: TextButton.icon(
-        onPressed: () => _showVerdictSubSheet(context),
-        icon: const Icon(Icons.email_outlined, color: kGold, size: 18),
-        label: const Text('Tell me if this verdict moves',
-            style: TextStyle(color: kGold)),
-      ),
-    );
-  }
-
-  void _showVerdictSubSheet(BuildContext context) {
-    final emailCtrl = TextEditingController();
-    var sending = false;
-    String? message;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: kPanel,
-      isScrollControlled: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) => Padding(
-          padding: EdgeInsets.fromLTRB(
-              20, 16, 20, 28 + MediaQuery.of(sheetContext).viewInsets.bottom),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Tell me if this verdict moves',
-                    style: TextStyle(
-                        color: kCream,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                const Text(
-                    'One email if this verdict is corrected or a refresh changes it \u2014 nothing else, ever. No newsletter, no marketing. We first send a confirmation email; nothing is subscribed until you click its link. Your address is kept private, never published or shared, and you can unsubscribe anytime with one click, no account needed.',
-                    style: TextStyle(color: kMuted)),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
-                  style: const TextStyle(color: kCream),
-                  decoration: const InputDecoration(
-                    labelText: 'Email for the verdict-change alert',
-                    labelStyle: TextStyle(color: kMuted),
-                  ),
-                ),
-                if (message != null) ...[
-                  const SizedBox(height: 8),
-                  Text(message!, style: const TextStyle(color: kGold)),
-                ],
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: sending
-                      ? null
-                      : () async {
-                          final email = emailCtrl.text.trim();
-                          final at = email.indexOf('@');
-                          if (at < 1 ||
-                              !email.substring(at).contains('.') ||
-                              email.contains(' ')) {
-                            setSheetState(() => message =
-                                'That email does not look complete \u2014 the alert has to reach you.');
-                            return;
-                          }
-                          setSheetState(() {
-                            sending = true;
-                            message = 'Sending your confirmation email\u2026';
-                          });
-                          final (status, err) =
-                              await postVerdictSubStatus(number, email);
-                          if (!sheetContext.mounted) return;
-                          setSheetState(() {
-                            sending = false;
-                            message = status == 200
-                                ? 'One more step \u2713 \u2014 check that inbox for a confirmation link and click it to finish. Nothing is subscribed until you do. If that address was already subscribed, it stays subscribed and no new link is needed.'
-                                : (err ??
-                                    'That did not reach the Shield \u2014 please try again in a moment.');
-                          });
-                        },
-                  child: const Text('Send my confirmation email',
                       style: TextStyle(color: kGold)),
                 ),
               ],
@@ -1075,7 +938,11 @@ Future<void> recordRefreshRequest(String claim, int targetNumber) async {
 }
 
 
-void main() => runApp(const ShieldApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadAppVersion();
+  runApp(const ShieldApp());
+}
 
 // ---------- The filing panel as a real app screen ----------
 // PanelActivity (a translucent FlutterActivity) runs this entrypoint.
@@ -1086,6 +953,7 @@ void main() => runApp(const ShieldApp());
 @pragma('vm:entry-point')
 void panelMain() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadAppVersion();
   var mode = 'claim';
   try {
     mode = await ClipboardBridge.panelMode();
@@ -1462,7 +1330,12 @@ final verdictLandings = ValueNotifier<int>(0);
 // Set by _HomeShellState: resolves a claim's FULL record by number
 // (on-device cache first, then /library/claim/<n>.json). The detail
 // page uses it when it opens on a light index entry (2026-12-19).
-Future<Check?> Function(int number)? checkResolver;
+// expectTranslation (2026-12-23, Claim #066 device miss): the light
+// index said this filing was non-English, so a cached full record
+// WITHOUT a translation is stale (fetched/bundled before the
+// translation was backfilled) and must be re-fetched, not served.
+Future<Check?> Function(int number, {bool expectTranslation})?
+    checkResolver;
 
 /// Set by _HomeShellState: switch the home shell's tab (the claim
 /// detail's "File it" line returns the filer to the filing tab).
@@ -2218,7 +2091,12 @@ class Check {
               }
             : null,
         originalLanguage = (j['originalLanguage'] ?? '') as String,
-        translation = null,
+        // The light index does not carry the translation today (it
+        // rides the full record); parse it if it ever does, so the
+        // toggle cannot silently depend on which payload arrived.
+        translation = j['translation'] is Map
+            ? Map<String, dynamic>.from(j['translation'] as Map)
+            : null,
         hasConfidence = j['confidencePct'] != null;
 
   static Check? tryLightFromJson(Map<String, dynamic> j) {
@@ -2858,9 +2736,55 @@ class _HomeShellState extends State<HomeShell>
   Ticker? _lightTicker;
   int _lastLightMs = 0;
 
+  // Ghost mitigation (staged 0.9.53, 2026-12-23): the filing
+  // page's black lower half recurred on 0.9.52 after long pocket
+  // idle with the app already open, then resume; rotation
+  // repaints whole. First sighting 0.9.47 (2026-12-21), absent
+  // .48-.51. Tam, 2026-12-23 01:02 EST: "the ghost, black
+  // portion seems to match keyboard footprint." Mechanism is a
+  // GUESS until device proof: keyboard was likely up when the
+  // app was backgrounded; on resume the surface is recreated
+  // but the old keyboard/inset region is left unpainted (pure
+  // black, nav dimmed with it — content intact), or viewInsets
+  // goes stale across the backgrounding. Mitigation: force a
+  // full rebuild + repaint of the shell (a) on resume, once
+  // post-frame and again after the recreated surface settles,
+  // and (b) whenever the keyboard inset collapses to zero
+  // (didChangeMetrics), which covers dismiss-after-resume.
+  // State is preserved (no key change — filing text survives).
+  // Proof needed, both variants: (1) filing page, tap field so
+  // keyboard is up, pocket/background 30+ min, resume, dismiss
+  // keyboard, check paint; (2) keyboard already dismissed
+  // before pocketing, same idle, resume, check paint. Repeat.
+  // If the ghost survives this, the guess is wrong and the next
+  // lever is the ambient tickers / partial-repaint damage
+  // tracking.
+  double _lastKeyboardInset = 0;
+
+  @override
+  void didChangeMetrics() {
+    final view = View.of(context);
+    final inset = view.viewInsets.bottom / view.devicePixelRatio;
+    final collapsed = _lastKeyboardInset > 0 && inset == 0;
+    _lastKeyboardInset = inset;
+    if (collapsed) _forceFullRepaint();
+  }
+
+  void _forceFullRepaint() {
+    void repaint() {
+      if (!mounted) return;
+      setState(() {});
+      context.findRenderObject()?.markNeedsPaint();
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => repaint());
+    Future<void>.delayed(const Duration(milliseconds: 400), repaint);
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _forceFullRepaint();
       _cacheClipboard();
       _onResume();
       _rescueOverlaySpot();
@@ -2903,6 +2827,18 @@ class _HomeShellState extends State<HomeShell>
     orbitLight.value =
         Offset(x.clamp(0.03, 0.97).toDouble(), y.clamp(0.04, 0.96).toDouble());
   }
+
+  // Stale-enrichment guard (2026-12-23, Claim #066 device miss): a
+  // full record cached on device BEFORE a translation was backfilled
+  // must never overwrite a copy that carries one. Install-over keeps
+  // SharedPreferences, and _saveFullCache persists bundled bodies
+  // alongside fetched ones — so without this, the .51-era body of
+  // #066 (no translation) silently replaced the .52 bundled body
+  // (with translation) at startup, and the "Lire en français" toggle
+  // never appeared even though the APK carried it. Summaries were
+  // immune: they travel whole in the fresh index.
+  bool _wouldLoseTranslation(Check? existing, Check incoming) =>
+      existing?.translation != null && incoming.translation == null;
 
   Future<void> _loadChecks() async {
     final raw = await rootBundle.loadString('assets/checks.json');
@@ -2951,10 +2887,12 @@ class _HomeShellState extends State<HomeShell>
         map.forEach((k, v) {
           final n = int.tryParse(k);
           if (n != null && v is String) {
-            _fullBodies[n] = v;
             final c =
                 Check.tryFromJson(jsonDecode(v) as Map<String, dynamic>);
-            if (c != null) _full[n] = c;
+            if (c != null && !_wouldLoseTranslation(_full[n], c)) {
+              _fullBodies[n] = v;
+              _full[n] = c;
+            }
           }
         });
       } catch (_) {}
@@ -3016,8 +2954,17 @@ class _HomeShellState extends State<HomeShell>
           newVerdict = true;
         }
       }
-      for (final c in checks) {
-        _full[c.number] = c;
+      // Same stale-enrichment guard as the cached-fulls load: a
+      // cached whole-library copy from before a translation existed
+      // must not replace a bundled copy that carries it (the live
+      // fallback fetch always carries it, so this only bites cache).
+      for (var i = 0; i < checks.length; i++) {
+        final c = checks[i];
+        if (_wouldLoseTranslation(_full[c.number], c)) {
+          checks[i] = _full[c.number]!;
+        } else {
+          _full[c.number] = c;
+        }
       }
       if (mounted) {
         setState(() {
@@ -3103,23 +3050,36 @@ class _HomeShellState extends State<HomeShell>
     } catch (_) {}
   }
 
-  Future<Check?> _resolveFullCheck(int number) async {
+  Future<Check?> _resolveFullCheck(int number,
+      {bool expectTranslation = false}) async {
     final have = _full[number];
-    if (have != null) return have;
+    // A cached full record is served as-is EXCEPT when the index
+    // says this filing was non-English and the cached copy carries
+    // no translation: that copy predates the backfill (Claim #066,
+    // 2026-12-23) and is re-fetched. This also covers a future
+    // genuinely-French claim older than the bundled newest-50,
+    // whose only on-device copy could be a stale cache entry.
+    if (have != null &&
+        (!expectTranslation || have.translation != null)) {
+      return have;
+    }
     try {
       final resp = await http
           .get(Uri.parse('$kLibraryClaimBase$number.json'))
           .timeout(const Duration(seconds: 8));
-      if (resp.statusCode != 200) return null;
+      if (resp.statusCode != 200) return have;
       final c =
           Check.tryFromJson(jsonDecode(resp.body) as Map<String, dynamic>);
-      if (c == null) return null;
-      _full[number] = c;
-      _fullBodies[number] = resp.body;
-      _saveFullCache();
-      return c;
+      if (c == null) return have;
+      if (!_wouldLoseTranslation(have, c)) {
+        _full[number] = c;
+        _fullBodies[number] = resp.body;
+        _saveFullCache();
+        return c;
+      }
+      return have;
     } catch (_) {
-      return null;
+      return have;
     }
   }
 
@@ -4041,6 +4001,10 @@ class _HomeShellState extends State<HomeShell>
     }
 
     return Scaffold(
+      // Explicit (was the default): body must shrink for the
+      // keyboard and regrow on dismissal — see ghost note at
+      // _forceFullRepaint.
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         actions: [
           IconButton(
@@ -5187,7 +5151,7 @@ class _WatchButtonState extends State<_WatchButton> {
             style: TextStyle(color: kCream)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text(
-              'Get an email when this claim is refreshed or corrected. Your email is used only for those updates, nothing else.',
+              'Get an email when this claim is refreshed or corrected — nothing else, ever. A confirmation email comes first. Stop anytime by tapping Watching again here, or with the personal unwatch link in every email. Your email is used only for those updates.',
               style: TextStyle(color: kMuted)),
           const SizedBox(height: 12),
           TextField(
@@ -5271,153 +5235,8 @@ class _WatchButtonState extends State<_WatchButton> {
       ),
       const SizedBox(height: 4),
       const Text(
-          'Get an email when this claim is refreshed or corrected. Nothing else.',
+          'Get an email when this claim is refreshed or corrected. Nothing else. Every email carries an unwatch link.',
           style: TextStyle(color: kMuted, fontSize: 12)),
-    ]);
-  }
-}
-
-// The correction form on the claim detail page (v0.9.30) — the app
-// half of the web form. The burden is the node's: name the exact
-// statement, give the evidence, leave an email for the outcome.
-// Local checks mirror the endpoint's own sentences; the endpoint
-// still has the final word and its refusals surface verbatim.
-class CorrectionForm extends StatefulWidget {
-  final int checkNumber;
-  const CorrectionForm({super.key, required this.checkNumber});
-  @override
-  State<CorrectionForm> createState() => _CorrectionFormState();
-}
-
-class _CorrectionFormState extends State<CorrectionForm> {
-  final _point = TextEditingController();
-  final _evidence = TextEditingController();
-  final _email = TextEditingController();
-  bool _open = false;
-  bool _busy = false;
-  bool _sent = false;
-
-  @override
-  void initState() {
-    super.initState();
-    SharedPreferences.getInstance().then((prefs) {
-      final saved = prefs.getString('watchEmail') ?? '';
-      if (saved.isNotEmpty && mounted && _email.text.isEmpty) {
-        _email.text = saved;
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _point.dispose();
-    _evidence.dispose();
-    _email.dispose();
-    super.dispose();
-  }
-
-  void _complain(String msg) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(msg)));
-  }
-
-  Future<void> _send() async {
-    final point = _point.text.trim();
-    final evidence = _evidence.text.trim();
-    final email = _email.text.trim();
-    if (point.length < 20) {
-      _complain(
-          'Say exactly which statement you believe is wrong \u2014 a correction needs a specific point, in your own words.');
-      return;
-    }
-    if (evidence.length < 20) {
-      _complain(
-          'Give the evidence \u2014 the source or link that shows the point. A correction is checked against evidence, just like a claim.');
-      return;
-    }
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      _complain(
-          'A valid email is needed for a correction \u2014 the outcome has to reach you.');
-      return;
-    }
-    setState(() => _busy = true);
-    final (status, err) =
-        await postCorrectionStatus(widget.checkNumber, point, evidence, email);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (status == 426) {
-      await showVersionRetiredDialog(context);
-      return;
-    }
-    if (status != 200) {
-      _complain(err ??
-          'That did not reach the Shield \u2014 please try again in a moment.');
-      return;
-    }
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('watchEmail', email);
-    if (!mounted) return;
-    setState(() => _sent = true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_sent) {
-      return const Text(
-          'Thank you \u2014 your correction is in the queue. It will be checked against the evidence, in arrival order, and the outcome emailed to you. If it holds up, the fix goes on the public record.',
-          style: TextStyle(color: kCream, height: 1.35));
-    }
-    if (!_open) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: OutlinedButton.icon(
-          onPressed: () => setState(() => _open = true),
-          icon: const Icon(Icons.edit_note, color: kGold, size: 18),
-          label: const Text('File a correction',
-              style: TextStyle(color: kCream)),
-          style:
-              OutlinedButton.styleFrom(side: const BorderSide(color: kGold)),
-        ),
-      );
-    }
-    InputDecoration field(String hint) => InputDecoration(
-          hintText: hint,
-          hintStyle: const TextStyle(color: kMuted),
-          filled: true,
-          fillColor: kPanel,
-          border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none),
-        );
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      TextField(
-        controller: _point,
-        maxLines: 3,
-        style: const TextStyle(color: kCream),
-        decoration: field('Exactly which statement is wrong'),
-      ),
-      const SizedBox(height: 10),
-      TextField(
-        controller: _evidence,
-        maxLines: 3,
-        style: const TextStyle(color: kCream),
-        decoration: field('The evidence \u2014 a source or link'),
-      ),
-      const SizedBox(height: 10),
-      TextField(
-        controller: _email,
-        keyboardType: TextInputType.emailAddress,
-        style: const TextStyle(color: kCream),
-        decoration: field('Email for the outcome'),
-      ),
-      const SizedBox(height: 10),
-      OutlinedButton.icon(
-        onPressed: _busy ? null : _send,
-        icon: const Icon(Icons.send, color: kGold, size: 18),
-        label: Text(_busy ? 'Sending\u2026' : 'Send the correction',
-            style: const TextStyle(color: kCream)),
-        style: OutlinedButton.styleFrom(side: const BorderSide(color: kGold)),
-      ),
     ]);
   }
 }
@@ -5449,11 +5268,29 @@ class _CheckDetailPageState extends State<CheckDetailPage>
   bool _resolving = false;
   int _resolveAttempts = 0;
   Timer? _resolveTimer;
+  // Whether this record SHOULD carry a translation: the light index
+  // entry (or the record in hand) says the filing was non-English.
+  // Retained across the light→full swap, because a stale full record
+  // fetched before the backfill says nothing (Claim #066, 2026-12-23).
+  late bool _expectTranslation;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _expectTranslation = widget.check.originalLanguage.isNotEmpty ||
+        widget.check.translation != null;
+    if (!_expectTranslation) {
+      // Opened on a stale full record directly: ask the loaded
+      // library's light entry, which carries originalLanguage.
+      for (final c in libraryProvider?.call() ?? const <Check>[]) {
+        if (c.number == widget.check.number &&
+            c.originalLanguage.isNotEmpty) {
+          _expectTranslation = true;
+          break;
+        }
+      }
+    }
     _attemptResolve();
   }
 
@@ -5474,19 +5311,23 @@ class _CheckDetailPageState extends State<CheckDetailPage>
   // re-entered \u2014 the #059 evidence-layer miss (2026-12-20, .38).
   // Now: retry on app resume, plus two timed retries, while the
   // record in hand is still the summary.
+  bool get _needsResolve =>
+      _check.isLight ||
+      (_expectTranslation && _check.translation == null);
+
   void _attemptResolve() {
-    if (!_check.isLight || _resolving) return;
+    if (!_needsResolve || _resolving) return;
     final r = checkResolver;
     if (r == null) return;
     _resolving = true;
     _resolveAttempts++;
-    r(_check.number).then((full) {
+    r(_check.number, expectTranslation: _expectTranslation).then((full) {
       if (!mounted) return;
       setState(() {
         _resolving = false;
         if (full != null) _check = full;
       });
-      if (full == null && _resolveAttempts < 3) {
+      if (_needsResolve && _resolveAttempts < 3) {
         _resolveTimer =
             Timer(Duration(seconds: _resolveAttempts == 1 ? 5 : 15), () {
           if (mounted) _attemptResolve();
@@ -5718,7 +5559,6 @@ class _CheckDetailView extends StatelessWidget {
         ],
         const SizedBox(height: 12),
         _WatchButton(checkNumber: check.number),
-        VerdictSubButton(number: check.number),
         const SizedBox(height: 4),
         Align(
           alignment: Alignment.centerLeft,
@@ -5952,15 +5792,13 @@ class _CheckDetailView extends StatelessWidget {
         const SizedBox(height: 24),
         const _H('Think we got something wrong?'),
         const Text(
-            'Corrections are verified against evidence, in arrival order \u2014 they never jump the queue. If one holds up, the fix is published on the record, where everyone can see it.',
+            'Disagreement is welcome here \u2014 but it must bring evidence. A challenge is reviewed on its evidence alone; if it holds up, the fix is published on the record, where everyone can see it.',
             style: TextStyle(color: kCream)),
         const SizedBox(height: 10),
-        CorrectionForm(checkNumber: check.number),
+        ChallengeVerdictButton(
+            recordType: 'claim', number: check.number, prominent: true),
         const SizedBox(height: 10),
-        Wrap(children: [
-          ChallengeVerdictButton(recordType: 'claim', number: check.number),
-          ReportRecordButton(recordType: 'claim', number: check.number),
-        ]),
+        ReportRecordButton(recordType: 'claim', number: check.number),
         const SizedBox(height: 24),
         Center(
           child: Text.rich(
@@ -8062,6 +7900,16 @@ class CalibrationPage extends StatelessWidget {
     final perDay = dates.isEmpty ? 0.0 : n / dates.length;
     final meanC = _mean(confs);
     final meanA = _mean(agree);
+    // Error rate, three ways (Tam, 2026-12-23), mirroring web:
+    // corrections alone, proven errors combined, confidence-implied.
+    String pct2(num a, int b) =>
+        b == 0 ? '\u2014' : '${(100 * a / b).toStringAsFixed(2)}%';
+    final expectedWrong =
+        confs.fold<double>(0, (sum, c) => sum + (100 - c) / 100);
+    final proven = nk + changed.length;
+    final changedPairs = changed.isEmpty
+        ? 'none yet'
+        : changed.map((c) => '#${c.refreshOf} \u2192 #${c.number}').join('; ');
 
     final cards = <(String, String)>[
       ('$n', 'Claims checked'),
@@ -8157,7 +8005,56 @@ class CalibrationPage extends StatelessWidget {
         }),
         _panel('What calibration means here', [
           _note(
-              'Every verdict carries a confidence, and a confidence is a promise: say 90% often enough and roughly nine in ten should hold. This page is where those promises are kept honest \u2014 verdicts by kind, the confidence spread, corrections and how often they bite, refreshes that changed a verdict, and how often blind panellists agreed with us. It is computed from the record itself, never hand-kept, and it shows the unflattering parts on purpose. Corrections are published, never buried. Judge us by this page.'),
+              'Every verdict carries a confidence, and a confidence is a promise: say 90% often enough and roughly nine in ten should hold. This page is where those promises are kept honest \u2014 verdicts by kind, the confidence spread, corrections and how often they bite, our error rate counted three ways, refreshes that changed a verdict, and how often blind panellists agreed with us. It is computed from the record itself, never hand-kept, and it shows the unflattering parts on purpose. Corrections are published, never buried. Judge us by this page.'),
+        ]),
+        _panel('Our error rate, three ways', [
+          _note(
+              'There is no single honest number for how often we are wrong, so we show three \u2014 and the gap between them is the honest part.'),
+          for (final (label, rate, meaning) in <(String, String, String)>[
+            (
+              '1. Corrections alone',
+              pct2(nk, n),
+              '$nk corrections over $n claims (${pct2(nk, confs.length)} of the ${confs.length} verdicts we scored ourselves). This counts only errors we have caught and published \u2014 a floor, not the whole truth.'
+            ),
+            (
+              '2. Proven errors',
+              pct2(proven, n),
+              'Add the ${changed.length} refresh${changed.length == 1 ? '' : 'es'} that changed a verdict ($changedPairs; ${changed.length} of ${refreshes.length} refreshes, ${pct2(changed.length, refreshes.length)}): $proven proven errors over $n claims. Still only the errors that surfaced.'
+            ),
+            (
+              '3. Confidence-implied',
+              pct2(expectedWrong, confs.length),
+              'Our own confidences predict more: adding up (1 \u2212 confidence) over the ${confs.length} scored verdicts expects \u2248${expectedWrong.toStringAsFixed(2)} of them to be wrong. If our confidence is calibrated, some wrong verdicts likely still sit in the record uncaught.'
+            ),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                          child: Text(label,
+                              style: const TextStyle(
+                                  color: kCream,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.bold))),
+                      Text(rate,
+                          style: const TextStyle(
+                              color: kGold,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold)),
+                    ]),
+                    const SizedBox(height: 3),
+                    Text(meaning,
+                        style: const TextStyle(
+                            color: Color(0xFFC9C2AE),
+                            fontSize: 13.5,
+                            height: 1.5)),
+                  ]),
+            ),
+          _note(
+              'One number alone would hide that gap: corrections flatter us, confidence accuses us, and the truth is being hunted somewhere between. As corrections and refreshes accumulate, watch the three numbers converge \u2014 or not. That convergence, or its absence, is the calibration story.'),
         ]),
         _panel('Verdicts', [
           for (final v in _vorder)
@@ -8325,9 +8222,9 @@ class SupportPage extends StatelessWidget {
           selectionHandleColor: kGold,
           cursorColor: kGold),
       child: ListView(padding: const EdgeInsets.all(16), children: [
-      const Center(
+      Center(
         child: Text('Shield of Light \u00b7 Version $kAppVersion',
-            style: TextStyle(color: kCream, fontSize: 13)),
+            style: const TextStyle(color: kCream, fontSize: 13)),
       ),
       const SizedBox(height: 6),
       Center(
@@ -8437,8 +8334,8 @@ class SupportPage extends StatelessWidget {
           'Every claim and every summary carries a report button, for the things a verdict cannot fix: unmasked abuse or a slur, a private person targeted, personal information exposed, spam or manipulation, or a legal concern. Those are the only reasons it accepts. A report changes nothing by itself \u2014 no hiding, no badge, no verdict moved \u2014 it is reviewed against those policy rules only, and outcomes are published in aggregate. Think a verdict is wrong? That is not a report \u2014 challenge it, with evidence, and if it holds, the fix goes on the record.'),
       _Rule('A verdict can be challenged \u2014 with evidence',
           'Every claim and every summary carries a challenge button beside its report button. Disagreement is welcome, but it must bring evidence: a source, a link, or the fact we got wrong and how you know. A challenge is reviewed on its evidence alone, never on how many arrive. It ends one of three ways \u2014 the verdict stands, a correction goes on the record, or the claim is checked again and published under a new number. Nothing is ever edited silently, and if you leave an email, the outcome reaches you there.'),
-      _Rule('If a verdict moves, you can hear it first-hand',
-          'Every claim carries \u201cTell me if this verdict moves\u201d: leave an email, confirm it from your inbox, and you get one email if that verdict is corrected or a refresh changes it \u2014 nothing else, ever. No newsletter, no marketing. Your address is kept private, never published or shared, and every email carries a one-click unsubscribe that deletes it. A change in confidence alone does not trigger an email; the verdict itself must move, or a correction must be published.'),
+      _Rule('Keep watch, and we\u2019ll tell you',
+          'Every claim carries \u201cWatch this\u201d: leave an email and you get one email when that check is refreshed or corrected \u2014 nothing else, ever. No newsletter, no marketing. Your address is kept private, never published or shared, and every email carries your personal unwatch link. One mechanism, on purpose: watching is how a verdict tells you it moved.'),
       _Rule('The record is kept in English',
           'File in another language and your claim is quoted exactly as you wrote it, answered in English like every other record \u2014 with a button on the record, labelled in your language, to read the whole check in that language. The translation is made when the verdict is published and kept with the record; the English record remains the one of record. Summaries follow the same rule.'),
       _Rule('Nothing is ever deleted',
@@ -8448,9 +8345,9 @@ class SupportPage extends StatelessWidget {
       _Rule('Clickbait is summarised, not amplified',
           'Paste a link whose headline is teasing you \u2014 in the Clickbait Summary section, under "Spoil the bait" \u2014 and the Shield reads the piece itself. You get the answer the headline hid, first; then the honest catch, what the headline inflated or left out; then a bait verdict: DELIVERS when the piece pays its headline off, REAL, BUT INFLATED when something real is oversold, EMPTY when there is nothing under the headline at all, and COULDN\u2019T READ IT when the page won\u2019t open \u2014 said plainly rather than guessed at. Every summary is published in The Spoils, signed \u2014 Summarised by Shield of Light, so you don\u2019t have to click. The summary is meant to replace the click, not feed it.'),
       _Rule('No accounts, no tracking, no rewards',
-          'Filing needs no account. An email is used only to send your verdict, and only if you ask. There is no token and no payment for verdicts \u2014 the only incentive is getting it right.'),
+          'Filing needs no account. An email is used only for what you asked of it \u2014 your verdict, a watch update, a challenge outcome \u2014 and nothing else. There is no token and no payment for verdicts \u2014 the only incentive is getting it right.'),
       _Rule('We publish our own score',
-          'Every verdict carries a confidence, and a confidence is a promise. The calibration scoreboard shows how those promises are holding: verdicts by kind, the confidence spread, corrections and how often they bite, refreshes that changed a verdict, and how often blind panellists agreed with us. It is computed from the record itself and refreshed with every publish \u2014 including the unflattering parts. Judge us by it.'),
+          'Every verdict carries a confidence, and a confidence is a promise. The calibration scoreboard shows how those promises are holding: verdicts by kind, the confidence spread, corrections and how often they bite, our error rate counted three ways, refreshes that changed a verdict, and how often blind panellists agreed with us. It is computed from the record itself and refreshed with every publish \u2014 including the unflattering parts. Judge us by it.'),
       _Rule('Timestamps on everything',
           'Every verdict shows the date and time it was reached (Montreal time), so you can judge for yourself how fresh it is.'),
         ],
@@ -8473,7 +8370,7 @@ class SupportPage extends StatelessWidget {
               color: kCream, fontSize: 20, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text(
-          'Feedback, corrections, and questions. Think we got something wrong? Every claim\u2019s page now carries a correction form \u2014 open the claim and scroll to \u201cThink we got something wrong?\u201d. Each correction is checked against the evidence, and when one holds, the fix goes on the public corrections record. Before filing, consider the re-check button on the claim\u2019s page for an updated refresh. Email still works too \u2014 a correction just needs the claim, the point, and the evidence.',
+          'Feedback, corrections, and questions. Think we got something wrong? Every claim and every summary carries a \u201cChallenge this verdict\u201d button \u2014 open the record and bring the evidence that contradicts it. A challenge is reviewed on its evidence alone, and when one holds, the fix goes on the public corrections record. Before challenging, consider the re-check button on the claim\u2019s page for an updated refresh. Email still works too \u2014 a correction just needs the claim, the point, and the evidence.',
           style: TextStyle(color: kCream)),
       const SizedBox(height: 8),
       InkWell(
