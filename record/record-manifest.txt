@@ -1,4 +1,4 @@
 Shield of Light — public record signature
-library.json sha256: 6b075735402f15a87bf2d0307645e1a0c66037817ddb9a43e485b233abc383ca
-claims: 73 · summaries: 14 · corrections: 2
-signed: 2026-12-24T12:48:41Z
+library.json sha256: aac1b05993020b461f102f1e681f4c662e82dd337173783a7d9877904c489c28
+claims: 74 · summaries: 14 · corrections: 2
+signed: 2026-12-28T12:49:13Z
