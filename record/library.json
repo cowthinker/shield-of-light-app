@@ -1,6 +1,160 @@
 {
  "checks": [
   {
+   "number": 75,
+   "claim": "Nicolas Sarkozy est-il un politicien corrompu ?",
+   "verdict": "MOSTLY TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 92,
+   "checkedDate": "2026-12-28",
+   "checkedAt": "2026-12-28T17:17:26-05:00",
+   "filedAt": "2026-12-28T21:58:39.205Z",
+   "form": "polar-question",
+   "volatile": true,
+   "restatement": "Mostly yes. Nicolas Sarkozy, president of France from 2007 to 2012, has a final French conviction for corruption and influence peddling: on 18 December 2024 the Court of Cassation, France's highest court, upheld the appeal-court verdict and the three-year sentence (one year to be served under electronic monitoring), and said the convictions and sentences were therefore final. A second conviction, for illegal financing of his 2012 re-election campaign, also became final on 26 November 2025. In the separate Libya case, a Paris appeals court on 30 November 2026 upheld a five-year prison sentence for criminal conspiracy over efforts to secure Libyan campaign money, while acquitting him of passive corruption and other charges; that case still awaits the Court of Cassation. The answers combine as follows: a final corruption conviction answers the question's core in the affirmative, the second final conviction and the Libya conspiracy verdict reinforce it, and his denials and acquittals on some charges are why the label is MOSTLY YES rather than an unqualified YES about his whole career.",
+   "questions": [
+    {
+     "q": "Has Sarkozy been finally convicted of corruption?",
+     "a": "Yes. On 18 December 2024 the Court of Cassation upheld his conviction for corruption and influence peddling (trying to bribe a magistrate for information about a case involving him) and said the convictions and sentences were final.",
+     "tag": "Supported"
+    },
+    {
+     "q": "Are there other final convictions?",
+     "a": "Yes. On 26 November 2025 the Court of Cassation made final his conviction for illegal financing of his 2012 re-election campaign, with a one-year sentence, half suspended.",
+     "tag": "Supported"
+    },
+    {
+     "q": "What is the status of the Libya campaign-money case?",
+     "a": "On 30 November 2026 the Paris Court of Appeal upheld a five-year prison sentence for criminal conspiracy over efforts to secure Libyan campaign money, acquitted him of passive corruption and other charges, and he remains free pending the Court of Cassation.",
+     "tag": "Supported"
+    },
+    {
+     "q": "Does he accept this, and was he acquitted of anything?",
+     "a": "No — he has consistently denied wrongdoing, said he would go to the European Court of Human Rights in the corruption case, and was acquitted of several charges in the Libya case.",
+     "tag": "Supported"
+    }
+   ],
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The filing is a bare question in French — \"Is Nicolas Sarkozy a corrupt politician?\" — with no link or source. It is checked as a yes-or-no question about a named former head of state, on the public legal record."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The Court of Cassation's own statement of 18 December 2024, reported the same day, said it upheld the Court of Appeal decision finding Sarkozy guilty of corruption and influence peddling and that \"the convictions and sentences are therefore final\". The court likewise stated on 26 November 2025 that it upheld the illegal-campaign-financing conviction, making it definitive with no further appeal possible in France."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "AP reporting (via NPR) records that a Paris court in 2021 and an appeals court in 2023 both found Sarkozy guilty of corruption and influence peddling for trying to bribe a magistrate in exchange for information about a legal case implicating him, with a three-year sentence, one year under electronic monitoring. AP also reported the Bygmalion campaign overspend — nearly 43 million euros against a 22.5 million euro limit, hidden through false invoicing — and OCCRP reported the 30 November 2026 Paris appeals ruling upholding the five-year Libya criminal-conspiracy sentence, a 100,000-euro fine and a five-year ban from public office, with Sarkozy free pending a further appeal."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought. Sarkozy denies wrongdoing in every case, called the Libya verdict a scandal, and said he would seek the European Court of Human Rights in the corruption case; that route does not suspend the final French conviction. He was acquitted in the Libya case of passive corruption, illegal campaign financing and receiving embezzled Libyan funds — the appeals court found evidence of a corrupt pact but could not convict on passive corruption because of presidential immunity. In Bygmalion he was not accused of running the false-billing system himself, but was convicted as its beneficiary. None of this erases the final corruption conviction; it limits how far the word \"corrupt\" can be stretched beyond it."
+    },
+    {
+     "angle": "Precision",
+     "text": "\"Corrupt politician\" is a characterisation, not a charge. The precise, checkable core — has a court finally convicted him of corruption? — is yes. The broader reading, that his whole career was corrupt, goes beyond what any single verdict establishes, which is why the answer is MOSTLY YES and not an unqualified YES. The Libya conspiracy conviction is not yet final and is not counted as a corruption conviction; he was acquitted of the corruption charge there."
+    }
+   ],
+   "counterEvidence": "The strongest case against MOSTLY YES is the runner-up verdict, CAN'T SAY — the position one panellist took — on the ground that \"corrupt\" is a subjective label no verdict can settle, that Sarkozy maintains his innocence, and that he was acquitted of the corruption charge in the largest case, Libya. That case fails on its premise: a final conviction for the offence of corruption is an official fact, not an opinion, and it survived trial, appeal and France's highest court. The acquittals and denials are real and are recorded above; they argue for MOSTLY rather than unqualified, not for silence. Sensitivity: this verdict would move toward CAN'T SAY or lower only if the final corruption conviction were overturned or annulled by a competent court; it would move to an unqualified YES if the Libya case ended in a final corruption-related conviction rather than an acquittal on that charge.",
+   "sensitivity": "This verdict would move toward CAN'T SAY or lower only if the final corruption conviction were overturned or annulled by a competent court; it would move to an unqualified YES if the Libya case ended in a final corruption-related conviction rather than an acquittal on that charge.",
+   "caveats": "This is a snapshot at 28 December 2026. The Libya criminal-conspiracy conviction awaits the Court of Cassation, which reviews points of law and could take a year or longer; Sarkozy remains free meanwhile, and that sentence is not counted here as final. A European Court of Human Rights application in the corruption case would not itself overturn the French conviction. This record answers the question on court outcomes; it is not a judgement on every policy or act of his presidency.",
+   "sources": [
+    {
+     "label": "AP via NPR/WAMC, France's highest court upholds corruption conviction of ex-President Nicolas Sarkozy (18–19 December 2024)",
+     "url": "https://www.wamc.org/2024-12-19/frances-highest-court-upholds-corruption-conviction-of-ex-president-nicolas-sarkozy"
+    },
+    {
+     "label": "Anticor, La condamnation de Nicolas Sarkozy : un recul de l'impunité (20 December 2024)",
+     "url": "https://www.anticor.org/2024/12/20/la-condamnation-de-nicolas-sarkozy-un-recul-de-limpunite-dans-un-contexte-degrade/?hilite=Vinci"
+    },
+    {
+     "label": "AP, France's top court upholds Sarkozy's conviction for illegal campaign financing in 2012 (26 November 2025)",
+     "url": "https://my.gvtc.com/news/read/article/the_associated_press-what_to_know_about_french_expresident_sarkozys_lat-ap/vendor/The%20Associated%20Press"
+    },
+    {
+     "label": "OCCRP, French Appeals Court Upholds Ex-President Sarkozy's 5-Year Sentence Over Libyan Funding (30 November 2026)",
+     "url": "https://www.occrp.org/en/news/french-appeals-court-upholds-ex-president-sarkozys-5-year-sentence-over-libyan-funding"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — no verdict: the call failed (\"The read operation timed out\"); a recheck is queued for one hour after the failure, and the panel proceeded without it. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — CAN'T SAY, 85%: it said there is no verifiable evidence or official record and that the claim is a subjective judgment. Disagrees with this node's MOSTLY YES; re-examined below. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — YES, 80%: French courts convicted Sarkozy of corruption and influence peddling and separately of illegal campaign financing, which it took as reliable evidence. Disagrees with this node's MOSTLY YES on strength only; re-examined below. Panel agreement: 0% (0 of 2 answering panellists match the node's MOSTLY YES verdict). Re-examination (Dimension 6 disagreement): Liquid's premise is wrong on the record — a final French corruption conviction is an official, checkable fact, so CAN'T SAY does not stand. Nemotron's evidence is the same evidence this node relies on; the difference is the label. This node keeps MOSTLY YES because \"a corrupt politician\" is a broader characterisation than the single final corruption conviction, and Sarkozy denies wrongdoing and was acquitted of some charges. The verdict moves only on evidence, never on a panellist's vote.",
+   "aiAgreementPct": 0,
+   "originalLanguage": "fr",
+   "translation": {
+    "language": "fr",
+    "languageName": "français",
+    "buttonLabel": "Lire en français",
+    "backLabel": "Read in English",
+    "verdictLabel": "PLUTÔT OUI",
+    "confidenceLabel": "Élevée",
+    "restatement": "Plutôt oui. Nicolas Sarkozy, président de la France de 2007 à 2012, a une condamnation française définitive pour corruption et trafic d'influence : le 18 décembre 2024, la Cour de cassation, la plus haute juridiction française, a confirmé le verdict de la cour d'appel et la peine de trois ans (dont un an sous surveillance électronique), et a dit que les condamnations et les peines étaient donc définitives. Une deuxième condamnation, pour financement illégal de sa campagne de réélection de 2012, est aussi devenue définitive le 26 novembre 2025. Dans l'affaire libyenne distincte, une cour d'appel parisienne a confirmé le 30 novembre 2026 une peine de cinq ans de prison pour association de malfaiteurs liée aux efforts pour obtenir de l'argent de campagne libyen, tout en l'acquittant de corruption passive et d'autres charges ; cette affaire attend encore la Cour de cassation. Les réponses se combinent ainsi : une condamnation définitive pour corruption répond au cœur de la question par l'affirmative, la deuxième condamnation définitive et le verdict de conspiration libyen la renforcent, et ses dénégations et acquittements sur certaines charges expliquent pourquoi l'étiquette est PLUTÔT OUI plutôt qu'un OUI sans réserve sur toute sa carrière.",
+    "evidence": [
+     {
+      "angle": "Source d'origine",
+      "text": "Le dépôt est une simple question en français — « Nicolas Sarkozy est-il un politicien corrompu ? » — sans lien ni source. Elle est vérifiée comme une question oui-ou-non sur un ancien chef d'État nommé, au regard du dossier juridique public."
+     },
+     {
+      "angle": "Sources primaires",
+      "text": "Le communiqué même de la Cour de cassation du 18 décembre 2024, rapporté le jour même, disait qu'elle confirmait la décision de la cour d'appel déclarant Sarkozy coupable de corruption et de trafic d'influence et que « les condamnations et les peines sont donc définitives ». La cour a de même déclaré le 26 novembre 2025 qu'elle confirmait la condamnation pour financement illégal de campagne, la rendant définitive sans autre recours possible en France."
+     },
+     {
+      "angle": "Sources secondaires réputées",
+      "text": "L'Associated Press (via NPR) rapporte qu'un tribunal parisien en 2021 et une cour d'appel en 2023 ont tous deux déclaré Sarkozy coupable de corruption et de trafic d'influence pour avoir tenté de soudoyer un magistrat en échange d'informations sur une affaire judiciaire le concernant, avec une peine de trois ans, dont un an sous surveillance électronique. L'AP a aussi rapporté le dépassement de campagne Bygmalion — près de 43 millions d'euros contre une limite de 22,5 millions, caché par de fausses factures — et l'OCCRP a rapporté la décision d'appel parisienne du 30 novembre 2026 confirmant la peine de cinq ans pour association de malfaiteurs dans l'affaire libyenne, une amende de 100 000 euros et une interdiction de fonction publique de cinq ans, Sarkozy restant libre en attendant un autre recours."
+     },
+     {
+      "angle": "Contradictions",
+      "text": "Activement recherchées. Sarkozy nie tout acte répréhensible dans chaque affaire, a qualifié le verdict libyen de scandale, et a dit qu'il saisirait la Cour européenne des droits de l'homme dans l'affaire de corruption ; cette voie ne suspend pas la condamnation française définitive. Il a été acquitté dans l'affaire libyenne de corruption passive, de financement illégal de campagne et de recel de fonds libyens détournés — la cour d'appel a trouvé des preuves d'un pacte de corruption mais ne pouvait pas le condamner pour corruption passive en raison de l'immunité présidentielle. Dans Bygmalion, il n'était pas accusé d'avoir lui-même fait fonctionner le système de fausse facturation, mais a été condamné comme son bénéficiaire. Rien de cela n'efface la condamnation définitive pour corruption ; cela limite jusqu'où le mot « corrompu » peut être étendu au-delà."
+     },
+     {
+      "angle": "Précision",
+      "text": "« Politicien corrompu » est une caractérisation, pas une charge. Le cœur précis et vérifiable — un tribunal l'a-t-il définitivement condamné pour corruption ? — est oui. La lecture plus large, selon laquelle toute sa carrière était corrompue, va au-delà de ce qu'un seul verdict établit, ce qui explique pourquoi la réponse est PLUTÔT OUI et non un OUI sans réserve. La condamnation pour conspiration libyenne n'est pas encore définitive et n'est pas comptée comme une condamnation pour corruption ; il y a été acquitté de la charge de corruption."
+     }
+    ],
+    "counterEvidence": "Le meilleur argument contre PLUTÔT OUI est le verdict suivant, IMPOSSIBLE À DIRE — la position prise par un panéliste — au motif que « corrompu » est une étiquette subjective qu'aucun verdict ne peut trancher, que Sarkozy maintient son innocence, et qu'il a été acquitté de la charge de corruption dans la plus grande affaire, la Libye. Cet argument échoue sur sa prémisse : une condamnation définitive pour l'infraction de corruption est un fait officiel, pas une opinion, et elle a survécu au procès, à l'appel et à la plus haute juridiction française. Les acquittements et dénégations sont réels et sont consignés ci-dessus ; ils plaident pour PLUTÔT plutôt que sans réserve, pas pour le silence. Sensibilité : ce verdict ne bougerait vers IMPOSSIBLE À DIRE ou plus bas que si la condamnation définitive pour corruption était renversée ou annulée par un tribunal compétent ; il bougerait vers un OUI sans réserve si l'affaire libyenne se terminait par une condamnation définitive liée à la corruption plutôt qu'un acquittement sur cette charge.",
+    "sensitivity": "Ce verdict ne bougerait vers IMPOSSIBLE À DIRE ou plus bas que si la condamnation définitive pour corruption était renversée ou annulée par un tribunal compétent ; il bougerait vers un OUI sans réserve si l'affaire libyenne se terminait par une condamnation définitive liée à la corruption plutôt qu'un acquittement sur cette charge.",
+    "caveats": "Ceci est un instantané au 28 décembre 2026. La condamnation pour association de malfaiteurs dans l'affaire libyenne attend la Cour de cassation, qui examine les points de droit et pourrait prendre un an ou plus ; Sarkozy reste libre entre-temps, et cette peine n'est pas comptée ici comme définitive. Une requête devant la Cour européenne des droits de l'homme dans l'affaire de corruption ne renverserait pas par elle-même la condamnation française. Ce dossier répond à la question sur les décisions des tribunaux ; ce n'est pas un jugement sur chaque politique ou acte de sa présidence.",
+    "questions": [
+     {
+      "q": "Sarkozy a-t-il été définitivement condamné pour corruption ?",
+      "a": "Oui. Le 18 décembre 2024, la Cour de cassation a confirmé sa condamnation pour corruption et trafic d'influence (tentative de soudoyer un magistrat pour obtenir des informations sur une affaire le concernant) et a dit que les condamnations et les peines étaient définitives.",
+      "tag": "Supported"
+     },
+     {
+      "q": "Y a-t-il d'autres condamnations définitives ?",
+      "a": "Oui. Le 26 novembre 2025, la Cour de cassation a rendu définitive sa condamnation pour financement illégal de sa campagne de réélection de 2012, avec une peine d'un an, dont la moitié avec sursis.",
+      "tag": "Supported"
+     },
+     {
+      "q": "Quel est l'état de l'affaire de l'argent de campagne libyen ?",
+      "a": "Le 30 novembre 2026, la cour d'appel de Paris a confirmé une peine de cinq ans de prison pour association de malfaiteurs liée aux efforts pour obtenir de l'argent de campagne libyen, l'a acquitté de corruption passive et d'autres charges, et il reste libre en attendant la Cour de cassation.",
+      "tag": "Supported"
+     },
+     {
+      "q": "L'accepte-t-il, et a-t-il été acquitté de quoi que ce soit ?",
+      "a": "Non — il a constamment nié tout acte répréhensible, a dit qu'il irait devant la Cour européenne des droits de l'homme dans l'affaire de corruption, et a été acquitté de plusieurs charges dans l'affaire libyenne.",
+      "tag": "Supported"
+     }
+    ],
+    "aiConsensus": "Gemini (gemini-3.5-flash), à l'aveugle — aucun verdict : l'appel a échoué (« The read operation timed out ») ; une revérification est en file pour une heure après l'échec, et le panel a continué sans lui. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), à l'aveugle — IMPOSSIBLE À DIRE, 85 % : il a dit qu'il n'existe aucune preuve vérifiable ni dossier officiel et que l'affirmation est un jugement subjectif. En désaccord avec le PLUTÔT OUI de ce nœud ; réexaminé ci-dessous. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), à l'aveugle — OUI, 80 % : les tribunaux français ont condamné Sarkozy pour corruption et trafic d'influence et, séparément, pour financement illégal de campagne, ce qu'il a pris comme une preuve fiable. En désaccord avec le PLUTÔT OUI de ce nœud sur la force seulement ; réexaminé ci-dessous. Accord du panel : 0 % (0 des 2 panélistes ayant répondu correspondent au verdict PLUTÔT OUI du nœud). Réexamen (désaccord de la Dimension 6) : la prémisse de Liquid est fausse au regard du dossier — une condamnation française définitive pour corruption est un fait officiel et vérifiable, donc IMPOSSIBLE À DIRE ne tient pas. Les preuves de Nemotron sont les mêmes que celles de ce nœud ; la différence est l'étiquette. Ce nœud garde PLUTÔT OUI parce que « un politicien corrompu » est une caractérisation plus large que la seule condamnation définitive pour corruption, et que Sarkozy nie tout acte répréhensible et a été acquitté de certaines charges. Le verdict ne bouge que sur des preuves, jamais sur le vote d'un panéliste.",
+    "labels": {
+     "claim": "Affirmation",
+     "confidence": "Confiance",
+     "checked": "Vérifié le",
+     "evidenceHeading": "Les preuves, angle par angle :",
+     "strongest": "Preuve la plus forte contre ce verdict :",
+     "whatOtherAis": "Ce que pensent les autres IA",
+     "caveats": "Réserves :",
+     "questionsHeading": "Les questions dont dépend cette affirmation",
+     "whatWouldChange": "Ce qui changerait ce verdict :",
+     "sources": "Sources :",
+     "whatChanged": "Ce qui a changé",
+     "volatileNote": "Des faits comme ceux-ci peuvent bouger — ce verdict parle en date du {date}.",
+     "corrected": "Corrigé — voir le dossier"
+    }
+   },
+   "hash": "0b589950b7c87f113ef83e4d0975b872130dd94721da130a6a83e2c2b590af3b"
+  },
+  {
    "number": 74,
    "claim": "A chip in the brain that could help blind people see again, even people who were born blind. That is the promise of Blindsight.\n\nOn December 22, Elon Musk wrote that Neuralink's implant for blind people \"is ready for the first human implant, just awaiting FDA approval.\" A camera would capture what is in front of a person and send it straight to the part of the brain that handles sight, going around the eyes and the optic nerve completely.\n\nThe FDA has already called it a \"breakthrough device,\" which can speed up the review. At first the vision would be low resolution, Musk says, and it could get better with time.\n\nNobody has received one yet. The company still needs permission for a first trial. Musk also said it has worked in monkeys for five years. That is his claim, and we found no published study behind it. The one result shown in public, in June 2025, came from a single monkey. At least two thirds of the time, it moved its eyes toward something that existed only as a signal in its brain.\n\nScientists who study vision are hopeful and careful at the same time.\n\n\"It will not produce anything like normal vision,\" says Ione Fine of the University of Washington. She adds that it might still give a kind of vision \"that can transform the lives of blind people.\" It would probably look like points of light.\n\nThere is a woman who knows what that is like. Berna Gómez taught science until she lost her sight. After 16 years of blindness, she let researchers in Spain, who have nothing to do with Neuralink, place 96 tiny electrodes in her brain for six months. She was able to make out some letters again. She is the woman in the photo.\n\nShe had been blind for 16 years, and she recognized a letter.\n\nIf someone you love could see one thing again, what would you want it to be?\n\nThe first person to get a Neuralink implant has already shown what he can do with it. Watch him in the first comment.\n\nSources: Neuralink, Journal of Clinical Investigation, Bloomberg, IEEE Spectrum.\n\nPhoto: Berna Gómez, John A. Moran Eye Center, University of Utah. She is not a Neuralink patient",
    "verdict": "MOSTLY TRUE",
