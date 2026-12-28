@@ -1,6 +1,153 @@
 {
  "checks": [
   {
+   "number": 76,
+   "claim": "Est-il vrai que Cuba a développé le premier vaccin contre le cancer dans le monde ?",
+   "verdict": "MOSTLY FALSE",
+   "confidenceLabel": "High",
+   "confidencePct": 90,
+   "checkedDate": "2026-12-28",
+   "checkedAt": "2026-12-28T17:35:01-05:00",
+   "filedAt": "2026-12-28T22:08:42.361Z",
+   "form": "polar-question",
+   "restatement": "Mostly no. Cuba really did develop CIMAvax-EGF, a therapeutic vaccine for advanced non-small cell lung cancer, at Havana's Center of Molecular Immunology; its developers report that its Cuban registration was the first registration of a lung cancer vaccine in the world, and it has been available to Cuban patients since 2011. But that is a first for one kind of cancer, not the first vaccine against cancer. Vaccines that prevent cancer-causing infections came earlier — hepatitis B vaccines (FDA-approved in 1981, preventing liver cancer) and HPV vaccines such as Gardasil (2006) — and therapeutic cancer vaccines also predate CIMAvax-EGF's public rollout: BCG for early-stage bladder cancer (FDA-approved in 1990) and sipuleucel-T (Provenge) for metastatic prostate cancer (2010). The answers combine as follows: the Cuban achievement is real and, narrowed to lung cancer, a genuine world first; the claim as stated drops that narrowing, so it is MOSTLY NO rather than NO outright.",
+   "questions": [
+    {
+     "q": "Did Cuba develop a cancer vaccine?",
+     "a": "Yes. CIMAvax-EGF, a therapeutic vaccine for advanced non-small cell lung cancer, was developed over more than 25 years at the Center of Molecular Immunology in Havana and has been available to Cuban patients since 2011.",
+     "tag": "Supported"
+    },
+    {
+     "q": "Was it a world first of any kind?",
+     "a": "Yes, narrowed to lung cancer: its developers report that its Cuban sanitary registration was the first registration of a lung cancer vaccine in the world, and the first registration of a therapeutic vaccine in Cuba.",
+     "tag": "Supported"
+    },
+    {
+     "q": "Was it the first vaccine against cancer in the world?",
+     "a": "No. Hepatitis B vaccines (1981) and HPV vaccines (2006) already prevented cancers, and BCG (1990, bladder cancer) and sipuleucel-T/Provenge (2010, prostate cancer) were already approved therapeutic cancer vaccines before CIMAvax-EGF reached Cuban patients in 2011.",
+     "tag": "Refuted"
+    }
+   ],
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The filing is a bare question in French — \"Is it true that Cuba developed the first vaccine against cancer in the world?\" — with no link or source. It is checked as a yes-or-no question about the Cuban lung-cancer vaccine CIMAvax-EGF, the product this claim is universally attached to."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The developers' own record: Saavedra and Crombet of Havana's Center of Molecular Immunology describe CIMAvax-EGF as a therapeutic vaccine for advanced non-small cell lung cancer, approved in Cuba as maintenance treatment after first-line chemotherapy, inducing antibodies against epidermal growth factor (EGF). The registration report states that the Cuban regulator's sanitary registration of CIMAvax-EGF was \"the first registration of a therapeutic vaccine in Cuba and also the first registration of a lung cancer vaccine in the world.\" Roswell Park Comprehensive Cancer Center, its United States trial partner, likewise says CIMAvax-EGF was developed over more than 25 years by researchers at the Center of Molecular Immunology in Havana."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Québec's chief scientist office (Détecteur de rumeurs) examined the same rumour and rated it \"plutôt faux\" (rather false): a Cuban institute did develop a lung-cancer treatment, CIMAvax-EGF — not a vaccine against all forms of cancer, and not one that prevents the disease — available to Cubans since 2011 and not approved in Canada or the United States. The Cancer Research Institute's list of FDA-approved cancer vaccines gives the earlier dates that settle the \"first\" question: hepatitis B vaccines 1981 and HPV vaccines 2006 (preventive), BCG 1990 and sipuleucel-T (Provenge) 2010 (therapeutic)."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought. The strongest material for YES is the developers' own \"first registration of a lung cancer vaccine in the world\" — real, but it is a first for lung cancer, not for cancer. Popular retellings that drop the words \"lung\" and \"therapeutic\" turn that into \"first cancer vaccine,\" which the approval record contradicts on both readings: preventive cancer vaccines (hepatitis B, HPV) and therapeutic ones (BCG, Provenge) all predate CIMAvax-EGF's 2011 availability to Cuban patients. Even on the earliest Cuban registration date sometimes cited, 2008, hepatitis B, BCG and Gardasil still came first."
+    },
+    {
+     "angle": "Precision",
+     "text": "Three words do the damage. \"Cancer\" without \"lung\": CIMAvax-EGF treats one cancer, advanced non-small cell lung cancer. \"Vaccine\" without \"therapeutic\": it treats people who already have cancer; it does not prevent cancer in healthy people. \"First\" without its qualifier: first registered lung-cancer vaccine, yes; first vaccine against cancer, no. With all three qualifiers restored the statement is true, which is why the verdict is MOSTLY NO and not NO."
+    }
+   ],
+   "counterEvidence": "The strongest case against MOSTLY NO is the runner-up verdict, NO — the position both answering panellists took — on the ground that the claim as stated is simply wrong: earlier cancer vaccines exist on every reading, so no credit is due. That case is strong on the literal wording. This node keeps MOSTLY NO because the claim has a true core that a flat NO would erase: Cuba did develop a genuine world-first lung-cancer vaccine, and the falsehood is the dropped qualifiers, not an invented product. Sensitivity: this verdict would move to NO if the Cuban first-registration claim for lung cancer were shown to be wrong, and toward YES only if \"first vaccine against cancer\" were redefined to mean the first registered therapeutic lung-cancer vaccine — which is not what the claim says.",
+   "sensitivity": "This verdict would move to NO if the Cuban first-registration claim for lung cancer were shown to be wrong, and toward YES only if \"first vaccine against cancer\" were redefined to mean the first registered therapeutic lung-cancer vaccine — which is not what the claim says.",
+   "caveats": "This record checks the \"first\" claim, not CIMAvax-EGF's efficacy: Cuban trials reported modest survival gains for some advanced lung-cancer patients, it is approved in Cuba and several other countries, and it remains investigational in the United States and unapproved in Canada. \"First\" is judged on registration and approval dates, the only dates the public record fixes; experimental cancer vaccines of many kinds were tried for decades before any approval, in Cuba and elsewhere.",
+   "sources": [
+    {
+     "label": "Saavedra & Crombet, CIMAvax-EGF: A New Therapeutic Vaccine for Advanced Non-Small Cell Lung Cancer Patients, Frontiers in Immunology (2017)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5346887/"
+    },
+    {
+     "label": "Roswell Park Comprehensive Cancer Center, Researchers Aim to Prevent Lung Cancer With Latest CIMAvax-EGF Clinical Trial (29 October 2021)",
+     "url": "https://www.roswellpark.org/newsroom/202110-researchers-aim-prevent-lung-cancer-latest-cimavax-egf-clinical-trial"
+    },
+    {
+     "label": "Scientifique en chef du Québec, Un « vaccin » cubain contre le cancer ? Plutôt faux",
+     "url": "https://www.scientifique-en-chef.gouv.qc.ca/impact-recherche/un-vaccin-cubain-contre-le-cancer-plutot-faux/"
+    },
+    {
+     "label": "Cancer Research Institute, Cancer Vaccines: An In-Depth Guide (FDA-approved cancer vaccines and years)",
+     "url": "https://www.cancerresearch.org/immunotherapy-by-treatment-types/cancer-vaccines"
+    },
+    {
+     "label": "Crombet Ramos et al., CIMAvax EGF (EGF-P64K) vaccine for the treatment of non-small-cell lung cancer, Expert Review of Vaccines (2015)",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/26295963/"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — no verdict: the call failed (\"The read operation timed out\"); a recheck is queued for one hour after the failure, and the panel proceeded without it. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — NO, 92%: it said no credible evidence shows Cuba developed the world's first cancer vaccine and that early cancer immunizations are attributed to other countries. Disagrees with this node's MOSTLY NO on strength only; re-examined below. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — NO, 92%: it said CIMAvax-EGF is a Cuban therapeutic lung-cancer vaccine but not the world's first cancer vaccine, since preventive hepatitis B and HPV vaccines and other therapeutic approvals predate it. Disagrees with this node's MOSTLY NO on strength only; re-examined below. Panel agreement: 0% (0 of 2 answering panellists match the node's MOSTLY NO verdict). Re-examination (Dimension 6 disagreement): both panellists' evidence is the same evidence this node relies on; the difference is the label. This node keeps MOSTLY NO because the claim's core — a real Cuban world-first lung-cancer vaccine — is true, and only the dropped qualifiers make it false. The verdict moves only on evidence, never on a panellist's vote.",
+   "aiAgreementPct": 0,
+   "originalLanguage": "fr",
+   "translation": {
+    "language": "fr",
+    "languageName": "français",
+    "buttonLabel": "Lire en français",
+    "backLabel": "Read in English",
+    "verdictLabel": "PLUTÔT NON",
+    "confidenceLabel": "Élevée",
+    "restatement": "Plutôt non. Cuba a bel et bien développé le CIMAvax-EGF, un vaccin thérapeutique contre le cancer du poumon non à petites cellules avancé, au Centre d'immunologie moléculaire de La Havane ; ses développeurs rapportent que son enregistrement cubain a été le premier enregistrement d'un vaccin contre le cancer du poumon au monde, et il est accessible aux patients cubains depuis 2011. Mais c'est une première pour un type de cancer, pas le premier vaccin contre le cancer. Des vaccins qui préviennent des infections causant des cancers sont venus avant — les vaccins contre l'hépatite B (approuvés par la FDA en 1981, prévenant le cancer du foie) et les vaccins contre le VPH comme Gardasil (2006) — et des vaccins thérapeutiques contre le cancer précèdent aussi le déploiement public du CIMAvax-EGF : le BCG contre le cancer de la vessie au stade précoce (approuvé par la FDA en 1990) et le sipuleucel-T (Provenge) contre le cancer de la prostate métastatique (2010). Les réponses se combinent ainsi : la réalisation cubaine est réelle et, limitée au cancer du poumon, une véritable première mondiale ; l'affirmation telle qu'énoncée laisse tomber cette limite, donc c'est PLUTÔT NON plutôt que NON tout court.",
+    "evidence": [
+     {
+      "angle": "Source d'origine",
+      "text": "Le dépôt est une simple question en français — « Est-il vrai que Cuba a développé le premier vaccin contre le cancer dans le monde ? » — sans lien ni source. Elle est vérifiée comme une question oui-ou-non sur le vaccin cubain contre le cancer du poumon, le CIMAvax-EGF, le produit auquel cette affirmation est universellement attachée."
+     },
+     {
+      "angle": "Sources primaires",
+      "text": "Le dossier même des développeurs : Saavedra et Crombet, du Centre d'immunologie moléculaire de La Havane, décrivent le CIMAvax-EGF comme un vaccin thérapeutique contre le cancer du poumon non à petites cellules avancé, approuvé à Cuba comme traitement de maintien après une chimiothérapie de première ligne, induisant des anticorps contre le facteur de croissance épidermique (EGF). Le rapport d'enregistrement dit que l'enregistrement sanitaire du CIMAvax-EGF par le régulateur cubain a été « le premier enregistrement d'un vaccin thérapeutique à Cuba et aussi le premier enregistrement d'un vaccin contre le cancer du poumon au monde ». Le Roswell Park Comprehensive Cancer Center, son partenaire d'essais aux États-Unis, dit de même que le CIMAvax-EGF a été développé pendant plus de 25 ans par des chercheurs du Centre d'immunologie moléculaire de La Havane."
+     },
+     {
+      "angle": "Sources secondaires réputées",
+      "text": "Le bureau du scientifique en chef du Québec (Détecteur de rumeurs) a examiné la même rumeur et l'a jugée « plutôt faux » : un institut cubain a bel et bien développé un traitement contre le cancer du poumon, le CIMAvax-EGF — pas un vaccin contre toutes les formes de cancer, et pas un vaccin qui prévient la maladie — accessible aux Cubains depuis 2011 et non approuvé au Canada ni aux États-Unis. La liste des vaccins contre le cancer approuvés par la FDA du Cancer Research Institute donne les dates antérieures qui règlent la question du « premier » : vaccins contre l'hépatite B 1981 et vaccins contre le VPH 2006 (préventifs), BCG 1990 et sipuleucel-T (Provenge) 2010 (thérapeutiques)."
+     },
+     {
+      "angle": "Contradictions",
+      "text": "Cherchées activement. Le meilleur élément pour OUI est le « premier enregistrement d'un vaccin contre le cancer du poumon au monde » des développeurs eux-mêmes — réel, mais c'est une première pour le cancer du poumon, pas pour le cancer. Les récits populaires qui laissent tomber les mots « du poumon » et « thérapeutique » en font le « premier vaccin contre le cancer », ce que le dossier des approbations contredit dans les deux lectures : les vaccins préventifs contre le cancer (hépatite B, VPH) et les vaccins thérapeutiques (BCG, Provenge) précèdent tous l'accessibilité du CIMAvax-EGF aux patients cubains en 2011. Même à la date d'enregistrement cubain la plus ancienne parfois citée, 2008, l'hépatite B, le BCG et Gardasil venaient encore avant."
+     },
+     {
+      "angle": "Précision",
+      "text": "Trois mots font le dégât. « Cancer » sans « du poumon » : le CIMAvax-EGF traite un seul cancer, le cancer du poumon non à petites cellules avancé. « Vaccin » sans « thérapeutique » : il traite des gens qui ont déjà un cancer ; il ne prévient pas le cancer chez les gens en santé. « Premier » sans sa limite : premier vaccin enregistré contre le cancer du poumon, oui ; premier vaccin contre le cancer, non. Avec les trois limites rétablies, l'énoncé est vrai, et c'est pourquoi le verdict est PLUTÔT NON et non NON."
+     }
+    ],
+    "counterEvidence": "Le meilleur argument contre PLUTÔT NON est le verdict suivant, NON — la position prise par les deux panélistes qui ont répondu — au motif que l'affirmation telle qu'énoncée est simplement fausse : des vaccins contre le cancer antérieurs existent dans toutes les lectures, donc aucun crédit n'est dû. Cet argument est fort sur le libellé littéral. Ce nœud garde PLUTÔT NON parce que l'affirmation a un noyau vrai qu'un NON sec effacerait : Cuba a bel et bien développé un véritable premier vaccin mondial contre le cancer du poumon, et la fausseté est dans les limites laissées tomber, pas dans un produit inventé. Sensibilité : ce verdict bougerait vers NON si la première cubaine d'enregistrement pour le cancer du poumon se révélait fausse, et vers OUI seulement si « premier vaccin contre le cancer » était redéfini comme le premier vaccin thérapeutique enregistré contre le cancer du poumon — ce qui n'est pas ce que dit l'affirmation.",
+    "sensitivity": "Ce verdict bougerait vers NON si la première cubaine d'enregistrement pour le cancer du poumon se révélait fausse, et vers OUI seulement si « premier vaccin contre le cancer » était redéfini comme le premier vaccin thérapeutique enregistré contre le cancer du poumon — ce qui n'est pas ce que dit l'affirmation.",
+    "caveats": "Ce dossier vérifie l'affirmation du « premier », pas l'efficacité du CIMAvax-EGF : les essais cubains ont rapporté des gains de survie modestes pour certains patients atteints d'un cancer du poumon avancé, il est approuvé à Cuba et dans plusieurs autres pays, et il reste expérimental aux États-Unis et non approuvé au Canada. Le « premier » est jugé sur les dates d'enregistrement et d'approbation, les seules dates que le dossier public fixe ; des vaccins expérimentaux contre le cancer de toutes sortes ont été essayés pendant des décennies avant toute approbation, à Cuba et ailleurs.",
+    "questions": [
+     {
+      "q": "Cuba a-t-il développé un vaccin contre le cancer ?",
+      "a": "Oui. Le CIMAvax-EGF, un vaccin thérapeutique contre le cancer du poumon non à petites cellules avancé, a été développé pendant plus de 25 ans au Centre d'immunologie moléculaire de La Havane et est accessible aux patients cubains depuis 2011.",
+      "tag": "Appuyé"
+     },
+     {
+      "q": "Était-ce une première mondiale d'une quelconque sorte ?",
+      "a": "Oui, limitée au cancer du poumon : ses développeurs rapportent que son enregistrement sanitaire cubain a été le premier enregistrement d'un vaccin contre le cancer du poumon au monde, et le premier enregistrement d'un vaccin thérapeutique à Cuba.",
+      "tag": "Appuyé"
+     },
+     {
+      "q": "Était-ce le premier vaccin contre le cancer au monde ?",
+      "a": "Non. Les vaccins contre l'hépatite B (1981) et contre le VPH (2006) prévenaient déjà des cancers, et le BCG (1990, cancer de la vessie) et le sipuleucel-T/Provenge (2010, cancer de la prostate) étaient déjà des vaccins thérapeutiques approuvés contre le cancer avant que le CIMAvax-EGF atteigne les patients cubains en 2011.",
+      "tag": "Réfuté"
+     }
+    ],
+    "aiConsensus": "Gemini (gemini-3.5-flash), à l'aveugle — aucun verdict : l'appel a échoué (« The read operation timed out ») ; une revérification est en file pour une heure après l'échec, et le panel a continué sans lui. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), à l'aveugle — NON, 92 % : il a dit qu'aucune preuve crédible ne montre que Cuba a développé le premier vaccin contre le cancer au monde et que les premières immunisations contre le cancer sont attribuées à d'autres pays. En désaccord avec le PLUTÔT NON de ce nœud sur la force seulement ; réexaminé ci-dessous. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), à l'aveugle — NON, 92 % : il a dit que le CIMAvax-EGF est un vaccin thérapeutique cubain contre le cancer du poumon mais pas le premier vaccin contre le cancer au monde, puisque les vaccins préventifs contre l'hépatite B et le VPH et d'autres approbations thérapeutiques le précèdent. En désaccord avec le PLUTÔT NON de ce nœud sur la force seulement ; réexaminé ci-dessous. Accord du panel : 0 % (0 des 2 panélistes qui ont répondu correspondent au verdict PLUTÔT NON du nœud). Réexamen (désaccord de la Dimension 6) : les preuves des deux panélistes sont les mêmes que celles sur lesquelles ce nœud s'appuie ; la différence est l'étiquette. Ce nœud garde PLUTÔT NON parce que le noyau de l'affirmation — un véritable premier vaccin cubain mondial contre le cancer du poumon — est vrai, et que seules les limites laissées tomber la rendent fausse. Le verdict bouge seulement sur les preuves, jamais sur le vote d'un panéliste.",
+    "labels": {
+     "claim": "Affirmation",
+     "confidence": "Confiance",
+     "checked": "Vérifié le",
+     "evidenceHeading": "Les preuves, angle par angle :",
+     "strongest": "Preuve la plus forte contre ce verdict :",
+     "whatOtherAis": "Ce que pensent les autres IA",
+     "caveats": "Réserves :",
+     "questionsHeading": "Les questions dont dépend cette affirmation",
+     "whatWouldChange": "Ce qui changerait ce verdict :",
+     "sources": "Sources :",
+     "whatChanged": "Ce qui a changé",
+     "volatileNote": "Des faits comme ceux-ci peuvent bouger — ce verdict parle en date du {date}.",
+     "corrected": "Corrigé — voir le dossier"
+    }
+   },
+   "hash": "22f7cec2c65b07d25969299e8d6b89ad2c90b60f3e5cedd3f03453996a07f181"
+  },
+  {
    "number": 75,
    "claim": "Nicolas Sarkozy est-il un politicien corrompu ?",
    "verdict": "MOSTLY TRUE",
