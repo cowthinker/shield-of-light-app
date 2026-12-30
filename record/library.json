@@ -1,6 +1,86 @@
 {
  "checks": [
   {
+   "number": 77,
+   "claim": "Do Cubans support the US 2026's military strikes?",
+   "verdict": "MIXED",
+   "confidenceLabel": "High",
+   "confidencePct": 75,
+   "checkedDate": "2026-12-30",
+   "checkedAt": "2026-12-30T10:13:15-05:00",
+   "filedAt": "2026-12-30T15:08:41.117Z",
+   "form": "polar-question",
+   "volatile": true,
+   "restatement": "Mixed — it depends which Cubans, and no reliable poll has yet measured opinion on the island since the United States struck Havana on 28 December 2026. Among Cuban Americans in South Florida, a clear majority said yes in advance to U.S. military action against Cuba's government: the 2026 FIU Cuba Poll found 73% support (60% strongly), and hundreds celebrated in Miami after the strikes. On the island the picture is divided and unmeasured: thousands marched in Havana to condemn the attack, some residents told reporters they hoped it might bring change, and the only 2026 island survey found here asked what respondents expected other Cubans to think — 43% expected most Cubans would support a hypothetical U.S. military intervention, 28% expected division and 15% expected rejection. Those answers combine to MIXED: yes for the measured South Florida diaspora majority, no settled yes for Cubans as a whole.",
+   "questions": [
+    {
+     "q": "Do Cuban Americans in South Florida support U.S. military action against Cuba's government?",
+     "a": "Yes, by a clear majority in the 2026 FIU Cuba Poll: 73% supported U.S. military action to overthrow the Cuban government, 60% strongly, in a probability sample of 1,004 Cuban American adults. Support was 54% among those born outside Cuba and 84% among post-2020 arrivals.",
+     "tag": "Supported"
+    },
+    {
+     "q": "Do Cubans on the island support the 28 December 2026 strikes?",
+     "a": "Not established. No representative post-strike poll of island residents was found. The 2026 AmericasBarometer island survey (1,095 internet-connected residents, June-July 2026, explicitly not a probability estimate for every Cuban adult) found 43% expected most Cubans would support a hypothetical U.S. military intervention, 28% expected division and 15% expected rejection — expectations about others, asked months before the strikes.",
+     "tag": "Not enough evidence"
+    },
+    {
+     "q": "Is support uniform among Cubans?",
+     "a": "No. Hundreds of Cuban Americans celebrated in Miami after the strikes while thousands marched in Havana to condemn them, and the diaspora poll itself splits by birthplace, age and party.",
+     "tag": "Refuted"
+    }
+   ],
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The filing is a bare yes-or-no question with no link. It is checked against the U.S. strikes on Havana on 28 December 2026 — the strikes Reuters and other outlets reported that day, which President Trump said destroyed drones and other weapons intended to strike the United States, and which Cuba's government condemned. \"Cubans\" is not narrowed in the filing, so both the island population and the Cuban American diaspora are checked, separately."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The 2026 FIU Cuba Poll (Grenier and Lai, Florida International University) surveyed a probability sample of 1,004 Cuban American adults in South Florida (maximum margin of error ±3.1 points). It found 73% support U.S. military action to overthrow the Cuban government and 60% support it strongly; support was 84% among post-2020 arrivals, 69% under age 40, and 54% among those born outside Cuba. Asked what form they would prefer, 43% chose a clandestine operation, 28% bombing selected military targets, 15% all of the above and 14% a land invasion. The AmericasBarometer 2026 Cuba fact sheet (LAPOP Lab, fieldwork by Cubadata, 19 June-6 July 2026, 1,095 residents aged 18+ in all 16 provinces) warns its online opt-in sample \"should not be treated as a probability estimate for every Cuban adult\"; it found 43% expected most Cubans would support a hypothetical U.S. military intervention, 28% expected division and 15% expected rejection."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Reuters reported thousands of Cubans marched in Havana on 28 December condemning the attack and pledging to resist further U.S. military action, while in Miami's Little Havana the Cuban diaspora celebrated the strikes hoping for positive change. Axios reporting the same day, citing the FIU poll, described hundreds of Cuban Americans celebrating outside Miami's Cafe Versailles and noted the celebrations masked divisions over how to bring about change. An earlier April 2026 Miami Herald poll of 800 Cubans and Cuban Americans in South Florida likewise found 79% supported some form of U.S. military intervention."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought. Against a plain YES: the 73% figure measures South Florida Cuban Americans answering a hypothetical about overthrowing the government before the strikes, not island Cubans approving the specific 28 December strikes; only 28% of that diaspora sample preferred bombing selected military targets as the form of action; and thousands protested in Havana. Against a plain NO: the diaspora majority is large and repeated across two 2026 polls, Miami celebrations were real, and the island survey's plurality expected majority support for intervention. Neither plain answer survives both sets of facts."
+    },
+    {
+     "angle": "Precision",
+     "text": "Three precisions matter. Population: \"Cubans\" covers island residents and a large diaspora whose measured opinion differs from what can be shown on the island. Timing: every poll found predates the 28 December strikes, so none measures approval of those strikes themselves. Action: support for \"military action to overthrow the government\" in the abstract is broader than support for bombing, which was the preferred form for only 28% of the diaspora sample. A yes that ignores those three gaps overstates the evidence; so does a no."
+    }
+   ],
+   "counterEvidence": "The strongest case against MIXED is the runner-up verdict, CAN'T SAY — the position both answering panellists took — on the ground that no poll measures island Cubans' view of the actual strikes, so the question as asked cannot be answered. That case is right about the missing island measurement, and this record says so plainly. This node keeps MIXED because the evidence that does exist points in opposite directions for the two populations the word \"Cubans\" covers, and CAN'T SAY alone would hide a measured diaspora majority and visible island opposition. Sensitivity: a representative post-strike survey of island residents showing a clear majority either way would move this verdict toward YES or NO; a representative survey of Cuban Americans nationally (not only South Florida) showing majority opposition would weaken the diaspora half of the split.",
+   "sensitivity": "A representative post-strike survey of island residents showing a clear majority either way would move this verdict toward YES or NO; a representative national Cuban American survey showing majority opposition would weaken the diaspora half of the split.",
+   "caveats": "Public opinion here is volatile and this record is a snapshot two days after the strikes. The Havana march was government-organized, so crowd size there is not a vote count, just as Miami celebrations are not one; anti-government protest on the island carries legal risk, which suppresses visible dissent in both directions. The AmericasBarometer island sample is internet-connected and opt-in, skewed younger and more urban, and its intervention item asked about expected opinion, not the respondent's own. This record checks support, not the strikes' legality or justification.",
+   "sources": [
+    {
+     "label": "Grenier & Lai, 2026 FIU Cuba Poll: How Cuban Americans in South Florida View U.S. Policies Toward Cuba (Florida International University)",
+     "url": "https://ics.fiu.edu/research/fiu-cuba-poll/2026_cuba_poll.pdf"
+    },
+    {
+     "label": "FIU Institute for Cuban Studies, 2026 FIU Cuba Poll (methodology: probability sample of 1,004 Cuban American adults)",
+     "url": "https://ics.fiu.edu/research/fiu-cuba-poll/index.html?alias=CubaPoll26"
+    },
+    {
+     "label": "LAPOP Lab / FIU Kimberly Green Latin American and Caribbean Center, AmericasBarometer 2026 Cuba fact sheet (September 2026)",
+     "url": "https://news.fiu.edu/2026/_assets/cuba-2026-americasbarometer-factsheet-accessible.pdf?utm_source=chatgpt.com"
+    },
+    {
+     "label": "Reuters via WTBX, Thousands of Cubans march in Havana to oppose US attack (28 December 2026)",
+     "url": "https://wtbx.com/2026/12/28/thousands-of-cubans-march-in-havana-to-oppose-us-attack/"
+    },
+    {
+     "label": "Military.com, Cuban Americans Support US Military Attack on Cuba, Reject Economic Deal, Poll Shows (April 2026 Miami Herald poll)",
+     "url": "https://www.military.com/daily-news/2026/04/16/cuban-americans-support-us-military-attack-cuba-reject-economic-deal-poll-shows.html"
+    }
+   ],
+   "aiConsensus": "Gemini (gemini-3.5-flash), blind — no verdict: the helper returned HTTP 503, \"UNAVAILABLE: This model is currently experiencing high demand\"; a recheck is queued and this record will be updated when it answers. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), blind — CAN'T SAY, 85%: it said no credible sources or polls exist on Cuban public opinion about U.S. military strikes in 2026. Disagrees with this node's MIXED; re-examined below. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), blind — CAN'T SAY, 95%: it said the strikes and any polling measure are unspecified in reliable evidence. Disagrees with this node's MIXED; re-examined below. Panel agreement: 0% (0 of 2 answering panellists match the node's MIXED verdict). Re-examination (Dimension 6 disagreement): both panellists appear unaware of the 28 December 2026 strikes and of the FIU and AmericasBarometer polls, which are the evidence this record rests on; their caution about the missing island measurement is nevertheless adopted in the caveats. The verdict moves only on evidence, never on a panellist's vote.",
+   "aiAgreementPct": 0,
+   "hash": "362efd353c4822e794d590c1dc12b7f5c39afb75cccd08cf195073489c6ee6fa"
+  },
+  {
    "number": 76,
    "claim": "Est-il vrai que Cuba a développé le premier vaccin contre le cancer dans le monde ?",
    "verdict": "MOSTLY FALSE",
