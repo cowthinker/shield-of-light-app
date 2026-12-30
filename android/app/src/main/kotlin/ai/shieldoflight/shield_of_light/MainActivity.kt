@@ -1,6 +1,7 @@
 package ai.shieldoflight.shield_of_light
 
 import android.content.Intent
+import android.os.Bundle
 import android.speech.RecognizerIntent
 import java.io.File
 import io.flutter.embedding.android.FlutterActivity
@@ -8,6 +9,21 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+
+    // Ghost fix, native half (2026-12-30): see KeyboardInsetsFix.kt.
+    private var keyboardInsetsFix: KeyboardInsetsFix? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        keyboardInsetsFix = KeyboardInsetsFix(window.decorView).also {
+            it.install()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        keyboardInsetsFix?.requestApply()
+    }
 
     private var deepLinkChannel: MethodChannel? = null
     private var voiceResult: MethodChannel.Result? = null
