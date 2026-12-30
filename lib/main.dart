@@ -35,7 +35,7 @@ const kLibraryClaimBase = 'https://shieldoflight.net/library/claim/';
 // again — the .52 build displayed 0.9.51 because this was a hand-kept
 // constant. The fallback is only for a channel failure; keep it at the
 // staging version when bumping pubspec.yaml.
-String kAppVersion = '0.9.54';
+String kAppVersion = '0.9.55';
 const _appInfoChannel = MethodChannel('shield/appinfo');
 Future<void> loadAppVersion() async {
   try {
@@ -992,6 +992,8 @@ class PanelApp extends StatelessWidget {
         colorScheme: const ColorScheme.dark(
             primary: kGold, surface: kPanel, onSurface: kCream),
       ),
+      builder: (context, child) =>
+          _StaleKeyboardInsetGuard(child: child ?? const SizedBox.shrink()),
       home: PanelCard(mode: mode),
     );
   }
@@ -1899,6 +1901,106 @@ class _FadeInState extends State<FadeIn> with SingleTickerProviderStateMixin {
   }
 }
 
+
+// Ghost, convicted (2026-12-30): the black lower half is not a paint
+// failure at all. It is a stale keyboard inset. Flutter 3.50.3 (the
+// toolchain this app builds with) can restore viewInsets.bottom to
+// the keyboard's height after the app returns from the background
+// with no keyboard on screen and no field focused — flutter#191156,
+// fixed upstream in the 3.52 beta, not in any stable yet (checked
+// 2026-12-30; latest stable 3.50.4 lacks the fix). Every Scaffold
+// with resizeToAvoidBottomInset then lays its body out short by a
+// keyboard, and the void below is pure black. Tam's 2026-12-30
+// screenshot shows exactly that: the pinned gold button stranded
+// mid-screen, the screenshot button clipped by it, black below.
+// The verdict ceremony starting on the same return was coincidence
+// of timing — a verdict had landed while he was in Instagram, and
+// _onResume's refresh played it; it neither caused nor cured this.
+//
+// Defence, in two layers until a stable Flutter carries the fix:
+// (1) this guard — when the app is backgrounded, any editable focus
+// is dropped, and from then until the next edit a bottom inset with
+// no editable focused is treated as the ghost and zeroed (with the
+// nav-bar padding the stale inset had swallowed put back);
+// (2) KeyboardInsetsFix.kt asks Android to re-apply the real insets
+// after each IME animation ends and on resume, repairing the
+// engine's value itself. Remove both once the build toolchain is a
+// stable Flutter containing flutter#191453, and re-run Tam's exact
+// sequence: file a claim, switch apps, type in another app, return.
+class _StaleKeyboardInsetGuard extends StatefulWidget {
+  const _StaleKeyboardInsetGuard({required this.child});
+  final Widget child;
+  @override
+  State<_StaleKeyboardInsetGuard> createState() =>
+      _StaleKeyboardInsetGuardState();
+}
+
+class _StaleKeyboardInsetGuardState extends State<_StaleKeyboardInsetGuard>
+    with WidgetsBindingObserver {
+  bool _backgrounded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    FocusManager.instance.addListener(_onFocusChanged);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    FocusManager.instance.removeListener(_onFocusChanged);
+    super.dispose();
+  }
+
+  bool get _editableFocused {
+    final focus = FocusManager.instance.primaryFocus;
+    return focus != null &&
+        focus.hasPrimaryFocus &&
+        focus.context?.findAncestorStateOfType<EditableTextState>() != null;
+  }
+
+  void _onFocusChanged() {
+    // The next real edit ends the guard: from here a bottom inset is
+    // a keyboard the user actually asked for.
+    if (_backgrounded && _editableFocused && mounted) {
+      setState(() => _backgrounded = false);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _backgrounded = true;
+      // Leaving with a field focused is the trigger condition: drop
+      // the focus so the return does not ask for the keyboard again
+      // and then get handed its height without it. Typed text is in
+      // the controllers and survives untouched.
+      if (_editableFocused) {
+        FocusManager.instance.primaryFocus?.unfocus();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final suppress = _backgrounded &&
+        !_editableFocused &&
+        media.viewInsets.bottom > 0;
+    if (!suppress) return widget.child;
+    return MediaQuery(
+      data: media.copyWith(
+        viewInsets: media.viewInsets.copyWith(bottom: 0),
+        padding: media.padding.copyWith(
+            bottom: math.max(media.padding.bottom, media.viewPadding.bottom)),
+      ),
+      child: widget.child,
+    );
+  }
+}
+
 class ShieldApp extends StatelessWidget {
   const ShieldApp({super.key});
   @override
@@ -1921,6 +2023,8 @@ class ShieldApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
+      builder: (context, child) =>
+          _StaleKeyboardInsetGuard(child: child ?? const SizedBox.shrink()),
       home: const HomeShell(),
     );
   }
@@ -2771,9 +2875,13 @@ class _HomeShellState extends State<HomeShell>
   // keyboard is up, pocket/background 30+ min, resume, dismiss
   // keyboard, check paint; (2) keyboard already dismissed
   // before pocketing, same idle, resume, check paint. Repeat.
-  // If the ghost survives this, the guess is wrong and the next
-  // lever is the ambient tickers / partial-repaint damage
-  // tracking.
+  // UPDATE 2026-12-30: the ghost survived this in full active use
+  // (file, switch apps, type in Instagram, return) and the guess
+  // was wrong — it is Flutter's stale keyboard inset
+  // (flutter#191156), not paint damage. The real defence is
+  // _StaleKeyboardInsetGuard + KeyboardInsetsFix.kt; this repaint
+  // stays as harmless belt-and-braces until that is device-proven,
+  // then it can go.
   double _lastKeyboardInset = 0;
 
   @override
@@ -4975,11 +5083,11 @@ class _SpoilCardState extends State<_SpoilCard> {
                     ClipboardData(text: summaryEmbedSnippet(b)));
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text('Embed code copied')));
+                      content: Text('Embed code copied \u2014 for a website you control, not social comments')));
                 }
               },
               icon: const Icon(Icons.code, color: kGold, size: 18),
-              label: const Text('Embed', style: TextStyle(color: kGold)),
+              label: const Text('Embed (website)', style: TextStyle(color: kGold)),
             ),
             ChallengeVerdictButton(recordType: 'summary', number: b.id),
             ReportRecordButton(recordType: 'summary', number: b.id),
@@ -5812,10 +5920,10 @@ class _CheckDetailView extends StatelessWidget {
             await Clipboard.setData(
                 ClipboardData(text: claimEmbedSnippet(check)));
             messenger.showSnackBar(
-                const SnackBar(content: Text('Embed code copied')));
+                const SnackBar(content: Text('Embed code copied \u2014 for a website you control, not social comments')));
           },
           icon: const Icon(Icons.code, color: kGold),
-          label: const Text('Copy embed code',
+          label: const Text('Copy embed code (for websites)',
               style: TextStyle(color: kCream)),
         ),
         const SizedBox(height: 10),
