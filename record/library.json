@@ -1,6 +1,158 @@
 {
  "checks": [
   {
+   "number": 80,
+   "claim": "Est-il vrai que Cuba a développé le premier vaccin thérapeutique contre le cancer du poumon dans le monde ?",
+   "verdict": "MOSTLY TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2026-12-31",
+   "checkedAt": "2026-12-31T15:21:55-05:00",
+   "filedAt": "2026-12-31T19:53:08.405Z",
+   "form": "polar-question",
+   "restatement": "Mostly yes. Cuba did develop CIMAvax-EGF, a therapeutic vaccine for advanced non-small cell lung cancer, at Havana's Center of Molecular Immunology, and its Cuban sanitary registration in 2008 was, in the developers' registration report, the first registration of a lung cancer vaccine in the world. Contemporary reporting in June 2008 likewise called it the first lung-cancer vaccine approved anywhere, while other candidates were still being tested. The wording is slightly broader than the record in two ways: \"first\" is a registration first — experimental therapeutic lung-cancer vaccines were tried elsewhere before any approval — and the vaccine covers advanced non-small cell lung cancer as maintenance treatment after chemotherapy, not lung cancer of every kind and stage, and it treats rather than prevents the disease. Those answers combine to MOSTLY YES: the Cuban world first is real once \"first\" means first registered and \"lung cancer\" means the advanced non-small cell form the registration covers.",
+   "questions": [
+    {
+     "q": "Did Cuba develop a therapeutic lung-cancer vaccine?",
+     "a": "Yes. CIMAvax-EGF was developed over more than 25 years at Havana's Center of Molecular Immunology for advanced non-small cell lung cancer, as maintenance treatment after first-line chemotherapy.",
+     "tag": "Supported"
+    },
+    {
+     "q": "Was it the first such vaccine in the world?",
+     "a": "Yes, by registration: the developers' report calls its 2008 Cuban sanitary registration the first registration of a lung cancer vaccine in the world, and a 2009 review stated no vaccine had then been approved for non-small cell lung cancer therapy.",
+     "tag": "Supported"
+    },
+    {
+     "q": "Does the claim as worded cover more than the record?",
+     "a": "Yes, a little. Experimental therapeutic lung-cancer vaccines were tried elsewhere before 2008 without approval, and CIMAvax-EGF covers advanced non-small cell lung cancer only — not every lung cancer, and it does not prevent the disease.",
+     "tag": "Refuted"
+    }
+   ],
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The filing is a bare question in French — \"Is it true that Cuba developed the first therapeutic vaccine against lung cancer in the world?\" — with no link or source. It is checked as a yes-or-no question about CIMAvax-EGF. It arrived with a prior match to Claim #076, which examined the broader wording \"first vaccine against cancer in the world\"; this filing restores the words \"therapeutic\" and \"lung,\" so it is checked in full on its own wording."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The developers' own record: Saavedra and Crombet of Havana's Center of Molecular Immunology describe CIMAvax-EGF as a therapeutic vaccine for advanced non-small cell lung cancer, approved in Cuba as maintenance treatment after first-line chemotherapy, inducing antibodies against epidermal growth factor (EGF). The registration report states that the Cuban regulator CECMED's sanitary registration of CIMAvax-EGF was \"the first registration of a therapeutic vaccine in Cuba and also the first registration of a lung cancer vaccine in the world.\" A later real-world study dates the steps: conditional registration in 2008, definitive approval as maintenance treatment in 2014, commercialization from 2015."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Contemporary reporting on 24 June 2008 quoted project leader Gisela González — \"It's the first vaccine for lung cancer registered in the world\" — and reported it as the first lung-cancer vaccine approved anywhere, although others were being tested. Roswell Park Comprehensive Cancer Center, its United States trial partner, says CIMAvax-EGF was developed over more than 25 years in Havana. Québec's chief scientist office confirms a Cuban institute developed the lung-cancer treatment CIMAvax-EGF, accessible to Cubans since 2011 and not approved in Canada or the United States."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought. Experimental therapeutic lung-cancer vaccines elsewhere — MAGE-A3 and L-BLP25 (Stimuvax) among them — were in trials before and around 2008, so Cuba was not the first to try one; but a 2009 review in The Oncologist stated that no specific active cancer vaccine had to that date been approved for non-small cell lung cancer therapy, which supports the registration first. Earlier therapeutic cancer vaccines for other cancers (BCG for bladder cancer, 1990) and preventive vaccines against cancer-causing infections (hepatitis B, 1981; HPV, 2006) do not contradict this filing, because it says therapeutic and lung."
+    },
+    {
+     "angle": "Precision",
+     "text": "Two qualifiers keep this at MOSTLY YES rather than YES. \"First\" means first registered or approved, not first developed or first tried — the public record fixes registration dates, and experimental candidates predate 2008. \"Lung cancer\" in the registration means advanced (stage IIIB/IV) non-small cell lung cancer, as maintenance after chemotherapy; the vaccine does not treat every lung cancer and does not prevent the disease in healthy people. With those qualifiers stated, the claim holds."
+    }
+   ],
+   "counterEvidence": "The strongest case against MOSTLY YES is the runner-up verdict, YES — the position two of the three briefed panellists took — on the ground that the filing's own qualifiers (therapeutic, lung) are exactly the ones the record supports, so no deduction is due. That case is strong on the registration record. This node keeps MOSTLY YES because the claim still says \"developed the first\" and \"lung cancer\" without the two limits the evidence carries: first registered rather than first tried, and advanced non-small cell lung cancer rather than lung cancer generally. Sensitivity: this verdict would move to YES if \"first\" were read strictly as first registered and the indication limit treated as detail rather than wording, and toward NO if an earlier registered therapeutic lung-cancer vaccine anywhere were shown.",
+   "sensitivity": "This verdict would move to YES if \"first\" is read strictly as first registered, and toward NO if an earlier registered therapeutic lung-cancer vaccine anywhere were shown.",
+   "caveats": "This record checks the \"first\" claim, not CIMAvax-EGF's efficacy: Cuban trials reported modest survival gains for some advanced lung-cancer patients, it is approved in Cuba and several other countries, and it remains investigational in the United States and unapproved in Canada. \"First\" is judged on registration and approval dates, the only dates the public record fixes; experimental cancer vaccines of many kinds were tried for decades before any approval, in Cuba and elsewhere. Dates for public availability differ by source (registration 2008, accessible to Cubans since 2011 in Québec's account, commercialization from 2015 in the real-world study); none of those dates changes the registration first.",
+   "sources": [
+    {
+     "label": "Saavedra & Crombet, CIMAvax-EGF: A New Therapeutic Vaccine for Advanced Non-Small Cell Lung Cancer Patients, Frontiers in Immunology (2017)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5346887/"
+    },
+    {
+     "label": "Fernández Lorente et al., Effect of blockade of the EGF system on wound healing in patients vaccinated with CIMAvax EGF, World Journal of Surgical Oncology (2013) — registration in 2008, first registration of a lung cancer vaccine in the world",
+     "url": "https://link.springer.com/article/10.1186/1477-7819-11-275"
+    },
+    {
+     "label": "Survival of NSCLC Patients Treated with Cimavax-EGF as Switch Maintenance in the Real-World Scenario, Journal of Cancer (2023) — conditional registration 2008, definitive approval 2014",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10088885/"
+    },
+    {
+     "label": "Roswell Park Comprehensive Cancer Center, Researchers Aim to Prevent Lung Cancer With Latest CIMAvax-EGF Clinical Trial (29 October 2021)",
+     "url": "https://www.roswellpark.org/newsroom/202110-researchers-aim-prevent-lung-cancer-latest-cimavax-egf-clinical-trial"
+    },
+    {
+     "label": "Scientifique en chef du Québec, Un « vaccin » cubain contre le cancer ? Plutôt faux",
+     "url": "https://www.scientifique-en-chef.gouv.qc.ca/impact-recherche/un-vaccin-cubain-contre-le-cancer-plutot-faux/"
+    },
+    {
+     "label": "Gridelli et al., Vaccines for the Treatment of Non-Small Cell Lung Cancer: A Renewed Anticancer Strategy, The Oncologist (2009) — no vaccine approved for NSCLC therapy to that date",
+     "url": "https://academic.oup.com/oncolo/article/14/9/909/6398074?searchresult=1"
+    }
+   ],
+   "aiConsensus": "The panellists were briefed with a dated evidence pack (the node's verdict withheld) covering CIMAvax-EGF's Cuban development, its 2008 registration as the first registered lung-cancer vaccine, its advanced non-small cell indication, and the counter-evidence that experimental candidates were tried elsewhere before any approval; the pack is stored with this record. Gemini (gemini-3.5-flash), briefed — YES, 95%: it said Cuba developed CIMAvax-EGF, approved in Cuba from 2008, making it the world's first registered therapeutic vaccine specifically targeting lung cancer. Disagrees with this node's MOSTLY YES on strength only. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), briefed — YES, 92%: it said the registration report and the 2008 contemporary quote both call CIMAvax-EGF the first lung-cancer vaccine registration in the world, and earlier experimental trials had no approval. Disagrees on strength only. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), briefed — MOSTLY YES, 82%: it said the 2008 registration is documented as the world's first lung-cancer vaccine registration, with the caveats that \"first\" means first approved and coverage is advanced non-small cell lung cancer only. Agrees with this node's MOSTLY YES. Panel agreement: 33% (1 of 3 answering panellists matches the node's MOSTLY YES verdict). Re-examination (Dimension 6 disagreement): the two YES panellists rely on the same registration evidence this node relies on; the difference is the label. This node keeps MOSTLY YES for the two wording limits above — first registered, not first tried; advanced non-small cell lung cancer, not lung cancer generally. The verdict moves only on evidence, never on a panellist's vote.",
+   "aiAgreementPct": 33,
+   "panelBrief": "Evidence pack (dated facts, sources named; no verdict given)\n\n- The claim is in French and asks, in English: \"Is it true that Cuba developed the first therapeutic vaccine against lung cancer in the world?\"\n- CIMAvax-EGF is a therapeutic vaccine for advanced non-small cell lung cancer (NSCLC), developed at the Center of Molecular Immunology in Havana, Cuba, over more than 25 years (Roswell Park Comprehensive Cancer Center, 29 October 2021; Saavedra & Crombet, Frontiers in Immunology, 2017). It is used as maintenance treatment after first-line chemotherapy and induces antibodies against epidermal growth factor (EGF); it does not prevent lung cancer in healthy people.\n- The developers' registration report states that the Cuban regulator CECMED's sanitary registration of CIMAvax-EGF was \"the first registration of a therapeutic vaccine in Cuba and also the first registration of a lung cancer vaccine in the world\" (Viña et al., report of the Cuban registration; repeated in Fernández Lorente et al., World Journal of Surgical Oncology, 2013).\n- Dates: a later real-world study (Journal of Cancer, 2023) says CECMED approved a conditional registration in 2008, definitive approval as maintenance treatment of NSCLC in 2014, and commercialization began in 2015. Québec's chief scientist office says CIMAvax-EGF has been accessible to Cubans since 2011 and is not approved in Canada or the United States. Contemporary reporting on 24 June 2008 quoted the project leader: \"It's the first vaccine for lung cancer registered in the world,\" and noted other lung-cancer vaccines were then being tested.\n- Indication limits: the registration is for advanced (stage IIIB/IV) non-small cell lung cancer, not every kind or stage of lung cancer.\n- Counter-evidence and caveats: experimental therapeutic lung-cancer vaccines were in trials elsewhere before and around 2008 (for example MAGE-A3 and L-BLP25/Stimuvax in phase III trials reported in 2009), but a 2009 review in The Oncologist stated that no specific active cancer vaccine had to that date been approved for NSCLC therapy. Earlier therapeutic cancer vaccines for other cancers exist (BCG for bladder cancer, FDA-approved 1990; sipuleucel-T/Provenge for prostate cancer, 2010), and preventive vaccines against cancer-causing infections are earlier still (hepatitis B 1981, HPV 2006) — those are not lung-cancer vaccines. \"First\" in the sources above is a registration/approval first, not a claim that no experimental lung-cancer vaccine was ever tried earlier.\n- A related Shield of Light record, Claim #076 (checked 28 December 2026), examined the broader wording \"first vaccine against cancer in the world\" and found the Cuban lung-cancer first real but the broader claim not sustained; that record's verdict is not given here.\n",
+   "originalLanguage": "fr",
+   "translation": {
+    "language": "fr",
+    "languageName": "français",
+    "buttonLabel": "Lire en français",
+    "backLabel": "Read in English",
+    "verdictLabel": "PLUTÔT OUI",
+    "confidenceLabel": "Élevée",
+    "restatement": "Plutôt oui. Cuba a bel et bien développé le CIMAvax-EGF, un vaccin thérapeutique contre le cancer du poumon non à petites cellules avancé, au Centre d'immunologie moléculaire de La Havane, et son enregistrement sanitaire cubain en 2008 a été, selon le rapport d'enregistrement des développeurs, le premier enregistrement d'un vaccin contre le cancer du poumon au monde. Les reportages de juin 2008 le disaient de même le premier vaccin contre le cancer du poumon approuvé où que ce soit, pendant que d'autres candidats étaient encore à l'essai. Le libellé est un peu plus large que le dossier de deux façons : « premier » est une première d'enregistrement — des vaccins thérapeutiques expérimentaux contre le cancer du poumon ont été essayés ailleurs avant toute approbation — et le vaccin couvre le cancer du poumon non à petites cellules avancé comme traitement de maintien après la chimiothérapie, pas le cancer du poumon de tout type et de tout stade, et il traite la maladie plutôt que de la prévenir. Les réponses se combinent en PLUTÔT OUI : la première mondiale cubaine est réelle une fois que « premier » veut dire premier enregistré et que « cancer du poumon » veut dire la forme avancée non à petites cellules que couvre l'enregistrement.",
+    "evidence": [
+     {
+      "angle": "Source d'origine",
+      "text": "Le dépôt est une simple question en français — « Est-il vrai que Cuba a développé le premier vaccin thérapeutique contre le cancer du poumon dans le monde ? » — sans lien ni source. Elle est vérifiée comme une question oui-ou-non sur le CIMAvax-EGF. Elle est arrivée avec une correspondance préalable à l'Affirmation n° 076, qui examinait le libellé plus large « premier vaccin contre le cancer dans le monde » ; ce dépôt rétablit les mots « thérapeutique » et « du poumon », donc il est vérifié en entier sur son propre libellé."
+     },
+     {
+      "angle": "Sources primaires",
+      "text": "Le dossier même des développeurs : Saavedra et Crombet, du Centre d'immunologie moléculaire de La Havane, décrivent le CIMAvax-EGF comme un vaccin thérapeutique contre le cancer du poumon non à petites cellules avancé, approuvé à Cuba comme traitement de maintien après une chimiothérapie de première ligne, induisant des anticorps contre le facteur de croissance épidermique (EGF). Le rapport d'enregistrement dit que l'enregistrement sanitaire du CIMAvax-EGF par le régulateur cubain CECMED a été « le premier enregistrement d'un vaccin thérapeutique à Cuba et aussi le premier enregistrement d'un vaccin contre le cancer du poumon au monde ». Une étude ultérieure en conditions réelles date les étapes : enregistrement conditionnel en 2008, approbation définitive comme traitement de maintien en 2014, commercialisation à partir de 2015."
+     },
+     {
+      "angle": "Sources secondaires réputées",
+      "text": "Les reportages du 24 juin 2008 citaient la cheffe de projet Gisela González — « C'est le premier vaccin contre le cancer du poumon enregistré au monde » — et le présentaient comme le premier vaccin contre le cancer du poumon approuvé où que ce soit, bien que d'autres fussent à l'essai. Le Roswell Park Comprehensive Cancer Center, son partenaire d'essais aux États-Unis, dit que le CIMAvax-EGF a été développé pendant plus de 25 ans à La Havane. Le bureau du scientifique en chef du Québec confirme qu'un institut cubain a développé le traitement contre le cancer du poumon CIMAvax-EGF, accessible aux Cubains depuis 2011 et non approuvé au Canada ni aux États-Unis."
+     },
+     {
+      "angle": "Contradictions",
+      "text": "Cherchées activement. Des vaccins thérapeutiques expérimentaux contre le cancer du poumon ailleurs — MAGE-A3 et L-BLP25 (Stimuvax) entre autres — étaient à l'essai avant et vers 2008, donc Cuba n'a pas été le premier à en essayer un ; mais une revue de 2009 dans The Oncologist disait qu'aucun vaccin anticancéreux actif précis n'avait à cette date été approuvé pour le traitement du cancer du poumon non à petites cellules, ce qui appuie la première d'enregistrement. Les vaccins thérapeutiques antérieurs contre d'autres cancers (BCG contre le cancer de la vessie, 1990) et les vaccins préventifs contre des infections causant des cancers (hépatite B, 1981 ; VPH, 2006) ne contredisent pas ce dépôt, parce qu'il dit thérapeutique et du poumon."
+     },
+     {
+      "angle": "Précision",
+      "text": "Deux limites gardent ce verdict à PLUTÔT OUI plutôt que OUI. « Premier » veut dire premier enregistré ou approuvé, pas premier développé ou premier essayé — le dossier public fixe les dates d'enregistrement, et des candidats expérimentaux précèdent 2008. « Cancer du poumon » dans l'enregistrement veut dire le cancer du poumon non à petites cellules avancé (stades IIIB/IV), comme traitement de maintien après la chimiothérapie ; le vaccin ne traite pas tous les cancers du poumon et ne prévient pas la maladie chez les gens en santé. Avec ces limites énoncées, l'affirmation tient."
+     }
+    ],
+    "counterEvidence": "Le meilleur argument contre PLUTÔT OUI est le verdict suivant, OUI — la position prise par deux des trois panélistes briefés — au motif que les limites mêmes du dépôt (thérapeutique, du poumon) sont exactement celles que le dossier appuie, donc aucune déduction n'est due. Cet argument est fort sur le dossier d'enregistrement. Ce nœud garde PLUTÔT OUI parce que l'affirmation dit encore « développé le premier » et « cancer du poumon » sans les deux limites que portent les preuves : premier enregistré plutôt que premier essayé, et cancer du poumon non à petites cellules avancé plutôt que cancer du poumon en général. Sensibilité : ce verdict bougerait vers OUI si « premier » était lu strictement comme premier enregistré et la limite d'indication traitée comme un détail plutôt qu'un libellé, et vers NON si un vaccin thérapeutique enregistré plus tôt contre le cancer du poumon, où que ce soit, était démontré.",
+    "sensitivity": "Ce verdict bougerait vers OUI si « premier » est lu strictement comme premier enregistré, et vers NON si un vaccin thérapeutique enregistré plus tôt contre le cancer du poumon, où que ce soit, était démontré.",
+    "caveats": "Ce dossier vérifie l'affirmation du « premier », pas l'efficacité du CIMAvax-EGF : les essais cubains ont rapporté des gains de survie modestes pour certains patients atteints d'un cancer du poumon avancé, il est approuvé à Cuba et dans plusieurs autres pays, et il reste expérimental aux États-Unis et non approuvé au Canada. Le « premier » est jugé sur les dates d'enregistrement et d'approbation, les seules dates que le dossier public fixe ; des vaccins expérimentaux contre le cancer de toutes sortes ont été essayés pendant des décennies avant toute approbation, à Cuba et ailleurs. Les dates d'accès public diffèrent selon la source (enregistrement 2008, accessible aux Cubains depuis 2011 selon le Québec, commercialisation à partir de 2015 selon l'étude en conditions réelles) ; aucune de ces dates ne change la première d'enregistrement.",
+    "questions": [
+     {
+      "q": "Cuba a-t-il développé un vaccin thérapeutique contre le cancer du poumon ?",
+      "a": "Oui. Le CIMAvax-EGF a été développé pendant plus de 25 ans au Centre d'immunologie moléculaire de La Havane contre le cancer du poumon non à petites cellules avancé, comme traitement de maintien après une chimiothérapie de première ligne.",
+      "tag": "Appuyé"
+     },
+     {
+      "q": "Était-ce le premier vaccin de ce genre au monde ?",
+      "a": "Oui, par l'enregistrement : le rapport des développeurs dit son enregistrement sanitaire cubain de 2008 le premier enregistrement d'un vaccin contre le cancer du poumon au monde, et une revue de 2009 disait qu'aucun vaccin n'avait alors été approuvé pour le traitement du cancer du poumon non à petites cellules.",
+      "tag": "Appuyé"
+     },
+     {
+      "q": "L'affirmation telle que libellée couvre-t-elle plus que le dossier ?",
+      "a": "Oui, un peu. Des vaccins thérapeutiques expérimentaux contre le cancer du poumon ont été essayés ailleurs avant 2008 sans approbation, et le CIMAvax-EGF couvre seulement le cancer du poumon non à petites cellules avancé — pas tous les cancers du poumon, et il ne prévient pas la maladie.",
+      "tag": "Réfuté"
+     }
+    ],
+    "aiConsensus": "Les panélistes ont été briefés avec un ensemble de preuves datées (le verdict du nœud retenu) couvrant le développement cubain du CIMAvax-EGF, son enregistrement de 2008 comme premier vaccin enregistré contre le cancer du poumon, son indication limitée au non à petites cellules avancé, et la contre-preuve que des candidats expérimentaux ont été essayés ailleurs avant toute approbation ; l'ensemble est conservé avec ce dossier. Gemini (gemini-3.5-flash), briefé — OUI, 95 % : il a dit que Cuba a développé le CIMAvax-EGF, approuvé à Cuba à partir de 2008, ce qui en fait le premier vaccin thérapeutique enregistré au monde ciblant précisément le cancer du poumon. En désaccord avec le PLUTÔT OUI de ce nœud sur la force seulement. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), briefé — OUI, 92 % : il a dit que le rapport d'enregistrement et la citation contemporaine de 2008 disent tous deux le CIMAvax-EGF le premier enregistrement d'un vaccin contre le cancer du poumon au monde, et que les essais expérimentaux antérieurs n'avaient aucune approbation. En désaccord sur la force seulement. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), briefé — PLUTÔT OUI, 82 % : il a dit que l'enregistrement de 2008 est documenté comme le premier enregistrement d'un vaccin contre le cancer du poumon au monde, avec les réserves que « premier » veut dire premier approuvé et que la couverture est le cancer du poumon non à petites cellules avancé seulement. D'accord avec le PLUTÔT OUI de ce nœud. Accord du panel : 33 % (1 des 3 panélistes qui ont répondu correspond au verdict PLUTÔT OUI du nœud). Réexamen (désaccord de la Dimension 6) : les deux panélistes OUI s'appuient sur les mêmes preuves d'enregistrement que ce nœud ; la différence est l'étiquette. Ce nœud garde PLUTÔT OUI pour les deux limites de libellé ci-dessus — premier enregistré, pas premier essayé ; cancer du poumon non à petites cellules avancé, pas cancer du poumon en général. Le verdict bouge seulement sur les preuves, jamais sur le vote d'un panéliste.",
+    "labels": {
+     "claim": "Affirmation",
+     "confidence": "Confiance",
+     "checked": "Vérifié le",
+     "evidenceHeading": "Les preuves, angle par angle :",
+     "strongest": "Preuve la plus forte contre ce verdict :",
+     "whatOtherAis": "Ce que pensent les autres IA",
+     "caveats": "Réserves :",
+     "questionsHeading": "Les questions dont dépend cette affirmation",
+     "whatWouldChange": "Ce qui changerait ce verdict :",
+     "sources": "Sources :",
+     "whatChanged": "Ce qui a changé",
+     "volatileNote": "Des faits comme ceux-ci peuvent bouger — ce verdict parle en date du {date}.",
+     "corrected": "Corrigé — voir le dossier"
+    }
+   },
+   "hash": "ecc63a31f2fb2827d109733fc8d8eacd4d74a44809f40a920d1a8c6bbed889c4"
+  },
+  {
    "number": 79,
    "claim": "Otters don't travel in pair as a couple.",
    "verdict": "MOSTLY TRUE",
