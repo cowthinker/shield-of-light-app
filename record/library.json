@@ -1,6 +1,93 @@
 {
  "checks": [
   {
+   "number": 79,
+   "claim": "Otters don't travel in pair as a couple.",
+   "verdict": "MOSTLY TRUE",
+   "confidenceLabel": "High",
+   "confidencePct": 75,
+   "checkedDate": "2026-12-30",
+   "checkedAt": "2026-12-30T23:03:02-05:00",
+   "filedAt": "2026-12-31T03:59:33.959Z",
+   "restatement": "Mostly true as a general pattern, but not for every species. Most otters do not travel as a mated couple: many are largely solitary outside breeding, the usual travelling unit is a mother with her young, and in species such as sea otters the male-female bond lasts only days around mating. The blanket wording goes too far, though: giant otters and Asian small-clawed otters live in family groups centred on a breeding pair that moves, hunts and raises young together. Those answers combine to MOSTLY TRUE: no travelling couple is the norm, with real social-species exceptions.",
+   "questions": [
+    {
+     "q": "Do most otters travel as a mated male-female pair?",
+     "a": "No. Eurasian otters are largely solitary outside reproduction, North American river otters' most stable unit is a mother with dependent young, and sea otter males and females bond only for about the 3 days of estrus, with no male pup care.",
+     "tag": "Supported"
+    },
+    {
+     "q": "Do any otters travel as a couple?",
+     "a": "Yes. Giant otter family groups are formed by an alpha couple and their offspring and do most daily activities together, and Asian small-clawed otters live in extended family groups centred on a monogamous breeding pair.",
+     "tag": "Refuted"
+    },
+    {
+     "q": "Are mother-pup pairs evidence of travelling couples?",
+     "a": "No. A mother travelling with her pup is the common otter pair, but it is a parent-offspring unit, not a couple; counting it as one would misread the claim.",
+     "tag": "Supported"
+    }
+   ],
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The filing is a bare statement with no link and no species named. It is checked as a general claim about otters as a group, with 'as a couple' read as a mated male-female pair travelling together — not a mother with pups, siblings, or a bachelor group."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "The IUCN Red List assessment for the Eurasian otter calls the species largely solitary, with adults tending not to associate except for reproduction and the mother-and-offspring group as the main social unit. British Columbia guidance on the North American river otter says the most stable groups are a female with dependent young, adult males are usually solitary or in small bachelor groups, and all parental care is the mother's. Animal Diversity Web describes sea otters as polygynous, bonding for roughly the 3 days of estrus, with females avoiding males except when mating and males providing no pup care."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "A 2021 Biological Journal of the Linnean Society review of all 13 otter species at 93 sites found social organization ranges from solitary to group living, varying by species and habitat, with females the core of social stability. Alaska Department of Fish and Game likewise describes river otter family units of a female and pups, with or without an adult male, alongside occasional adult male-female, sibling and bachelor groups that travel together."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought, and found. A 2008 Sociobiology field study of giant otters in Brazil's Pantanal found family groups formed by an alpha couple and offspring of different ages, doing most daily activities together with strong cohesion. Smithsonian's National Zoo says Asian small-clawed otters live in extended family groups of up to 20 centred on a monogamous breeding pair, with bonds that can last their entire lives. In those species a couple plainly does travel together, usually inside its family group."
+    },
+    {
+     "angle": "Precision",
+     "text": "Two precisions decide the verdict. Species: the claim names none, and otter social life is not one pattern across 13 species. Pair type: the pair most people see — a mother with her pup — is not a couple, so it neither proves nor disproves the claim. Read as 'otters in general do not travel as a mated couple,' the statement holds for the common pattern; read as 'no otter ever does,' it fails on the social species."
+    }
+   ],
+   "counterEvidence": "The strongest case against MOSTLY TRUE is the runner-up verdict, FALSE — the position both answering panellists took — on the ground that the claim is worded as a blanket rule and giant and Asian small-clawed otters break it outright. That reading is fair to the wording, and this record names the exceptions rather than hiding them. The node keeps MOSTLY TRUE because the claim is a general statement about otters, and the general pattern across the better-known species is solitary adults, mother-and-young units and brief mating bonds, not travelling couples; FALSE alone would imply travelling couples are the norm, which they are not. One panellist also counted the sea otter mother-pup pair as a travelling couple; re-examination rejects that, since a parent and pup are not a couple. Sensitivity: evidence that most otter species in fact maintain travelling mated pairs, or that the social species are the majority rather than the exception, would move this verdict toward FALSE; a filing narrowed to a solitary species such as the Eurasian otter would be TRUE.",
+   "sensitivity": "This verdict would move toward FALSE if most otter species were shown to maintain travelling mated pairs, or if the social, pair-centred species proved to be the majority rather than the exception.",
+   "caveats": "Social behaviour varies within species by habitat, season and population, and some species are little studied in the wild, so 'the norm' is a summary across uneven evidence. Breeding pairs in social species usually travel within a larger family group rather than alone as a pair of two. This record checks travelling and social organization, not whether otters form emotional bonds.",
+   "sources": [
+    {
+     "label": "IUCN Red List, Eurasian Otter (Lutra lutra) assessment",
+     "url": "https://www.iucnredlist.org/species/12419/3343205/pdf"
+    },
+    {
+     "label": "British Columbia, River Otter (Lontra canadensis) guidelines",
+     "url": "https://www2.gov.bc.ca/assets/gov/sports-recreation-arts-and-culture/outdoor-recreation/fishing-and-hunting/hunting/trapping/river_otter.pdf"
+    },
+    {
+     "label": "Alaska Department of Fish and Game, River Otter Species Profile",
+     "url": "https://www.adfg.alaska.gov/index.cfm?adfg=riverotter.main"
+    },
+    {
+     "label": "Animal Diversity Web, Enhydra lutris (sea otter)",
+     "url": "https://animaldiversity.org/accounts/Enhydra_lutris/"
+    },
+    {
+     "label": "Lélias, Lemasson & Lodé (2021), Social organization of otters in relation to their ecology, Biological Journal of the Linnean Society",
+     "url": "https://openurl.ebsco.com/contentitem/doi%3A10.1093%252Fbiolinnean%252Fblab016?sid=ebsco:ocu:record&id=ebsco:doi:10.1093%2Fbiolinnean%2Fblab016&bquery=IS%200024-4066%20AND%20VI%20133%20AND%20IP%201%20AND%20DT%202021&page=1&link_origin=none&searchDescription="
+    },
+    {
+     "label": "Leuchtenberger & Mourão (2008), Social Organization and Territoriality of Giant Otters in a Seasonally Flooded Savanna in Brazil, Sociobiology",
+     "url": "https://giantotterproject.org/wp-content/uploads/2024/04/Social-Organization-and-Territoriality-of-Giant-Otters-Carnivora-Mustelidae-in-a-Seasonally-Flooded-Savanna-in-Brazil.pdf"
+    },
+    {
+     "label": "Smithsonian's National Zoo, Meet the Asian Small-Clawed Otter",
+     "url": "https://nationalzoo.si.edu/animals/news/meet-asian-small-clawed-otter-adorable-and-social-carnivore"
+    }
+   ],
+   "aiConsensus": "The panellists were briefed with a dated evidence pack (the node's verdict withheld) covering solitary, mother-and-young, brief-bond and family-group patterns across species, including the counter-examples and the species/wording caveats; the pack is stored with this record. Gemini (gemini-3.5-flash), briefed — no answer: the call failed with 'The read operation timed out', and a recheck is scheduled. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), briefed — FALSE, 95%: it said several species form stable travelling pairs as a couple, naming the sea otter mother-pup pair, the giant otter alpha couple and Asian small-clawed monogamous pairs. Disagrees with this node's MOSTLY TRUE. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), briefed — FALSE, 90%: it said the blanket claim is directly contradicted by giant and Asian small-clawed breeding pairs travelling with their family groups. Disagrees with this node's MOSTLY TRUE. Panel agreement: 0% (0 of 2 answering panellists match the node's MOSTLY TRUE verdict). Re-examination (Dimension 6 disagreement): the panellists' blanket reading was checked against the evidence; the social-species exceptions are real and are named in this record, and the sea otter mother-pup pair is not a couple. The verdict stands as MOSTLY TRUE for the general pattern, with FALSE kept as the runner-up for the blanket reading. Verdicts move only on evidence, never on a panellist's vote.",
+   "aiAgreementPct": 0,
+   "panelBrief": "Evidence pack (dated sources; verdict withheld)\n\nClaim as filed: \"Otters don't travel in pair as a couple.\"\n\n- There are 13 otter species, and social organization varies by species and site. A 2021 Biological Journal of the Linnean Society review of 13 species at 93 sites found otters range from solitary living to group living, with females the core of social stability (Lélias, Lemasson & Lodé, 2021).\n- Eurasian otter: the IUCN Red List assessment (published 2010; assessment page generated 12 December 2026) says the species is \"largely solitary\" and adults tend not to associate with other adults except for reproduction; the mother-and-offspring family group is the main social unit. The IUCN SSC Otter Specialist Group likewise calls it solitary, sometimes seen in mother-and-offspring family groups.\n- North American river otter: Alaska Department of Fish and Game describes family units of a female and pups, with or without an adult male, and notes other groups may consist of an adult male and female, siblings, or bachelor males; groups travel together as a social unit. British Columbia guidance says the most stable groups are an adult female with dependent young, adult males are usually solitary or in small bachelor groups, and all parental care is provided by the mother.\n- Sea otter: Animal Diversity Web describes sea otters as polygynous, males mating with multiple females, bonding with a receptive female for the roughly 3 days of estrus; females avoid males except when mating, males provide no pup care, and the stable travelling pair is mother and pup for about 6-8 months.\n- Giant otter: a 2008 Sociobiology field study in Brazil's Pantanal (monitoring July 2006-November 2007) found family groups formed by an alpha couple and offspring of different ages, doing most daily activities together with strong cohesion. Philadelphia Zoo describes extended family groups, usually 4-8, with strong bonds between breeding pairs, structured around a dominant breeding pair.\n- Asian small-clawed otter: Smithsonian's National Zoo says they live in extended family groups of up to 20 centred on a monogamous breeding pair and several generations of offspring, with strong lifelong bonds. Animal Diversity Web says they form monogamous pairs for life and live in extended family groups of about twelve.\n- Caveats: the claim names no species. \"Travel in pair as a couple\" could mean a mated male-female pair moving together on their own, or a breeding pair moving together within a larger family group. Mother-pup pairs, sibling groups and bachelor groups are pairs/groups but are not couples. Social behaviour also varies within a species by habitat and season.\n",
+   "hash": "8295c8421799f3796b847ac4a14a882e9f1c354d2ec26e35dec14cecdb9c51db"
+  },
+  {
    "number": 78,
    "claim": "Swarm Network (Rollup News) has verified over 3 million posts.",
    "verdict": "MOSTLY FALSE",
