@@ -1,6 +1,82 @@
 {
  "checks": [
   {
+   "number": 81,
+   "claim": "if a person with diabetes 1 has a ketoacidosis what do you give them to stabilize them. ?",
+   "verdict": "TRUE",
+   "confidenceLabel": "Very high",
+   "confidencePct": 95,
+   "checkedDate": "2027-01-01",
+   "checkedAt": "2027-01-01T04:20:45-05:00",
+   "filedAt": "2027-01-01T09:15:08.914Z",
+   "form": "open-question",
+   "restatement": "Stabilising a person with type 1 diabetes in diabetic ketoacidosis (DKA) means emergency hospital treatment, not a single thing given at home: intravenous fluids, insulin (usually a continuous IV infusion in adults), and potassium and other electrolyte replacement guided by blood tests, with close monitoring and treatment of whatever triggered the episode. If this is happening now, call emergency services or go to the emergency room immediately — DKA is life-threatening without treatment. Insulin is the treatment that reverses ketoacidosis, but it is given alongside fluids and only with potassium checked, because insulin drives potassium into cells and dangerously low potassium can cause fatal heart rhythms.",
+   "questions": [
+    {
+     "q": "Is DKA in type 1 diabetes an emergency, or something stabilised at home?",
+     "a": "An emergency. The CDC and Diabetes Canada both call DKA a medical emergency requiring immediate hospital treatment and monitoring; Cleveland Clinic allows home treatment only when it is caught early and a healthcare provider directs it.",
+     "tag": "Supported"
+    },
+    {
+     "q": "What is given to stabilise the person?",
+     "a": "IV fluids, insulin, and electrolyte (especially potassium) replacement, plus treatment of the trigger such as infection. Every source checked lists the same core trio.",
+     "tag": "Supported"
+    },
+    {
+     "q": "Is insulin alone the answer?",
+     "a": "No. Insulin reverses ketoacidosis, but guidelines pair it with fluid resuscitation and potassium management; when potassium is dangerously low, insulin is withheld until potassium is corrected.",
+     "tag": "Refuted"
+    }
+   ],
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The filing is a bare open question with no link or source, asking what to give a person with \"diabetes 1\" (read as type 1 diabetes) who has ketoacidosis. It gives no age, severity, or setting, so it is answered for established diabetic ketoacidosis generally, with adult protocol details named as adult details."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Diabetes Canada's clinical practice guideline chapter \"Hyperglycemic Emergencies in Adults\" (Canadian Journal of Diabetes, 2018) states DKA is a medical emergency and that adult treatment follows a protocol of fluid resuscitation, avoidance of hypokalemia, insulin administration, avoidance of rapidly falling serum osmolality, and search for the precipitating cause. It specifies IV insulin at 0.1 units/kg/h for resolution of ketoacidosis, initial IV 0.9% sodium chloride, IV dextrose once plasma glucose reaches 14.0 mmol/L so insulin can continue safely, and bicarbonate only for extreme acidosis (pH at or below 7.0)."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "The CDC (15 May 2024) calls DKA a medical emergency and lists hospital treatment as replacing fluids, replacing electrolytes, receiving insulin, and medicines for the underlying illness. The Mayo Clinic (25 July 2025) and Cleveland Clinic list the same core: fluids (often IV), electrolyte replacement, and insulin therapy, with treatment of the trigger."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought. No source supports a single home remedy for established DKA. The nearest qualification is Cleveland Clinic's note that very early DKA may sometimes be treated at home under a healthcare provider's specific instructions — a directed sick-day plan, not a general stabiliser — and Diabetes Canada's note that children and adolescents are treated under different protocols because of cerebral edema risk. Neither contradicts the answer for established DKA; both bound it."
+    },
+    {
+     "angle": "Precision",
+     "text": "\"What do you give them\" has no one-item answer, and the record says so rather than naming insulin alone. Exact fluid and insulin rates depend on severity, age, heart and kidney function, and local protocol; the adult insulin rate quoted above does not transfer unchanged to children. Early ketosis without acidosis is a milder state than ketoacidosis and is not what was asked."
+    }
+   ],
+   "counterEvidence": "The strongest case against TRUE is the runner-up verdict, MOSTLY TRUE — the position both answering briefed panellists took — on the ground that the question is underspecified (no age or severity) and paediatric protocols differ. That is a fair point about the question. This node keeps TRUE because the verdict applies to the restated answer, which carries those limits inside it: emergency hospital care, fluids plus insulin plus guided electrolyte replacement, no single home remedy. Sensitivity: this verdict would move if major guidelines stopped recommending the fluids–insulin–electrolyte core for DKA, which none currently does.",
+   "sensitivity": "this verdict would move if major guidelines stopped recommending the fluids–insulin–electrolyte core for DKA, which none currently does.",
+   "caveats": "This record is general information, not medical advice for any individual. Anyone with type 1 diabetes who has vomiting, abdominal pain, rapid breathing, fruity-smelling breath, confusion, or high ketones should seek emergency care immediately rather than wait on any fact-check. Doses and rates in a real case are set by the treating team from blood tests and monitoring. Children and adolescents follow paediatric DKA protocols that differ from the adult details quoted here.",
+   "sources": [
+    {
+     "label": "U.S. Centers for Disease Control and Prevention, Diabetic Ketoacidosis (15 May 2024)",
+     "url": "https://tools.cdc.gov/api/v2/resources/media/426647/content.html"
+    },
+    {
+     "label": "Diabetes Canada, Hyperglycemic Emergencies in Adults, Clinical Practice Guidelines chapter 15 (Canadian Journal of Diabetes, 2018)",
+     "url": "https://www.diabetes.ca/for-professionals/full-guidelines/chapter-15"
+    },
+    {
+     "label": "Mayo Clinic, Diabetic ketoacidosis: Diagnosis and treatment (25 July 2025)",
+     "url": "http://www.mayoclinic.org/diseases-conditions/diabetic-ketoacidosis/diagnosis-treatment/drc-20371555"
+    },
+    {
+     "label": "Cleveland Clinic, Diabetic Ketoacidosis (DKA)",
+     "url": "https://my.clevelandclinic.org/health/diseases/21945-diabetic-ketoacidosis-dka"
+    }
+   ],
+   "aiConsensus": "The panellists were briefed with a dated evidence pack (the node's verdict withheld) covering the CDC, Diabetes Canada, Mayo Clinic, and Cleveland Clinic accounts of DKA treatment, the potassium caution, and the early-home-treatment and paediatric caveats; the pack is stored with this record. Gemini (gemini-3.5-flash), briefed — no verdict: the call failed with the provider's message \"UNAVAILABLE: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\" (HTTP 503); a recheck is scheduled. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), briefed — MOSTLY TRUE, 96%: it said all four sources agree DKA is treated immediately with IV fluids, electrolyte replacement, and intravenous insulin plus correction of the precipitating cause, with no reliable home remedy. Disagrees with this node's TRUE on strength only. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), briefed — MOSTLY TRUE, 87%: it said established DKA is stabilised in hospital with IV fluids, IV insulin, and electrolyte replacement, especially potassium, but called the claim underspecified. Disagrees on strength only. Panel agreement: 0% (0 of 2 answering panellists matches the node's TRUE verdict). Re-examination (Dimension 6 disagreement): both panellists endorse the same treatment core this node relies on; their deduction is for the question's underspecification, which the restatement already carries as limits. The verdict moves only on evidence, never on a panellist's vote.",
+   "aiAgreementPct": 0,
+   "panelBrief": "Evidence pack (dated facts, sources named; no verdict given)\n\n- The filing is an open question in English asking what to give a person with type 1 diabetes who has ketoacidosis to stabilise them. It gives no age, severity, setting, or source link. \"Ketoacidosis\" in type 1 diabetes is diabetic ketoacidosis (DKA).\n- The U.S. Centers for Disease Control and Prevention (CDC), page dated 15 May 2024, calls elevated ketones/DKA a medical emergency needing immediate treatment, and says treatment in the emergency room or hospital will likely include replacing fluids lost through frequent urination, replacing electrolytes, receiving insulin (which reverses the conditions that cause DKA), and medicines for any underlying illness that caused the DKA, such as antibiotics for an infection.\n- Diabetes Canada's clinical practice guideline chapter \"Hyperglycemic Emergencies in Adults\" (Canadian Journal of Diabetes, 2018) says DKA is a medical emergency requiring treatment and monitoring for multiple metabolic abnormalities, and that adult treatment follows a protocol of: 1) fluid resuscitation, 2) avoidance of hypokalemia (low potassium), 3) insulin administration, 4) avoidance of rapidly falling serum osmolality, and 5) search for the precipitating cause. It specifies intravenous insulin at 0.1 units/kg/h for resolution of ketoacidosis, initial IV 0.9% sodium chloride, IV dextrose once plasma glucose reaches 14.0 mmol/L to avoid hypoglycemia while insulin continues, and bicarbonate only for extreme acidosis (pH at or below 7.0). It notes children and adolescents are treated differently, largely because of cerebral edema risk.\n- The Mayo Clinic (page dated 25 July 2025) says DKA treatment in the emergency room or hospital most often involves fluids (often IV), electrolyte replacement (such as sodium, potassium and chloride, given IV), and insulin therapy, which reverses DKA.\n- Cleveland Clinic (accessed in this check; page current to late 2026) calls DKA life-threatening and a medical emergency, and lists hospital treatment as IV fluids, insulin by IV or injection, and treatment of the underlying trigger. It adds a caveat: if DKA is caught early enough, a healthcare provider may direct treatment at home with specific insulin instructions; otherwise emergency care is needed.\n- Counter-evidence and caveats: no source supports a single home remedy that stabilises established DKA. Insulin is central, but guidelines pair it with fluids and potassium management: insulin drives potassium into cells, so potassium must be checked and replaced as levels dictate, and insulin is withheld until potassium is corrected when it is dangerously low. Exact fluid and insulin rates vary with severity, age, heart and kidney function, and local protocol; the adult rates above do not transfer unchanged to children. Early ketosis without acidosis is a different, milder state sometimes managed with a sick-day plan under medical direction.",
+   "hash": "c8cb56bc602dfdc41002d6ce01d5663b7c3627067b73e9c1568a4b4e24ccfedb"
+  },
+  {
    "number": 80,
    "claim": "Est-il vrai que Cuba a développé le premier vaccin thérapeutique contre le cancer du poumon dans le monde ?",
    "verdict": "MOSTLY TRUE",
