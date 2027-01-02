@@ -1,6 +1,78 @@
 {
  "checks": [
   {
+   "number": 82,
+   "claim": "Is it true that the human brain cannot sustain the euphoric stage of feeling \"in love\" for more than 2 years?",
+   "verdict": "MOSTLY FALSE",
+   "confidenceLabel": "High",
+   "confidencePct": 85,
+   "checkedDate": "2027-01-02",
+   "checkedAt": "2027-01-02T00:00:17-05:00",
+   "filedAt": "2027-01-02T04:56:49.915Z",
+   "form": "polar-question",
+   "restatement": "No — not as a hard limit. The euphoric, obsessive early stage of being in love typically fades or settles within roughly 18 months to 3 years, averaging about 2 years, so the figure in the question tracks the typical course. But \"cannot\" goes too far: some people sustain intense romantic love well beyond 2 years — in one brain-imaging study, people married an average of 21.4 years who reported still being intensely in love showed dopamine-rich reward activity similar to new lovers, alongside calmer attachment systems and generally less obsession. The brain usually moves on from the euphoric stage; it is not incapable of sustaining it.",
+   "questions": [
+    {
+     "q": "How long does the euphoric early stage typically last?",
+     "a": "Common estimates put intense romantic love at 12–18 months, or as long as 3 years; Tennov's limerence research estimated 18 months to 3 years, averaging about 2 years. The 2-year figure is a fair typical value, not a ceiling.",
+     "tag": "Supported"
+    },
+    {
+     "q": "Can it ever last more than 2 years?",
+     "a": "Yes. Acevedo and colleagues (2012) found people married 10–29 years (average 21.4) reporting intense romantic love, with partner-specific activity in dopamine-rich reward regions consistent with early-stage love.",
+     "tag": "Refuted"
+    },
+    {
+     "q": "Is the long-term version identical to the early euphoric stage?",
+     "a": "Not exactly. Long-term intense love in that study came with attachment-system activity and generally low obsession scores — reward without most of the early anxiety. So what persists is intense love, in a calmer form.",
+     "tag": "Refuted"
+    }
+   ],
+   "evidence": [
+    {
+     "angle": "Original source",
+     "text": "The filing is a bare yes/no question with no link or source, asking whether the brain \"cannot sustain\" the euphoric stage of feeling in love for more than 2 years. \"Euphoric stage\" is read as the intense, obsessive early phase of romantic love that the research literature measures; the load-bearing word is \"cannot\", which makes the claim absolute rather than typical."
+    },
+    {
+     "angle": "Primary sources",
+     "text": "Acevedo, Aron, Fisher and Brown (Social Cognitive and Affective Neuroscience, 2012) scanned 10 women and 7 men married an average of 21.4 years who reported intense romantic love for their partner. Partner-specific effects appeared in dopamine-rich reward areas (ventral tegmental area, dorsal striatum) consistent with early-stage romantic love studies, plus attachment-related regions; the authors conclude that for some individuals the reward value of a long-term partner may be sustained, similar to new love. Fisher, Xu, Aron and Brown (Frontiers in Psychology, 2016) describe early intense romantic love as involving euphoria and craving, engaging the same dopamine-rich reward system."
+    },
+    {
+     "angle": "Reputable secondary sources",
+     "text": "Research summaries commonly estimate the typical duration of intense romantic love at 12–18 months, or as long as 3 years depending on the estimate. Dorothy Tennov's Love and Limerence (1979), from questionnaires and interviews, estimated limerence most commonly lasts 18 months to 3 years, averaging about 2 years — the likely origin of the 2-year figure — while allowing a range from days to a lifetime. Studies of passionate love over a relationship's course generally find obsessive intensity tends to decline as relationships lengthen, though not for every couple."
+    },
+    {
+     "angle": "Contradictions",
+     "text": "Actively sought in both directions. For the claim: the typical-course evidence above is real, and no study shows the full early-stage profile — euphoria plus obsession plus anxiety — persisting unchanged for decades in typical couples. Against the claim as worded: the Acevedo sample and Tennov's own range both contain cases far past 2 years, which an absolute \"cannot\" cannot survive. The long-term imaging sample was small (17 people) and self-selected for still being in love, so it proves possibility, not prevalence."
+    },
+    {
+     "angle": "Precision",
+     "text": "\"Cannot sustain … for more than 2 years\" states a biological ceiling; the evidence supports a typical duration with wide variation, which is a different claim. \"Euphoric stage\" is also imprecise: what demonstrably persists long-term is intense romantic love and reward response, usually with less obsession and anxiety than the early stage, so calling it the identical stage overstates the continuity."
+    }
+   ],
+   "counterEvidence": "The strongest case against MOSTLY FALSE is the runner-up verdict FALSE — the position all three briefed panellists took — on the ground that an absolute \"cannot\" is simply refuted by documented cases lasting decades. That is a fair reading of the wording. This node keeps MOSTLY FALSE because the 2-year figure itself is well grounded as the typical course: the claim's number is right and its modality is wrong, and MOSTLY FALSE says both. Sensitivity: this verdict would move to FALSE if the typical-duration estimates collapsed, or to MOSTLY TRUE if long-term intense love were shown to be a different state entirely with no reward-system continuity — neither is what the current evidence shows.",
+   "sensitivity": "this verdict would move to FALSE if the typical-duration estimates collapsed, or to MOSTLY TRUE if long-term intense love were shown to be a different state entirely with no reward-system continuity.",
+   "caveats": "Duration estimates come from different constructs — passionate-love scales, limerence interviews, and small brain-imaging samples — and none of them tracks one person's euphoria continuously for years, so every figure here is an estimate with wide individual variation. The long-term imaging evidence rests on 17 self-selected people; how common sustained intense love is remains genuinely uncertain. Nothing here says any particular couple's feelings must follow the typical course.",
+   "sources": [
+    {
+     "label": "Acevedo, Aron, Fisher & Brown, Neural correlates of long-term intense romantic love (Social Cognitive and Affective Neuroscience, 2012)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3277362/"
+    },
+    {
+     "label": "Fisher, Xu, Aron & Brown, Intense, Passionate, Romantic Love: A Natural Addiction? (Frontiers in Psychology, 2016)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4861725/"
+    },
+    {
+     "label": "Greater Good Science Center, Born to Love (Helen Fisher on the long-term lovers study)",
+     "url": "https://greatergood.berkeley.edu/article/item/born_to_love"
+    }
+   ],
+   "aiConsensus": "The panellists were briefed with a dated evidence pack (the node's verdict withheld) covering the typical-duration estimates, Tennov's limerence figures, the Acevedo long-term imaging study, and the small-sample and calmer-form caveats; the pack is stored with this record. Gemini (gemini-3.5-flash), briefed — FALSE (displayed for this yes/no question: NO), 90%: it said long-term couples averaging over 20 years still show dopamine-rich reward activity similar to early-stage love, contradicting the absolute claim. Disagrees with this node's MOSTLY FALSE on strength only. OpenRouter (Liquid) (liquid/lfm-3-1.7b:free), briefed — FALSE (NO), 92%: it cited the 12–18-month to 3-year estimates and the roughly 21-year couples as contradicting a 2-year ceiling. Disagrees on strength only. OpenRouter (Nemotron) (nvidia/nemotron-3.5-super-vl:free), briefed — FALSE (NO), 82%: it cited the Acevedo findings and Tennov's lifetime cases, noting the small self-selected sample. Disagrees on strength only. Panel agreement: 0% (0 of 3 answering panellists matches the node's MOSTLY FALSE verdict exactly). Re-examination (Dimension 6 disagreement): all three panellists reject the absolute \"cannot\" on the same evidence this node relies on; the difference is only whether the well-grounded typical 2-year figure earns the claim partial credit. This node holds that it does. The verdict moves only on evidence, never on a panellist's vote.",
+   "aiAgreementPct": 0,
+   "panelBrief": "Evidence pack (dated facts, sources named; no verdict given)\n\n- The filing is a yes/no question in English, with no link or source, asking whether the human brain cannot sustain the euphoric stage of feeling \"in love\" for more than 2 years.\n- Fisher, Xu, Aron and Brown, \"Intense, Passionate, Romantic Love: A Natural Addiction?\" (Frontiers in Psychology, 10 May 2016), describe early-stage intense romantic love as involving euphoria, craving and focused attention, engaging dopamine-rich reward regions including the ventral tegmental area (VTA). They report that people in longer partnerships (8–17 months, versus 1–8 months) began to show attachment-related ventral pallidum activity while continuing to show VTA and caudate activity associated with passionate romantic love.\n- Common research estimates for the typical duration of intense romantic love are 12–18 months, or as long as 3 years depending on the estimate. Psychologist Dorothy Tennov (Love and Limerence, 1979), based on questionnaires and interviews, estimated that limerence — intense, obsessive romantic longing — most commonly lasts 18 months to 3 years, averaging about 2 years, but can range from days to a lifetime.\n- Acevedo, Aron, Fisher and Brown, \"Neural correlates of long-term intense romantic love\" (Social Cognitive and Affective Neuroscience, 2012; published online 5 January 2011), scanned 10 women and 7 men married an average of 21.4 years (range 10–29 years) who reported intense romantic love for their partner. Viewing the partner's face produced activity in dopamine-rich reward areas (VTA, dorsal striatum) consistent with early-stage romantic love studies, plus regions implicated in attachment. The authors conclude that for some individuals the reward value of a long-term partner may be sustained, similar to new love, alongside attachment systems. Obsession scores in this long-term sample were generally low, and secondary accounts note anxiety-related activity was absent, replaced by calm-associated activity.\n- Studies of passionate love over relationship course generally find passionate/obsessive intensity tends to decline as relationships lengthen, though not for every couple; companionate love tends to remain stable or increase.\n- Caveats: \"euphoric stage\" is not a clinical term with a fixed definition; estimates come from different constructs (passionate love scales, limerence interviews, brain imaging of selected samples). The long-term imaging sample was small (17 people) and self-selected for still being intensely in love, so it shows possibility, not prevalence. Long-term intense love appears to carry less obsession and anxiety than the early stage, so whether it is the identical \"euphoric stage\" is debatable.\n",
+   "hash": "417f8848d657eacc887a19e8916b8450ffae31ce828d634ab04757c8505668fe"
+  },
+  {
    "number": 81,
    "claim": "if a person with diabetes 1 has a ketoacidosis what do you give them to stabilize them. ?",
    "verdict": "TRUE",
